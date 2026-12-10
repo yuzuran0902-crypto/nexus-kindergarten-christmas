@@ -27,6 +27,7 @@ export const ROUTE_OVERRIDES={
   decorate_self_success_b:"c6_after_01",decorate_self_fail_b:"c6_after_01",
   sports_good:"c7_after_01",sports_akane:"c7_after_01",sports_bad:"c7_after_01",cake_03:"c8_cake_after_01",gift_02:"c8_after_01",
   fight_08:"santa_words_01",nishida_04:"chapter_final",ending_takao:"older_final_01",
+  c1_arrival_08:"c1_breaker_voice",interlude_05:"interlude_takao_intro",
   letters_good:"c5_after_01",letters_stop:"c5_after_01",letters_change:"c5_after_01"
 };
 
@@ -106,13 +107,16 @@ export const EXPANDED_SCENES={
     line("breaker","{playerAddress}、今日から二日間よろしくね。"),
     line("momo","ももさんです。困ったら、いつでも声をかけてね。",{chars:["breaker","momo"]}),
     line("momo","朝の荷物、ここに置いておくよ。"),
-    line("player","やけにいい声だ。華やかな煙草の匂いもする。",{thought:true}),
+    line("player","近くに立つと、華やかな煙草の匂いがした。",{thought:true}),
     line("narrator","ブレーカー先生から、一枚の名簿を渡された。"),
     line("breaker","年中組八人の名簿。名前の横に顔も載ってるよ。"),
     line("breaker","まずは顔と名前だけ確認しておいて。"),
     line("player","ありがとうございます。"),
     line("breaker","じゃあ、教室へ行こう。")
   ],"tr_to_classroom",{bg:"幼稚園外観",chars:["breaker"],bgm:"bright_kindergarten",ambient:"winter_morning"}),
+
+  c1_breaker_voice:n("breaker","あ、最後にひとつ。前は声優やってました！","c1_breaker_voice_reaction"),
+  c1_breaker_voice_reaction:n("player","だからこんなにいい声なんだ。おはようだけでよく通るもんな。","c1_arrival_09",{thought:true}),
 
   ...sequence("c1_classroom",[
     line("narrator","教室には、名簿に載っていた年中組の八人がそろっていた。"),
@@ -458,6 +462,11 @@ export const EXPANDED_SCENES={
     line("takao","外、行く？"),
     line("breaker","うん。五分だけ。明日の相談もしたい。")
   ],"smoking1_01",{bg:"年中組教室",chars:["breaker","takao","yamaken"],bgm:"sunset",ambient:"evening_school"}),
+
+  interlude_takao_intro:n("narrator","照明のコードを抱えた先生が、教室の扉から顔を出した。","interlude_takao_name",{chars:["takao","breaker","yamaken"]}),
+  interlude_takao_name:n("takao","はじめまして。たかおです。年長組を担当してます。","interlude_takao_stage"),
+  interlude_takao_stage:n("takao","明日の会は照明と音を見てるから、困ったら声かけて。","interlude_takao_reply"),
+  interlude_takao_reply:n("player","よろしくお願いします。","interlude_06"),
 
   ...sequence("c6_morning",[
     line("narrator","二日目の朝、園舎には昨日より早く明かりがついていた。"),
