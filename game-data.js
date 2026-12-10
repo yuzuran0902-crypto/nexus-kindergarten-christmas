@@ -215,7 +215,7 @@ export const SCENES={
   party_santa_voice:n("narrator","お腹の底から響く低い声だった。笑い声まで絵本のサンタさんみたいだ。","party_santa_children"),
   party_santa_children:n("teaver","見て見て！ 本物のサンタさんだ！","party_santa_listen",{chars:["santa","children"]}),
   party_santa_listen:n("narrator","いつもなら真っ先に口を挟む子たちまで、白いひげの向こうから響く声に聞き入っていた。","party_03"),
-  party_03:n("player","この煙草の匂いはブレーカー先生だ。声だけじゃ絶対わからなかった。","party_04",{thought:true}),
+  party_03:n("player","華やかなタバコの匂い。ブレーカー先生だ。声だけじゃ絶対わからなかった。","party_04",{thought:true}),
   party_04:n("akane","サンタさん、これプレゼント！","party_05",{chars:["akane","santa"]}),
   party_05:n("narrator","箱の中にはアイコスが入っていた。サンタさんは心からうれしそうに笑った。","party_akane_realization"),
   party_akane_realization:n("narrator","あかねくんは何も言わず、みんなの列に戻った。","party_06",{chars:["children","santa"]}),

@@ -123,7 +123,7 @@ export const EXPANDED_SCENES={
     line("breaker","{playerAddress}、今日から二日間よろしくね。"),
     line("momo","ももさんです。困ったら、いつでも声をかけてね。",{chars:["breaker","momo"]}),
     line("momo","朝の荷物、ここに置いておくよ。"),
-    line("player","近くに立つと、華やかな煙草の匂いがした。",{thought:true}),
+    line("narrator","ももさんは荷物を置くと、教室のほうへ向かった。"),
     line("narrator","ブレーカー先生から、一枚の名簿を渡された。"),
     line("breaker","年中組八人の名簿。名前の横に顔も載ってるよ。"),
     line("breaker","まずは顔と名前だけ確認しておいて。"),
@@ -132,7 +132,8 @@ export const EXPANDED_SCENES={
   ],"tr_to_classroom",{bg:"幼稚園外観",chars:["breaker"],bgm:"bright_kindergarten",ambient:"winter_morning"}),
 
   c1_breaker_voice:n("breaker","あ、最後にひとつ。前は声優やってました！","c1_breaker_voice_reaction"),
-  c1_breaker_voice_reaction:n("player","だからこんなにいい声なんだ。おはようだけでよく通るもんな。","c1_arrival_09",{thought:true}),
+  c1_breaker_voice_reaction:n("player","だからこんなにいい声なんだ。おはようだけでよく通るもんな。","c1_breaker_scent",{thought:true}),
+  c1_breaker_scent:n("player","ブレーカー先生が近くに来ると、華やかなタバコの匂いがした。","c1_arrival_09",{thought:true}),
   c1_okuba_miso_snap:n("okuba","味噌と勝負してねえよ！ ぼるでちゃんまで話を長くするな！","c1_classroom_15"),
 
   ...sequence("c1_classroom",[
