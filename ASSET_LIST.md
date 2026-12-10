@@ -12,7 +12,7 @@
 | entrance | 玄関 | OP | `dist/assets/backgrounds/entrance.webp` | 中 | 任意 |
 | classroom | 年中組教室 | ケーキ計画、プレゼント | `dist/assets/backgrounds/classroom.webp` | 高 | 必須 |
 | craft_classroom | 工作中の教室 | DAY1飾り制作 | `dist/assets/backgrounds/craft_classroom.webp` | 高 | 必須 |
-| snack_time | おやつの時間 | カルピス事件 | `dist/assets/backgrounds/snack_time.webp` | 高 | 必須 |
+| snack_time | 水分休憩 | カルピス事件 | `dist/assets/backgrounds/snack_time.webp` | 高 | 必須 |
 | restaurant | レストラン | ステーキ事件 | `dist/assets/backgrounds/restaurant.webp` | 中 | 必須 |
 | letter_classroom | 手紙を書く教室 | DAY1手紙 | `dist/assets/backgrounds/letter_classroom.webp` | 中 | 必須 |
 | kochi_flashback | 高知遠足の回想 | 忘れ物回想 | `dist/assets/backgrounds/kochi_flashback.webp` | 低 | 任意 |

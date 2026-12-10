@@ -41,7 +41,7 @@ export const SCENES={
   cake_plan_correct:n("player","保護者から了承の返信が届いた。明日の持ち物も、もう一度確認してくれるそうだ。","craft_01",{thought:true,effects:{progress:5}}),
   cake_plan_wrong:n("player","保護者から、確認しておきますと返信が届いた。","craft_01",{thought:true,effects:{progress:2}}),
 
-  craft_01:n("yamaken","折り紙、モール、紙の星。","craft_01b",{bg:"工作中の教室",chars:["yamaken","okuba","volde"],meta:{eventId:"craft",period:"午後"}}),
+  craft_01:n("yamaken","折り紙、モール、紙の星。","craft_01b",{bg:"工作中の教室",chars:["yamaken","okuba","volde"],meta:{eventId:"craft",period:"午前"}}),
   craft_01b:n("yamaken","好きなものから作ってみよう。わからないときは呼んでね。","craft_02"),
   craft_02:n("okuba","星の角がそろわない……。もう一回やる。","craft_03"),
   craft_03:n("volde","おっ、星の角が左に全員集合〜！","craft_03b"),
@@ -65,7 +65,7 @@ export const SCENES={
   craft_do_all:n("player","飾りは増えたけれど、みんなの手は止まったままだ。","craft_volde_windup",{thought:true}),
   craft_explosion:n("okuba","数えてないで手伝えよ！ ぼくはちゃんと作ってんだよ！！","calpis_01",{se:"explosion",shake:true,effects:{problem:{okuba:10,volde:6}}}),
 
-  calpis_01:n("obenjo","カルピスこぼしちゃった〜","calpis_02",{bg:"おやつの時間",chars:["obenjo","okuba"],meta:{eventId:"calpis",period:"おやつ"}}),
+  calpis_01:n("obenjo","カルピスこぼしちゃった〜","calpis_02",{bg:"水分休憩",chars:["obenjo","okuba"],meta:{eventId:"calpis",period:"水分休憩"}}),
   calpis_02:n("okuba","最後にまとめて拭けばいいよ","calpis_03"),
   calpis_03:n("obenjo","はーい！","calpis_choice"),
   calpis_choice:c("player","床に白い水たまりが広がっている。",[
@@ -284,6 +284,6 @@ export const ALBUM=[
 ];
 
 export const ASSETS={
-  backgrounds:["幼稚園外観","玄関","年中組教室","工作中の教室","おやつの時間","レストラン","手紙を書く教室","高知遠足の回想","徳島のバス乗り換え場所","夕焼けの喫煙所","園庭または体育館","ケーキ作りの調理スペース","飾り付け前のクリスマス会場","LEDで装飾されたクリスマス会場","手紙の背景"],
+  backgrounds:["幼稚園外観","玄関","年中組教室","工作中の教室","水分休憩","レストラン","手紙を書く教室","高知遠足の回想","徳島のバス乗り換え場所","夕焼けの喫煙所","園庭または体育館","ケーキ作りの調理スペース","飾り付け前のクリスマス会場","LEDで装飾されたクリスマス会場","手紙の背景"],
   characters:Object.keys(CHARACTERS).filter(k=>!["narrator","player","children"].includes(k))
 };

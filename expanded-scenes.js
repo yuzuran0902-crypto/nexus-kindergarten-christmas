@@ -78,9 +78,9 @@ export const EXPANDED_SCENES={
   chapter_2:chapter(1,"第2章","おいしいケーキを作ろう！","好きなものを持ち寄れば、きっと特別になる。","tr_cake_plan"),
   tr_cake_plan:transition("一日目・午前","年中組教室","c2_before_01",{meta:{period:"午前",eventId:"cake_plan"},bg:"年中組教室",ambient:"classroom"}),
   chapter_3:chapter(1,"第3章","みんなでクリスマス工作","八人八色の飾りを、ひとつの会場へ。","tr_craft"),
-  tr_craft:transition("一日目・午後","工作中の教室","c3_before_01",{meta:{period:"午後",eventId:"craft"},bg:"工作中の教室",ambient:"paper_scissors"}),
+  tr_craft:transition("一日目・午前","工作中の教室","c3_before_01",{meta:{period:"午前",eventId:"craft"},bg:"工作中の教室",ambient:"paper_scissors"}),
   chapter_4:chapter(1,"第4章","お片付けまでが行事です","こぼしたものも、忘れたものも、みんなで確かめる。","tr_snack"),
-  tr_snack:transition("一日目・おやつ","年中組教室","c4_before_01",{meta:{period:"おやつ",eventId:"calpis"},bg:"おやつの時間",ambient:"classroom"}),
+  tr_snack:transition("一日目・昼食前の休憩","年中組教室","c4_before_01",{meta:{period:"水分休憩",eventId:"calpis"},bg:"水分休憩",ambient:"classroom"}),
   chapter_5:chapter(1,"第5章","サンタさんへのお手紙","言葉にすると、見えてくる気持ちがある。","tr_letters"),
   tr_letters:transition("一日目・夕方","年中組教室","c5_before_01",{meta:{period:"夕方",eventId:"letters"},bg:"手紙を書く教室",ambient:"pencil"}),
   interlude:chapter(1,"幕間","先生たちの放課後","園児のいない園舎には、別の静けさがある。","tr_after_school"),
@@ -372,7 +372,7 @@ export const EXPANDED_SCENES={
   ],"chapter_4",{bg:"工作中の教室",chars:["children","yamaken"],bgm:"warm_teamwork",ambient:"paper_scissors"}),
 
   ...sequence("c4_before",[
-    line("breaker","手を洗った人から、おやつの席へどうぞ。"),
+    line("breaker","工作はここまで。手を洗ったら、出かける前に飲み物を飲もうね。"),
     line("momo","雑巾、ここに置いておくね。使ったら洗い場へ戻してね。",{chars:["breaker","momo","obenjo"]}),
     line("teaver","今日はカルピス？ 昨日は麦茶で、その前は——"),
     line("akane","コップを運んでから続き聞くね。"),
@@ -380,10 +380,10 @@ export const EXPANDED_SCENES={
     line("player","半分ずつ持とう。みんなの分だから。"),
     line("ham","うん。その方が曲がるところも安全だね。"),
     line("narrator","工作の紙くずを集める袋が、まだ教室の隅に残っている。"),
-    line("breaker","おやつの後は、片付けと忘れ物確認までやります。"),
+    line("breaker","飲み終わったら工作の片付け。忘れ物の確認はお昼から戻ってきてからね。"),
     line("okuba","最後にまとめれば早い。"),
     line("player","最後に慌てないよう、今できることも見ておこう。",{thought:true})
-  ],"calpis_01",{bg:"おやつの時間",chars:["children","breaker"],bgm:"bright_kindergarten",ambient:"classroom"}),
+  ],"calpis_01",{bg:"水分休憩",chars:["children","breaker"],bgm:"bright_kindergarten",ambient:"classroom"}),
 
   ...sequence("c4_after_calpis",[
     line("narrator","床がきれいになると、テーブルの下から紙の星が一枚出てきた。"),
@@ -399,9 +399,9 @@ export const EXPANDED_SCENES={
     line("obenjo","今度は一緒にやる〜。"),
     line("hustler","片付けの動線が悪い。ゴミ袋を出口側に移動する。"),
     line("akane","じゃあぼく、忘れ物の箱を入口へ持っていくね。"),
-    line("narrator","小さな片付けが、帰り支度の流れへつながっていった。"),
-    line("breaker","その前に昼食。今日はレストラン体験です。")
-  ],"tr_restaurant",{bg:"おやつの時間",chars:["katana","obenjo","breaker"],bgm:"warm_teamwork",ambient:"classroom"}),
+    line("narrator","机の上が片づくと、園児たちは上着を着て玄関に並んだ。"),
+    line("breaker","そろったね。お昼ごはんを食べにレストランへ行こう。")
+  ],"tr_restaurant",{bg:"水分休憩",chars:["katana","obenjo","breaker"],bgm:"warm_teamwork",ambient:"classroom"}),
   tr_restaurant:transition("一日目・昼食","近くのレストラン","steak_01",{meta:{period:"昼食",eventId:"steak"},bg:"レストラン",ambient:"restaurant"}),
 
   ...sequence("c4_lunch",[

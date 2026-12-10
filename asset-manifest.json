@@ -5,7 +5,7 @@
     "entrance": {"label":"玄関","path":"./assets/backgrounds/entrance.webp"},
     "classroom": {"label":"年中組教室","path":"./assets/backgrounds/classroom.webp"},
     "craft_classroom": {"label":"工作中の教室","path":"./assets/backgrounds/craft_classroom.webp"},
-    "snack_time": {"label":"おやつの時間","path":"./assets/backgrounds/snack_time.webp"},
+    "snack_time": {"label":"水分休憩","path":"./assets/backgrounds/snack_time.webp"},
     "restaurant": {"label":"レストラン","path":"./assets/backgrounds/restaurant.webp"},
     "letter_classroom": {"label":"手紙を書く教室","path":"./assets/backgrounds/letter_classroom.webp"},
     "kochi_flashback": {"label":"高知遠足の回想","path":"./assets/backgrounds/kochi_flashback.webp"},
