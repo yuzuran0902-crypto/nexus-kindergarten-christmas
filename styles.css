@@ -31,3 +31,42 @@ button,input,select{font:inherit} button{cursor:pointer} button:focus-visible,in
   border-radius: 12px;
   font: inherit;
 }
+
+.episode-progress {
+  width: min(100%, 380px);
+  margin: 8px auto 0;
+  padding: clamp(8px, 2vw, 14px) clamp(10px, 3vw, 18px);
+  border: 2px solid #fff8;
+  border-radius: 18px;
+  background: #092f29;
+  color: white;
+}
+.episode-count {
+  margin: 0 0 8px;
+  font-weight: 700;
+  font-size: .85rem;
+}
+.episode-count strong {
+  color: var(--gold);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.episode-count strong span { font-size: 1rem; }
+.episode-tracks { display: flex; justify-content: center; gap: clamp(10px, 3vw, 20px); }
+.episode-track { color: #fff; font-size: .68rem; font-weight: 800; }
+.episode-cells { display: flex; gap: clamp(3px, 1vw, 5px); margin-top: 4px; }
+.episode-cell {
+  width: clamp(13px, 5vw, 24px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid #b3d3c8;
+  border-radius: 5px;
+  color: #153c31;
+  font-size: .72rem;
+}
+.episode-cell.is-done { background: var(--gold); border-color: var(--gold); }
+.episode-cell.is-next { background: #fffdf5; border: 2px solid var(--berry); }
+.chapter-screen { overflow-y: auto; align-content: safe center; }
+.chapter-screen > small { margin-top: 12px; }
+.blackout .episode-progress { margin-bottom: 18px; }

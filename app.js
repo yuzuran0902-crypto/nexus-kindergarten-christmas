@@ -6,6 +6,7 @@ const KEY="nexus-christmas-v1"; const META="nexus-christmas-meta-v1";
 const app=document.querySelector("#app"), toastEl=document.querySelector("#toast"), importer=document.querySelector("#import-file");
 let state=null, settings={textSpeed:35,bgm:.45,se:.65,mute:false,reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches};
 const SCENARIO=buildScenario(SCENES);
+const EPISODES=Object.entries(SCENARIO).filter(([,node])=>node.type==="chapter");
 let assets={backgrounds:{},characters:{},audio:{}}; let audioCtx=null,bgmAudio=null,ambientAudio=null; let letterIndex=0;
 let typing={active:false,fullText:"",timer:null};
 const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{clears:[],unlocked:{}}}catch{return {clears:[],unlocked:{}}}};
@@ -67,7 +68,35 @@ function resolveNodeText(node){
 }
 function prepareSpecial(node){state.applied||=[];const first=!state.applied.includes(state.nodeId);if(first&&node.meta)applyEffects(state,node.meta);if(first&&node.effects)applyEffects(state,node.effects);if(first)state.applied.push(state.nodeId);setSceneAudio(node);return first}
 function updateHud(){document.querySelector("#day").textContent=state.day;document.querySelector("#period").textContent=state.period;document.querySelector("#event").textContent=EVENTS[state.eventId]||"";document.querySelector("#progress").textContent=`${state.progress}%`;document.querySelector("#progress-bar").style.width=`${state.progress}%`}
-function renderChapter(node){prepareSpecial(node);if(node.day)state.day=node.day;updateHud();const stage=document.querySelector("#stage");stage.innerHTML=`<section class="chapter-screen"><p>DAY ${esc(node.day)}</p><div class="chapter-rule"></div><h2>${esc(node.number)}</h2><h1>${esc(node.title)}</h1><p class="chapter-subtitle">${esc(node.subtitle)}</p><small>クリックして進む</small></section>`;stage.onclick=()=>{state.nodeId=node.next;renderNode()};persist()}
+function episodeProgressHTML(completed){
+  const total=EPISODES.length;
+  const days=[...new Set(EPISODES.map(([,episode])=>episode.day))];
+  const tracks=days.map(day=>{
+    const cells=EPISODES.map(([,episode],index)=>{
+      if(episode.day!==day)return "";
+      const status=index<completed?"done":index===completed?"next":"pending";
+      return `<span class="episode-cell is-${status}" title="${esc(episode.title)}">${status==="done"?"✓":status==="next"?"●":""}</span>`;
+    }).join("");
+    return `<div class="episode-track"><span>DAY ${day}</span><div class="episode-cells">${cells}</div></div>`;
+  }).join("");
+  return `<div class="episode-progress" role="meter" aria-label="エピソードの進み具合"
+    aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${completed}" aria-valuetext="全${total}話中${completed}話完了">
+    <p class="episode-count">エピソード <strong>${completed}<span> / ${total}</span></strong> 完了</p>
+    <div class="episode-tracks" aria-hidden="true">${tracks}</div>
+  </div>`;
+}
+function renderChapter(node){
+  prepareSpecial(node);
+  if(node.day)state.day=node.day;
+  updateHud();
+  const completed=EPISODES.findIndex(([id])=>id===state.nodeId);
+  const stage=document.querySelector("#stage");
+  stage.innerHTML=`<section class="chapter-screen"><p>DAY ${esc(node.day)}</p><div class="chapter-rule"></div>
+    <h2>${esc(node.number)}</h2><h1>${esc(node.title)}</h1><p class="chapter-subtitle">${esc(node.subtitle)}</p>
+    ${episodeProgressHTML(completed)}<small>クリックして進む</small></section>`;
+  stage.onclick=()=>{state.nodeId=node.next;renderNode()};
+  persist();
+}
 function renderTransition(node){prepareSpecial(node);updateHud();const stage=document.querySelector("#stage");stage.innerHTML=`${backgroundHTML(node.bg||state.currentBg||"年中組教室")}<section class="transition-card"><p>${esc(node.title)}</p><strong>${esc(node.subtitle)}</strong><small>クリックして進む</small></section>`;stage.onclick=()=>{state.nodeId=node.next;renderNode()};persist()}
 function renderNode(){
   const node=activeNode(); if(!node){toast("シナリオ読み込みエラー");title();return}
@@ -156,7 +185,7 @@ function showLetter(){
 function finishGame(){
   state.completed=true;state.progress=Math.min(100,state.progress);state.unlocked.album=true;state.unlocked.history=true;
   const result=normalizedGrades(state),m=meta();m.unlocked={album:true,history:true};m.clears.push({id:state.playId,clearedAt:new Date().toISOString(),overall:result.overall,grades:result.grades,completion:state.progress,comments:feedbackFor(state),playTime:state.playTime});saveMeta(m);persist("クリアデータ保存済み");
-  app.insertAdjacentHTML("beforeend",`<section class="blackout"><div><h2>NEXUS幼稚園のクリスマス会<br><small>おしまい</small></h2><button class="btn gold" id="back-title">タイトルへ</button></div></section>`);document.querySelector("#back-title").onclick=title;
+  app.insertAdjacentHTML("beforeend",`<section class="blackout"><div><h2>NEXUS幼稚園のクリスマス会<br><small>おしまい</small></h2>${episodeProgressHTML(EPISODES.length)}<button class="btn gold" id="back-title">タイトルへ</button></div></section>`);document.querySelector("#back-title").onclick=title;
 }
 
 function modal(content){app.insertAdjacentHTML("beforeend",`<div class="modal-layer" id="modal"><section class="modal">${content}</section></div>`);document.querySelector("#modal").addEventListener("click",e=>{if(e.target.id==="modal"||e.target.closest("[data-close]"))document.querySelector("#modal").remove()})}

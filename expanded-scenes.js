@@ -26,7 +26,7 @@ export const ROUTE_OVERRIDES={
   decorate_maeda_success_b:"c6_after_01",decorate_maeda_fail_b:"c6_after_01",
   decorate_chigero_success_b:"c6_after_01",decorate_chigero_fail_b:"c6_after_01",
   decorate_self_success_b:"c6_after_01",decorate_self_fail_b:"c6_after_01",
-  sports_good:"c7_after_01",sports_akane:"c7_after_01",sports_bad:"c7_after_01",cake_03:"c8_cake_after_01",gift_02:"c8_after_01",
+  sports_good:"c7_after_01",sports_akane:"c7_after_01",sports_bad:"c7_after_01",cake_03:"cake_parallel_01",gift_02:"c8_after_01",
   fight_08:"santa_words_01",nishida_04:"chapter_final",ending_takao:"older_final_01",
   c1_arrival_08:"c1_breaker_voice",interlude_05:"interlude_takao_intro",
   c3_before_23:"craft_obenjo_paper_01",c8_before_05:"cake_obenjo_taste_01",final_before_14:"final_obenjo_crunch",
@@ -688,22 +688,38 @@ export const EXPANDED_SCENES={
     line("okuba","……ざくざくだ。もう袋閉じていいよ。")
   ],"c8_before_06"),
 
+  ...sequence("cake_parallel",[
+    line("narrator","奥歯くんは園長にボウルを押さえてもらいながら、スポンジの端までクリームを伸ばした。",{bg:"ケーキ作りの調理スペース",chars:["okuba","yamaken"],ambient:"kitchen"}),
+    line("momo","ケーキはここに任せて、みんなは会場の準備に行こう。",{chars:["momo","children"]}),
+    line("narrator","会場では、前田くんがマイクを持って立ち位置を確かめていた。",{bg:"飾り付け後のクリスマス会場",chars:["maeda","teaver"],ambient:"hall"}),
+    line("maeda","ぼくが『それでは』って言ったら、みんなで拍手ね。"),
+    line("teaver","私が『それでは』って言ってもいい？ 自分で言って自分で拍手する！"),
+    line("volde","司会を乗っ取るの早っ！ おべんじょちゃん、そっちの席にナプキンお願い。",{chars:["volde","obenjo","katana","ham"]}),
+    line("obenjo","ぜんぶ畳んだよ〜。一枚だけ味噌のお皿の形にした！"),
+    line("katana","星がリボンに引っかかってる。ハムくん、端を持ってくれる？"),
+    line("ham","うん。一緒にやろう。ぼくがリボンを持ってる間に星を直せる？"),
+    line("narrator","照明卓では、ハスラーくんが色の切り替えを一つずつ試していた。",{chars:["takao","hustler"]}),
+    line("takao","拍手が鳴ったら計り始めて、八秒後に白ね。"),
+    line("narrator","あかねくんは赤い箱のリボンを結び直して、迎える順番を前田くんと確認した。",{chars:["akane","maeda"]}),
+    line("narrator","その頃、調理台では奥歯くんが最後のスポンジをそっと重ねていた。",{bg:"ケーキ作りの調理スペース",chars:["okuba","yamaken"],ambient:"kitchen"})
+  ],"c8_cake_after_01"),
+
   ...sequence("c8_cake_after",[
     line("narrator","ケーキは冷蔵庫へ入り、調理台に甘い香りだけが残った。"),
     line("okuba","順番どおりにできた。崩れてない。"),
     line("player","みんなの材料を、ひとつも忘れなかったね。"),
     line("okuba","持ってきたものは全部大事だから。"),
-    line("obenjo","ざくざく、ちゃんと入った？"),
-    line("okuba","入れた。細かくして、間に。"),
-    line("volde","生ハムは？ 飾る分、残ってる？"),
-    line("okuba","全部入れた。均等に。"),
-    line("volde","全部埋めたの？ あはは！ 奥歯シェフの発掘ケーキだ〜！"),
-    line("player","会場に運んでから、もう一度聞こう。",{thought:true}),
-    line("hustler","冷却時間は十分。LEDの最終テストへ戻る。"),
+    line("obenjo","ナプキン終わったよ〜。ざくざく、ちゃんと入った？",{chars:["okuba","obenjo","volde"]}),
+    line("okuba","入れたよ。あとはしっかり冷やす。"),
+    line("volde","生ハムはどこ？ 開けて見ていい？"),
+    line("okuba","本番まで待って。せっかく冷やしてるんだから。"),
+    line("volde","はーい。奥歯シェフ、見ていい時間になったら呼んでよ〜！"),
+    line("player","みんな、まだ自分の材料がどうなったか気になってるみたい。",{thought:true}),
+    line("hustler","冷やしてる間に、こっちもLEDの最終テストを済ませる。",{chars:["okuba","hustler","akane"]}),
     line("akane","ぼくも、プレゼントを取りに行ってくる。")
-  ],"gift_01",{bg:"ケーキ作りの調理スペース",chars:["okuba","obenjo","volde"],bgm:"christmas_preparation",ambient:"kitchen"}),
+  ],"gift_01",{bg:"ケーキ作りの調理スペース",bgm:"christmas_preparation",ambient:"kitchen"}),
 
-  cake_okuba_excavation_snap:n("okuba","発掘じゃねえよ！ 一切れずつ入るように並べたんだって！","c8_cake_after_10"),
+  cake_okuba_excavation_snap:n("okuba","シェフってからかうな！ 冷えたらちゃんと呼ぶよ！","c8_cake_after_10"),
 
   ...sequence("c8_after",[
     line("narrator","あかねくんは赤い箱を両手で抱え、会場の裏口へ向かった。"),
