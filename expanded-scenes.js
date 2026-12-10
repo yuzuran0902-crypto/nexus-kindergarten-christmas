@@ -464,7 +464,7 @@ export const EXPANDED_SCENES={
     line("breaker","早いね、あかねくん。"),
     line("akane","プレゼント、壊れないように先に置きたくて。"),
     line("player","中身はまだ秘密？"),
-    line("akane","うん。でも、先生が好きなもの。"),
+    line("akane","うん。渡すまではね。"),
     line("narrator","あかねくんは赤い箱を、サンタの袋のすぐ隣に置いた。")
   ],"arrival_01",{bg:"幼稚園外観",chars:["breaker","akane"],bgm:"bright_kindergarten",ambient:"winter_morning"}),
 
@@ -590,10 +590,10 @@ export const EXPANDED_SCENES={
 
   ...sequence("c8_after",[
     line("narrator","あかねくんは赤い箱を両手で抱え、会場の裏口へ向かった。"),
-    line("player","あかねくん、渡す相手はもう決めてるみたいだ。",{thought:true}),
+    line("player","ずいぶん大事そうに持ってるな。",{thought:true}),
     line("akane","サンタさんが来たら、最初に渡してもいい？"),
     line("player","みんなの前で渡そう。きっと喜ぶよ。"),
-    line("akane","うん。好きなもの、ちゃんと調べたから。"),
+    line("akane","うん。開けるところ、みんなで見たいな。"),
     line("takao","LED、最終テスト完了。"),
     line("takao","ハスラー、起動ボタンを頼む。"),
     line("hustler","本番は一回押すだけ。複雑な操作は裏側に隠した。"),

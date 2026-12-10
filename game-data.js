@@ -205,13 +205,14 @@ export const SCENES={
   cake_03:n("okuba","生ハムはクリームの間。アポロは……一個だけ味見。","gift_01",{effects:{progress:14}}),
 
   gift_01:n("player","サンタさんへのプレゼント？","gift_02",{bg:"年中組教室",chars:["akane"],meta:{eventId:"gift",period:"夕方"}}),
-  gift_02:n("akane","うん！ 喜んでくれると思う！ 声がきれいなサンタさんだから。","party_01",{evaluateAuto:{target:"akane",points:{"観察力":1},tags:["akane_noticed"]}}),
+  gift_02:n("akane","うん。サンタさんが来るまで、ここに置いとくね。","party_01",{evaluateAuto:{target:"akane",points:{"観察力":1},tags:["akane_noticed"]}}),
 
   party_01:n("narrator","飾りとLEDが光り、ケーキが中央に置かれた。重たい扉の向こうから鈴の音が近づく。","party_02",{bg:"LEDで装飾されたクリスマス会場",chars:["children"],meta:{eventId:"party",period:"クリスマス会"},se:"santa"}),
   party_02:n("santa","ふぉっふぉっふぉ。みんな、メリークリスマス。","party_03",{chars:["breaker"]}),
   party_03:n("player","（華やかな煙草の匂い。やけにいい声。ブレーカー先生だ……）","party_04",{thought:true}),
   party_04:n("akane","サンタさん、これプレゼント！","party_05",{chars:["akane","breaker"]}),
-  party_05:n("narrator","箱の中にはアイコスが入っていた。サンタさんは心からうれしそうに笑った。","party_06"),
+  party_05:n("narrator","箱の中にはアイコスが入っていた。サンタさんは心からうれしそうに笑った。","party_akane_realization"),
+  party_akane_realization:n("player","よく考えたら、園児の中であかねくんだけ最初から先生だって気づいてたのか。","party_06",{thought:true}),
   party_06:n("santa","では、ケーキをいただこう。","party_07"),
   party_07:n("narrator","サンタさんは笑顔で一口食べた。\n\nしばらく動かない。\n\n笑顔が消えた。","party_08"),
   party_08:n("santa","……っ、げほっ！","fight_01",{se:"cough",meta:{eventId:"fight"}}),
