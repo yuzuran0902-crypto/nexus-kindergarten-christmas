@@ -74,7 +74,10 @@ function renderNode(){
   if(node.type==="chapter")return renderChapter(node);if(node.type==="transition")return renderTransition(node);
   if(node.type==="feedback")return renderFeedback(node);if(node.type==="report")return renderReport(node);if(node.type==="endingLetters")return renderEndingLetters();
   const playerName=typeof state.playerName==="string"?state.playerName.trim():"";
-  const nodeText=resolveNodeText(node).replaceAll("{playerAddress}",()=>playerName?`${playerName}さん`:"職場体験の人");
+  const nodeText=resolveNodeText(node).replace(/\{player(Name|Address)\}/g,(_token,kind)=>{
+    if(kind==="Name")return playerName||CHARACTERS.player.name;
+    return playerName?`${playerName}さん`:"職場体験の人";
+  });
   state.applied ||= [];
   const firstVisit=!state.applied.includes(state.nodeId);
   if(firstVisit&&node.meta){applyEffects(state,node.meta)} if(firstVisit&&node.effects){applyEffects(state,node.effects)}

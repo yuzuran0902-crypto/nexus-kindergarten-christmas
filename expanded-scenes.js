@@ -32,6 +32,7 @@ export const ROUTE_OVERRIDES={
   c3_before_23:"craft_obenjo_paper_01",c8_before_05:"cake_obenjo_taste_01",final_before_14:"final_obenjo_crunch",
   c1_classroom_14:"c1_okuba_miso_snap",c7_before_07:"sports_okuba_score_snap",c8_cake_after_09:"cake_okuba_excavation_snap",
   c3_after_15:"craft_ham_load_01",c5_before_07:"letters_akane_load_01",c7_before_01:"sports_akane_load_01",
+  final_before_15:"final_breaker_return",
   letters_good:"c5_after_01",letters_stop:"c5_after_01",letters_change:"c5_after_01"
 };
 
@@ -48,7 +49,7 @@ const VARIANT_OVERRIDES={
     {choice:"craft_listen",text:"奥歯くんの気持ちを聞いたあと、大きな音に驚いた手が一斉に止まった。"},
     {choice:"craft_katana",text:"カタナちゃんへの説明を終えた直後、大きな音に教室の手が一斉に止まった。"},
     {choice:"craft_obenjo",text:"おべんじょちゃんと飾りを作った直後、大きな音に教室の手が一斉に止まった。"},
-    {choice:"craft_do_all",text:"主人公が作業を引き受けた直後、大きな音に教室の手が一斉に止まった。"}
+    {choice:"craft_do_all",text:"{playerName}が作業を引き受けた直後、大きな音に教室の手が一斉に止まった。"}
   ]},
   c4_after_calpis_01:{variants:[
     {choice:"calpis_together",text:"おべんじょちゃんと一緒に床を拭くと、テーブルの下から紙の星が一枚出てきた。"},
@@ -373,21 +374,21 @@ export const EXPANDED_SCENES={
     line("teaver","私、輪っかつなぐ！ 話しながらでも手は動くよ！"),
     line("volde","じゃあ私は色の順番見る。同じ色が続くと写真で沈むから。"),
     line("okuba","切るところ、ぼくがまとめてやる。"),
-    line("ham","高いところへ貼るのは任せて。"),
+    line("ham","できた飾りを箱にまとめるのは任せて。"),
     line("akane","みんなの得意なこと、ちゃんと一個ずつあるね。"),
     line("narrator","さっきまで別々だった作業が、一本の流れになっていく。"),
-    line("player","奥歯くん、最後の星を一緒に貼ろうか。"),
+    line("player","奥歯くん、最後の星を台紙に貼るの、手伝おうか？"),
     line("okuba","角を押さえてて。今度はずれない。"),
     line("narrator","星は少しだけ傾いたが、奥歯くんは貼り直さなかった。"),
     line("okuba","これでいい。みんなの飾りと並べる。")
   ],"chapter_4",{bg:"工作中の教室",chars:["children","yamaken"],bgm:"warm_teamwork",ambient:"paper_scissors"}),
 
   ...sequence("craft_ham_load",[
-    line("teaver","じゃあハムくん、入口の輪っかも届けてくれる？"),
+    line("teaver","じゃあハムくん、輪っかも向こうの作業机に運んでくれる？"),
     line("obenjo","こっちの材料の箱もお願い〜。ハムくんなら一回で持てるよね！"),
     line("ham","うん。箱を持ってから輪っかを……あ、星もまだだった。"),
     line("narrator","ハムくんの席には、塗りかけの星が置きっぱなしだった。"),
-    line("player","高いところはあとで一緒にやろう。今は自分の星、塗りたい？"),
+    line("player","箱詰めはあとで一緒にやろう。今は自分の星、塗りたい？"),
     line("ham","うん。青いところまで塗ってから行きたい。"),
     line("teaver","じゃあ輪っかは私が持つ！ 箱は二人で持てばいいね。")
   ],"c3_after_16"),
@@ -412,9 +413,9 @@ export const EXPANDED_SCENES={
     line("katana","名前を書いてないけど、切り方でわかる。"),
     line("player","角が少し丸いね。"),
     line("katana","痛くない星にした。小さい子が触っても大丈夫。"),
-    line("breaker","そこまで考えてたんだ。入口の低いところに飾ろう。"),
-    line("katana","うん。私が届くところ。"),
-    line("volde","低いところの目印、意外と大事だしね。"),
+    line("breaker","そこまで考えてたんだ。明日の飾りの箱に入れておこう。"),
+    line("katana","うん。もうなくさないように、名前書いとく。"),
+    line("volde","じゃあ裏にね。表にでっかく書いたら名札になるよ。"),
     line("obenjo","雑巾、洗ってきたよ〜。泡いっぱいにした。"),
     line("player","よく絞ったら、窓際を拭くのに使えるよ。"),
     line("obenjo","今度は一緒にやる〜。"),
@@ -527,7 +528,7 @@ export const EXPANDED_SCENES={
     line("momo","おはよう。昨日はどうだった？ ちゃんと休めた？",{chars:["momo","player"]}),
     line("player","忙しかったけど、少しずつ名前を覚えました。"),
     line("momo","それならよかった。今日も無理しすぎないでね。"),
-    line("player","昨日の飾りは落ちていない。星も、少し傾いたまま残っている。",{thought:true}),
+    line("player","昨日作った飾りの箱が置いてある。今日はこれをみんなで飾るんだ。",{thought:true}),
     line("takao","おはよう。今日は予定が多いから、ひとつずつ確認しよう。",{chars:["takao"]}),
     line("player","はい。年長組との飾り付けと、スポーツ。"),
     line("player","それからケーキ作りと、クリスマス会。"),
@@ -547,14 +548,14 @@ export const EXPANDED_SCENES={
   ...sequence("c6_arrival",[
     line("narrator","ハムくんの後ろから、年長組の三人が手を振って入ってきた。"),
     line("toshi","おはよう。今日は年中組のお手伝いに来たよ。"),
-    line("maeda","昨日の飾り、もう見た！ 星がいっぱいでいいね。"),
+    line("maeda","箱の中、もう見た！ 星がいっぱいでいいね。"),
     line("chigero","揉めたら呼んで。話を順番に聞くから。"),
     line("volde","としさ〜〜ん！！ こっちから私の飾り見て！"),
     line("toshi","うん。どこを工夫したか教えて。"),
     line("volde","色が暗くならないように、金色を間に入れたの。"),
     line("volde","としさんに聞いてもらえるなら、金色の話だけでもあと三つあるよ！"),
     line("maeda","奥歯くん、星の角きれいだね。"),
-    line("okuba","二回やり直した。最後は、みんなと貼った。"),
+    line("okuba","二回やり直した。最後は、手伝ってもらって台紙に貼った。"),
     line("chigero","やり直した回数も、完成の一部だな。"),
     line("hustler","たかお先生は？ LEDの制御を先に確認したい。"),
     line("takao","準備できてる。テスト点灯から始めよう。"),
@@ -566,7 +567,7 @@ export const EXPANDED_SCENES={
     line("teaver","ねえ、なんで今日ブレーカー先生いないの？"),
     line("takao","昨日みんなにハゲって言われて、へこんだんだよ。",{chars:["takao","teaver","children"]}),
     line("teaver","えっ、じゃあ今日ずっと来ないの？"),
-    line("takao","朝は俺が代わるよ。運動の時間には戻るって。")
+    line("takao","今日は俺たちが代わるよ。困ったことがあったら呼んで。")
   ],"decorate_01"),
 
   ...sequence("decorate_tension",[
@@ -576,7 +577,7 @@ export const EXPANDED_SCENES={
     line("okuba","信号じゃねえよ！ 笑いながら勝手にはがすな！！",{se:"explosion",shake:true}),
     line("katana","その星、こっちのリボンにつけるんだっけ？"),
     line("player","待って、まだ貼らないで。えっと……どこまで貼ったっけ？"),
-    line("narrator","主人公ははがれた星を両手で受け止めた。誰に声をかけるか決めないと。")
+    line("narrator","{playerName}ははがれた星を両手で受け止めた。誰に声をかけるか決めないと。")
   ],"decorate_choice"),
 
   ...sequence("c6_after",[
@@ -589,7 +590,7 @@ export const EXPANDED_SCENES={
     line("maeda","点いたとき、みんな笑ったね。大成功。"),
     line("chigero","言い合いもあったけど、止まらず進めたのは立派。"),
     line("toshi","説明を変えると、できることが増えるね。"),
-    line("katana","私は低いリボン全部できた。高い星はとしくんに渡した。"),
+    line("katana","下のリボンできた。昨日の角が丸い星も入口につけたよ。"),
     line("volde","曲がってるところも教えてくれた。ちゃんと見えてたし。"),
     line("katana","最初からここにいたよ。"),
     line("narrator","ぼるでちゃんは一瞬黙り、リボンの端をまっすぐ直した。"),
@@ -628,9 +629,9 @@ export const EXPANDED_SCENES={
     line("player","得意じゃなくても、声や作戦で参加できるよ。"),
     line("volde","じゃあ相手の配置見る。空いてる場所ならわかるし。"),
     line("hustler","得点表は自動集計したいけど、今日は紙で妥協する。"),
-    line("breaker","お待たせ。たかお先生、準備運動の音楽お願いします。",{chars:["children","breaker","takao"]}),
+    line("takao","準備運動から始めよう。音楽かけるから、間を空けてね。"),
     line("narrator","明るい音楽と一緒に、園児たちが大きく腕を回した。")
-  ],"sports_01",{bg:"園庭または体育館",chars:["children","breaker"],bgm:"sports",ambient:"gym"}),
+  ],"sports_01",{bg:"園庭または体育館",chars:["children","takao"],bgm:"sports",ambient:"gym"}),
 
   sports_okuba_score_snap:n("okuba","つけるな！ 勝った顔ってなんだよ！ 普通に立ってるだけだろ！","c7_before_08"),
 
@@ -657,7 +658,7 @@ export const EXPANDED_SCENES={
     line("ham","みんなが替えのズボン探してくれて、助かった。"),
     line("player","困ったときに言ってくれたから、みんなで動けたんだよ。"),
     line("ham","次は、破れる前にも言う。"),
-    line("breaker","よし。着替えと手洗いが終わったら、最後の準備へ行こう。")
+    line("takao","よし。着替えと手洗いが終わったら、最後の準備へ行こう。",{chars:["children","takao"]})
   ],"chapter_8",{bg:"園庭または体育館",chars:["children","chigero"],bgm:"sports",ambient:"gym"}),
 
   ...sequence("c8_before",[
@@ -675,8 +676,8 @@ export const EXPANDED_SCENES={
     line("volde","飾るところは最後。勝手に中へ入れないでよ。"),
     line("okuba","材料は全部使う。持ってきた意味があるから。"),
     line("player","みんな、自分の具材がどう使われるか楽しみにしている。",{thought:true}),
-    line("breaker","包丁と火は先生が担当。ほかは奥歯くんの指示を聞こう。")
-  ],"cake_01",{bg:"ケーキ作りの調理スペース",chars:["children","breaker"],bgm:"christmas_preparation",ambient:"kitchen"}),
+    line("yamaken","包丁と火は園長が担当。ほかは奥歯くんの指示を聞こう。",{chars:["children","yamaken"]})
+  ],"cake_01",{bg:"ケーキ作りの調理スペース",chars:["children","yamaken"],bgm:"christmas_preparation",ambient:"kitchen"}),
 
   ...sequence("cake_obenjo_taste",[
     line("narrator","ぱりっと音がした。おべんじょちゃんが自分の袋を開けている。"),
@@ -715,10 +716,10 @@ export const EXPANDED_SCENES={
     line("hustler","本番は一回押すだけ。複雑な操作は裏側に隠した。"),
     line("player","使う人が迷わないようにしたんだね。"),
     line("hustler","迷う時間は、パーティーにはいらない。"),
-    line("breaker","全員、会場へ。サンタさんを迎える準備をしよう。"),
+    line("takao","みんな会場へ。サンタさんを迎える準備をしよう。"),
     line("narrator","扉の向こうで、鈴が一度だけ試しに鳴った。"),
     line("akane","……もう近くにいるね。")
-  ],"chapter_9",{bg:"飾り付け後のクリスマス会場",chars:["akane","hustler","takao","breaker"],bgm:"christmas_preparation",ambient:"hall"}),
+  ],"chapter_9",{bg:"飾り付け後のクリスマス会場",chars:["akane","hustler","takao"],bgm:"christmas_preparation",ambient:"hall"}),
 
   ...sequence("c9_before",[
     line("narrator","年中組と年長組が、決められた席へ順番に座った。"),
@@ -770,9 +771,10 @@ export const EXPANDED_SCENES={
     line("momo","園児たちも、来てくれてうれしかったと思うよ。"),
     line("narrator","最後の椅子が戻り、園児たちは一人ずつ帰っていった。"),
     line("player","反省すること、いっぱいあるな。",{thought:true})
-  ],"ending_01",{bg:"年中組教室",chars:["children","breaker"],bgm:"after_party",ambient:"evening_school"}),
+  ],"ending_01",{bg:"年中組教室",chars:["children"],bgm:"after_party",ambient:"evening_school"}),
 
   final_obenjo_crunch:n("okuba","いいよ。次はどこに入れるか一緒に決めよ。","final_before_15"),
+  final_breaker_return:n("narrator","いつもの服に着替えたブレーカー先生が、片付けの終わる頃に教室へ顔を出した。","final_before_16"),
 
   older_final_01:{speaker:"chigero",text:"",variants:[
     {choice:"calpis_together",text:"困っている子にすぐ声をかけてたね。自分で抱えず、一緒に拭けたのがよかった。"},
