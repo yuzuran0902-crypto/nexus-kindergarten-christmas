@@ -287,13 +287,13 @@ export const EXPANDED_SCENES={
   ],"cake_plan_01",{bg:"年中組教室",chars:["children","breaker"],bgm:"christmas_preparation",ambient:"classroom"}),
 
   ...sequence("cake_plan_ingredients",[
-    line("okuba","ぼくはアポロチョコ。いちごの色があるとケーキっぽいだろ。"),
-    line("katana","私はパイナップル。丸いケーキに黄色い丸をのせる。"),
-    line("teaver","ココアシガレット！ ろうそくみたいに立てられるよ！"),
-    line("ham","ぼくはコーンフレーク。朝ごはんの残りじゃなくて、新しい袋にするね。"),
-    line("hustler","ジャンボもなかにする。人数分に割りやすそうだし。"),
-    line("obenjo","私は歌舞伎揚げ〜！ クリームの中でざくざくしたら楽しいよ！"),
-    line("volde","赤いバラを作りたい！ サラミか生ハムだったら巻けそうじゃない？")
+    line("okuba","ぼくのは小さくて、いちごみたいな色のやつ。"),
+    line("katana","私は黄色いもの。ケーキに黄色は合うから。"),
+    line("teaver","私は細くて、白くて、ちょっとだけ甘いやつ！"),
+    line("ham","ぼくのは、朝ごはんにもなるよ。"),
+    line("hustler","ぼくのは冷たいやつ。手でも人数分に割れそう。"),
+    line("obenjo","私のはざくざくするよ〜。お茶といっしょに食べるとおいしいの！"),
+    line("volde","巻くと赤いバラみたいになるやつ！ おつまみの売り場で見たんだよね。")
   ],"cake_plan_02",{chars:["children","breaker"]}),
 
   ...sequence("c2_after",[

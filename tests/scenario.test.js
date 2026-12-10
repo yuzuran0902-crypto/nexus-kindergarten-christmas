@@ -72,12 +72,18 @@ test("序盤は名簿受領後に年中組八人だけが自己紹介する",()=
 
 test("持ち寄り予定を聞いてから保護者への連絡先を選ぶ",()=>{
   const heard=[];
+  const hints=[];
   let id=scenario.cake_plan_01.next;
   while(id?.startsWith("cake_plan_ingredients_")){
     heard.push(scenario[id].speaker);
+    hints.push(scenario[id].text);
     id=scenario[id].next;
   }
   assert.deepEqual(heard,["okuba","katana","teaver","ham","hustler","obenjo","volde"]);
+  assert.match(hints.join(""),/朝ごはんにもなる/);
+  assert.doesNotMatch(hints.join(""),/アポロ|パイナップル|ココアシガレット|コーンフレーク|もなか|歌舞伎揚げ|生ハム|サラミ/);
+  assert.match(scenario.cake_02.text,/歌舞伎揚げ/);
+  assert.match(scenario.cake_02b.text,/生ハム/);
   assert.equal(id,"cake_plan_02");
   for(const choice of scenario[id].choices)assert.equal(scenario[choice.next].next,"c2_after_01");
   assert.equal(scenario.c2_after_01.next,"c2_after_12");
