@@ -22,3 +22,12 @@ button,input,select{font:inherit} button{cursor:pointer} button:focus-visible,in
 #toast{position:fixed;right:16px;bottom:16px;z-index:100;background:#112f29;color:white;padding:10px 16px;border-radius:99px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}#toast.show{opacity:1;transform:none}
 @media(max-width:680px){.menu-grid{grid-template-columns:1fr}.hud{flex-wrap:wrap}.progress-wrap{order:3;width:100%}.problem-panel{top:10px;right:10px;width:180px}.character-layer{inset:18% 0 0}.standee{width:42vw;height:45vh}.dialogue{height:174px;padding:20px 20px 32px;font-size:1rem;line-height:1.75}.choices{inset:7% 12px auto}.choice{padding:14px}.modal{border-radius:18px}.report::after{opacity:.55}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+#new-game-form input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border: 2px solid var(--pine);
+  border-radius: 12px;
+  font: inherit;
+}

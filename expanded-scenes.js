@@ -103,7 +103,7 @@ export const EXPANDED_SCENES={
     line("breaker","おはよう。職場体験の人だね。靴箱はこっち。"),
     line("player","はい。二日間、よろしくお願いします。"),
     line("breaker","ブレーカーです。年中組を担当しています。"),
-    line("breaker","今日から二日間、よろしくね。"),
+    line("breaker","{playerAddress}、今日から二日間よろしくね。"),
     line("momo","ももさんです。困ったら、いつでも声をかけてね。",{chars:["breaker","momo"]}),
     line("momo","朝の荷物、ここに置いておくよ。"),
     line("player","やけにいい声だ。華やかな煙草の匂いもする。",{thought:true}),
@@ -217,7 +217,7 @@ export const EXPANDED_SCENES={
     line("hustler","やらない。"),
     line("chigero","前田くん、ハスラーくんが嫌がってるなら止めよう。"),
     line("maeda","はい。今日は止めるところまでが余興です。"),
-    line("toshi","主人公さん、次の確認で迷ってる？"),
+    line("toshi","{playerAddress}、次の確認で迷ってる？"),
     line("player","持ち物確認を、誰にどこまで任せるか迷ってる。"),
     line("toshi","まず一人ずつ声をかけて、最後に二人で見直すといいよ。"),
     line("katana","二人で見るなら、私は一人で見るね。"),
@@ -303,7 +303,18 @@ export const EXPANDED_SCENES={
     line("teaver","分担表におしゃべり係ある？"),
     line("volde","それはもう担当してるじゃん。"),
     line("narrator","笑い声の間に、はさみの音が少しずつ増えていった。")
-  ],"craft_01",{bg:"工作中の教室",chars:["yamaken","children"],bgm:"christmas_preparation",ambient:"paper_scissors"}),
+  ],"craft_slump_01",{bg:"工作中の教室",chars:["yamaken","children"],bgm:"christmas_preparation",ambient:"paper_scissors"}),
+
+  ...sequence("craft_slump",[
+    line("narrator","ハスラーくんは輪を一つだけ作ると、のりのふたを閉めた。"),
+    line("hustler","あと十九個もまったく同じ？ やる気なくなった。"),
+    line("akane","じゃあ半分ずつやる？"),
+    line("hustler","輪っかは任せた。ぼくはLEDの点灯パターン考えてくる。"),
+    line("narrator","ハスラーくんは紙の束をあかねくんの前に滑らせ、配線の図を描き始めた。"),
+    line("okuba","勝手に係を抜けるなよ！ あかねくん、こっちにも仕事あるんだぞ！",{se:"explosion",shake:true}),
+    line("player","輪っかは机の真ん中に置こう。手が空いた人から一つずつ頼める？"),
+    line("akane","うん。道具もここに置いておくね。")
+  ],"craft_01",{chars:["hustler","akane","okuba"]}),
 
   ...sequence("c3_after",[
     line("narrator","大きな音のあと、教室の手が一斉に止まった。"),
@@ -452,21 +463,21 @@ export const EXPANDED_SCENES={
     line("player","忙しかったけど、少しずつ名前を覚えました。"),
     line("momo","それならよかった。今日も無理しすぎないでね。"),
     line("player","昨日の飾りは落ちていない。星も、少し傾いたまま残っている。",{thought:true}),
-    line("breaker","おはよう。今日は予定が多いから、ひとつずつ確認しよう。"),
+    line("takao","おはよう。今日は予定が多いから、ひとつずつ確認しよう。",{chars:["takao"]}),
     line("player","はい。年長組との飾り付けと、スポーツ。"),
     line("player","それからケーキ作りと、クリスマス会。"),
-    line("breaker","完璧。あと、ハムくんが着く前に大きい箱を動かしておこう。"),
+    line("takao","完璧。あと、ハムくんが着く前に大きい箱を動かしておこう。"),
     line("player","いつも頼られているからですか？"),
-    line("breaker","そう。できる子には、できることが集まりすぎるから。"),
+    line("takao","そう。できる子には、できることが集まりすぎるから。"),
     line("narrator","二人で箱を持ち上げると、中から鈴が小さく鳴った。"),
-    line("breaker","サンタ用。まだ内緒ね。"),
+    line("takao","サンタ用。まだ内緒ね。"),
     line("akane","おはよう。鈴の音、聞こえたよ。"),
-    line("breaker","早いね、あかねくん。"),
+    line("takao","早いね、あかねくん。",{chars:["takao","akane"]}),
     line("akane","プレゼント、壊れないように先に置きたくて。"),
     line("player","中身はまだ秘密？"),
     line("akane","うん。渡すまではね。"),
     line("narrator","あかねくんは赤い箱を、サンタの袋のすぐ隣に置いた。")
-  ],"arrival_01",{bg:"幼稚園外観",chars:["breaker","akane"],bgm:"bright_kindergarten",ambient:"winter_morning"}),
+  ],"arrival_01",{bg:"幼稚園外観",chars:["momo"],bgm:"bright_kindergarten",ambient:"winter_morning"}),
 
   ...sequence("c6_arrival",[
     line("narrator","ハムくんの後ろから、年長組の三人が手を振って入ってきた。"),
@@ -483,7 +494,25 @@ export const EXPANDED_SCENES={
     line("hustler","たかお先生は？ LEDの制御を先に確認したい。"),
     line("takao","準備できてる。テスト点灯から始めよう。"),
     line("narrator","年中組と年長組の声が混ざり、会場が急に広く感じられた。")
-  ],"decorate_01",{bg:"飾り付け前のクリスマス会場",chars:["toshi","maeda","chigero","children"],bgm:"christmas_preparation",ambient:"hall"}),
+  ],"c6_breaker_absence_01",{bg:"飾り付け前のクリスマス会場",chars:["toshi","maeda","chigero","children"],bgm:"christmas_preparation",ambient:"hall"}),
+
+  ...sequence("c6_breaker_absence",[
+    line("narrator","年中組も八人そろった。ティーバーちゃんが廊下をのぞいた。"),
+    line("teaver","ねえ、なんで今日ブレーカー先生いないの？"),
+    line("takao","昨日みんなにハゲって言われて、へこんだんだよ。",{chars:["takao","teaver","children"]}),
+    line("teaver","えっ、じゃあ今日ずっと来ないの？"),
+    line("takao","朝は俺が代わるよ。運動の時間には戻るって。")
+  ],"decorate_01"),
+
+  ...sequence("decorate_tension",[
+    line("narrator","奥歯くんが並べた星を、ぼるでちゃんが端から貼り直し始めた。",{chars:["okuba","volde","katana","chigero","maeda"]}),
+    line("okuba","待って！ そこは入口から見えるように並べたんだよ！"),
+    line("volde","へえ。じゃあ入口から赤が三つ続いて見えるのも計算？"),
+    line("okuba","だったら先に言えよ！ 勝手にはがすな！",{se:"explosion",shake:true}),
+    line("katana","その星、こっちのリボンにつけるんだっけ？"),
+    line("player","待って、まだ貼らないで。えっと……どこまで貼ったっけ？"),
+    line("narrator","主人公ははがれた星を両手で受け止めた。誰に声をかけるか決めないと。")
+  ],"decorate_choice"),
 
   ...sequence("c6_after",[
     line("narrator","最後の飾りが留まると、ハスラーくんのLEDが順番に点いた。"),
@@ -491,7 +520,7 @@ export const EXPANDED_SCENES={
     line("hustler","音に合わせて、三段階で切り替える。"),
     line("takao","昨日のうちに設計してたの？"),
     line("hustler","単純作業は苦手。でも自動化するなら話は別。"),
-    line("player","輪飾りはやらなかったけど、LEDはずっと準備してたんだ。",{thought:true}),
+    line("player","輪飾りは一個でやめたのに、LEDはずっと準備してたんだ。",{thought:true}),
     line("maeda","点いたとき、みんな笑ったね。大成功。"),
     line("chigero","言い合いもあったけど、止まらず進めたのは立派。"),
     line("toshi","説明を変えると、できることが増えるね。"),
@@ -500,7 +529,7 @@ export const EXPANDED_SCENES={
     line("katana","最初からここにいたよ。"),
     line("narrator","ぼるでちゃんは一瞬黙り、リボンの端をまっすぐ直した。"),
     line("akane","次はスポーツ。会場を片づけたら、体育館へ移動しよう。"),
-    line("breaker","水分を取ってからね。走る前の準備も行事のうち。")
+    line("takao","水分を取ってからね。走る前の準備も行事のうち。")
   ],"older_team_choice",{bg:"LEDで装飾されたクリスマス会場",chars:["children","toshi","maeda","chigero","takao"],bgm:"warm_teamwork",ambient:"hall"}),
 
   older_team_choice:c("player","飾り付けの次は、クリスマス会の出し物を決める時間になった。誰に相談しよう？",[
@@ -534,7 +563,7 @@ export const EXPANDED_SCENES={
     line("player","得意じゃなくても、声や作戦で参加できるよ。"),
     line("volde","じゃあ相手の配置見る。空いてる場所ならわかるし。"),
     line("hustler","得点表は自動集計したいけど、今日は紙で妥協する。"),
-    line("breaker","準備運動から。たかお先生、音楽お願いします。"),
+    line("breaker","お待たせ。たかお先生、準備運動の音楽お願いします。",{chars:["children","breaker","takao"]}),
     line("narrator","明るい音楽と一緒に、園児たちが大きく腕を回した。")
   ],"sports_01",{bg:"園庭または体育館",chars:["children","breaker"],bgm:"sports",ambient:"gym"}),
 

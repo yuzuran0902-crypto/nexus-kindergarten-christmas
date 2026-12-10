@@ -153,7 +153,7 @@ export const SCENES={
   decorate_short_good_b:n("volde","カタナちゃんは下のリボン。曲がってたら教えて。","decorate_03"),
   decorate_short_bad:n("katana","低いところ、先にやってくるね。","decorate_03"),
   decorate_short_scold:n("volde","別に、本当にいなくなったって言ってないし。","decorate_03"),
-  decorate_03:n("takao","ハスラー、LEDの制御を見てもらえる？","decorate_choice",{chars:["takao","hustler"]}),
+  decorate_03:n("takao","ハスラー、LEDの制御を見てもらえる？","decorate_tension_01",{chars:["takao","hustler"]}),
   decorate_choice:c("player","飾り付けはまだ半分。誰に協力をお願いしよう。",[
     {id:"support_toshi",label:"としくんにカタナちゃんへの説明を手伝ってもらう",next:"decorate_result",check:{key:"decorate-katana",baseRate:.5,support:"toshi",specific:"katana",success:"decorate_success",fail:"decorate_fail"},evaluate:{target:"katana",points:{"協調性":3,"個別対応力":2},tags:["used_support","katana_patient"]}},
     {id:"support_maeda",label:"前田くんに奥歯くんの機嫌回復を手伝ってもらう",next:"decorate_result",check:{key:"decorate-maeda",baseRate:.45,support:"maeda",success:"decorate_maeda_success",fail:"decorate_maeda_fail"},evaluate:{target:"okuba",points:{"協調性":3,"共感力":2},tags:["used_support"]}},

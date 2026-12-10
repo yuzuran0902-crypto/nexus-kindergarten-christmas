@@ -31,7 +31,21 @@ function persist(label="保存済み"){
 }
 function readStore(){try{return JSON.parse(localStorage.getItem(KEY))||{slots:[]}}catch{return {slots:[]}}}
 function loadAuto(){const s=readStore().auto;if(!s)return false;state=s;state.startedAt=Date.now();showGame();return true}
-function newGame(){state=createState();showGame();persist("ゲーム開始");}
+function openNewGame(hasSave){
+  modal(`<h2>主人公の名前</h2><form id="new-game-form"><label for="player-name">名前（任意）</label>
+    <input id="player-name" name="playerName" type="text" maxlength="16" placeholder="入力しない場合は「わたし」">
+    ${hasSave?"<p>開始すると、現在のオートセーブが上書きされます。</p>":""}
+    <div class="modal-actions"><button class="btn primary" type="submit">ゲームを始める</button><button class="btn" type="button" data-close>戻る</button></div></form>`);
+  const form=document.querySelector("#new-game-form"),input=form.elements.playerName;
+  form.onsubmit=e=>{
+    e.preventDefault();
+    state=createState();
+    state.playerName=input.value.trim();
+    showGame();
+    persist("ゲーム開始");
+  };
+  input.focus();
+}
 
 function title(){
   const m=meta(),has=!!readStore().auto,clear=m.clears.length>0;
@@ -40,7 +54,7 @@ function title(){
     <button class="btn" data-a="saves">セーブデータ</button><button class="btn" data-a="settings">設定</button>
     <button class="btn" data-a="history" ${clear?"":"disabled"}>評価履歴</button><button class="btn" data-a="album" ${clear?"":"disabled"}>元ネタアルバム</button>
   </div><p class="unlock">${clear?`クリア回数 ${m.clears.length}回・クリア後コンテンツ解放済み`:`クリア後に評価履歴と元ネタアルバムが解放されます`}</p></div></section>`;
-  app.onclick=e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;if(a==="new"){if(has&&!confirm("進行中のオートセーブを上書きして、最初から始めますか？"))return;newGame()}if(a==="continue")loadAuto();if(a==="saves")openSaves(true);if(a==="settings")openSettings();if(a==="history")openHistory();if(a==="album")openAlbum()};
+  app.onclick=e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;if(a==="new")openNewGame(has);if(a==="continue")loadAuto();if(a==="saves")openSaves(true);if(a==="settings")openSettings();if(a==="history")openHistory();if(a==="album")openAlbum()};
 }
 
 function showGame(){app.innerHTML=`<section class="screen game"><header class="hud"><strong>DAY <span id="day"></span>・<span id="period"></span></strong><span id="event"></span><div class="spacer"></div><div class="progress-wrap"><span>準備</span><div class="bar"><i id="progress-bar"></i></div><b id="progress"></b></div><button class="icon-btn" id="menu">メニュー</button></header><div class="stage" id="stage"></div><footer></footer></section>`;document.querySelector("#menu").onclick=openGameMenu;renderNode()}
@@ -59,14 +73,17 @@ function renderNode(){
   const node=activeNode(); if(!node){toast("シナリオ読み込みエラー");title();return}
   if(node.type==="chapter")return renderChapter(node);if(node.type==="transition")return renderTransition(node);
   if(node.type==="feedback")return renderFeedback(node);if(node.type==="report")return renderReport(node);if(node.type==="endingLetters")return renderEndingLetters();
-  const nodeText=resolveNodeText(node);
+  const playerName=typeof state.playerName==="string"?state.playerName.trim():"";
+  const nodeText=resolveNodeText(node).replaceAll("{playerAddress}",()=>playerName?`${playerName}さん`:"職場体験の人");
   state.applied ||= [];
   const firstVisit=!state.applied.includes(state.nodeId);
   if(firstVisit&&node.meta){applyEffects(state,node.meta)} if(firstVisit&&node.effects){applyEffects(state,node.effects)}
   if(firstVisit&&node.evaluateAuto&&!state.records.some(r=>r.choiceId===state.nodeId))addEvaluation(state,{eventId:state.eventId,choiceId:state.nodeId,action:"シナリオ行動",appropriate:true,...node.evaluateAuto});
   if(firstVisit)state.applied.push(state.nodeId);
   if(!state.read.includes(state.nodeId))state.read.push(state.nodeId);
-  const speaker=CHARACTERS[node.speaker]||CHARACTERS.narrator;
+  const speaker=node.speaker==="player"&&playerName
+    ? {...CHARACTERS.player,name:playerName}
+    : CHARACTERS[node.speaker]||CHARACTERS.narrator;
   if(firstVisit)state.backlog.push({speaker:speaker.name,text:nodeText,nodeId:state.nodeId});if(state.backlog.length>500)state.backlog.shift();
   updateHud();setSceneAudio(node);
   const stage=document.querySelector("#stage");stage.classList.toggle("shake",!!node.shake&&!settings.reducedMotion);if(node.shake)setTimeout(()=>stage.classList.remove("shake"),600);if(node.se)playSE(node.se);
