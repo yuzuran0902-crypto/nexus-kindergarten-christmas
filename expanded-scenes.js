@@ -1,6 +1,7 @@
 import {LETTERS} from "./game-data.js";
 
 const line=(speaker,text,extra={})=>({speaker,text,...extra});
+const writtenLetterLine=(speaker,index)=>line(speaker,LETTERS[speaker].lines[index],{letterText:true});
 const n=(speaker,text,next,extra={})=>({speaker,text,next,...extra});
 const c=(speaker,text,choices,extra={})=>({speaker,text,choices,...extra});
 
@@ -482,20 +483,20 @@ export const EXPANDED_SCENES={
     line("player","わかった。封筒に入れるまで見ないよ。"),
     line("katana","『サンタさんへ』の次、何を書けばいい？"),
     line("player","今日うれしかったことから書いてみたらどうかな。"),
-    line("katana",LETTERS.katana.lines[0]),
-    line("katana",LETTERS.katana.lines[1]),
-    line("teaver",LETTERS.teaver.lines[0]),
-    line("teaver",LETTERS.teaver.lines[1]),
-    line("okuba",LETTERS.okuba.lines[0]),
-    line("okuba",LETTERS.okuba.lines[1]),
-    line("ham",LETTERS.ham.lines[0]),
-    line("player","ハムくん自身のお願いも、ちゃんと書いてね。"),
-    line("ham",LETTERS.ham.lines[1]),
-    line("hustler",LETTERS.hustler.lines[0]),
-    line("hustler",LETTERS.hustler.lines[1]),
-    line("volde",LETTERS.volde.lines[0]),
-    line("volde",LETTERS.volde.lines[1]),
-    line("akane",LETTERS.akane.lines[1]),
+    writtenLetterLine("katana",0),
+    writtenLetterLine("katana",1),
+    writtenLetterLine("teaver",0),
+    writtenLetterLine("teaver",1),
+    writtenLetterLine("okuba",0),
+    writtenLetterLine("okuba",1),
+    writtenLetterLine("ham",0),
+    line("player","どんなお手伝いをしてるかも書くと、サンタさんに伝わりそうだね。"),
+    writtenLetterLine("ham",1),
+    writtenLetterLine("hustler",0),
+    writtenLetterLine("hustler",1),
+    writtenLetterLine("volde",0),
+    writtenLetterLine("volde",1),
+    writtenLetterLine("akane",1),
     line("narrator","全員の封筒が、大きな赤い箱へ一通ずつ入っていく。"),
     line("breaker","明日、サンタさんが来たら渡そう。今日はここまで。"),
     line("player","明日も、みんなの話をちゃんと聞こう。",{thought:true})

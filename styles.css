@@ -70,3 +70,20 @@ button,input,select{font:inherit} button{cursor:pointer} button:focus-visible,in
 .chapter-screen { overflow-y: auto; align-content: safe center; }
 .chapter-screen > small { margin-top: 12px; }
 .blackout .episode-progress { margin-bottom: 18px; }
+
+@font-face {
+  font-family: Yomogi;
+  src: url("./assets/fonts/yomogi-letter.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+.letter-screen { grid-template-rows: minmax(0, 1fr) auto; gap: 16px; }
+.letter, .letter-excerpt {
+  font-family: Yomogi, "Klee", "Hiragino Maru Gothic ProN", sans-serif;
+}
+.letter {
+  max-height: 100%;
+  overflow: auto;
+}
+.letter-controls { position: static; }

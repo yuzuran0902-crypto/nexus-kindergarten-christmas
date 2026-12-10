@@ -125,6 +125,16 @@ test("手紙本文は共通データから生成され、執筆場面と一致�
   }
 });
 
+test("サンタへの手紙はおべんじょちゃん以外ひらがなで、おべんじょちゃんの本文は従来どおり",()=>{
+  for(const letter of ENDING_LETTERS.filter(letter=>!letter.final)){
+    assert.match(letter.signature,/^[ぁ-ゖー]+$/u);
+    assert.match(letter.text,/^[ぁ-ゖー、。！？\s]+$/u);
+  }
+  assert.match(ENDING_LETTERS[0].text,/あした けーきを つくります。/);
+  assert.match(ENDING_LETTERS[0].text,/たのしみに していて ください。/);
+  assert.equal(ENDING_LETTERS.at(-1).text,"サンタさんへ\nサンタさんはなんでサンタを選んだの？\n\nおばあちゃんが笑いながら言ってたよ。\n\nサンタさんは社畜人間だって。");
+});
+
 test("会話本文は一画面あたり句読点三個以内",()=>{
   const tooDense=Object.entries(scenario).filter(([,node])=>((node.text||"").match(/[、。！？!?]/g)||[]).length>3).map(([id])=>id);
   assert.deepEqual(tooDense,[]);

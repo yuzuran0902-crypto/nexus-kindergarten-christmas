@@ -9,14 +9,14 @@ export const EVENTS={
 };
 
 export const LETTERS={
-  okuba:{from:"奥歯くん",lines:["ケーキはむずかしかったけど、みんなで作る。","次はもっとおいしくする。"]},
+  okuba:{from:"奥歯くん",signature:"おくばくん",lines:["あした けーきを つくります。","たのしみに していて ください。"]},
   obenjo:{from:"おべんじょちゃん",lines:["サンタさんはなんでサンタを選んだの？","おばあちゃんが笑いながら言ってたよ。","サンタさんは社畜人間だって。"]},
-  katana:{from:"カタナちゃん",lines:["丸い星を入口に飾ってもらった。","サンタさんにも見てほしい。"]},
-  teaver:{from:"ティーバーちゃん",lines:["サッカーも手紙も楽しみ！","明日のパスの話も聞いてね。"]},
-  ham:{from:"ハムくん",lines:["手伝うのは好きです。","自分の気持ちも言えるようになりたいです。"]},
-  volde:{from:"ぼるでちゃん",lines:["会場の写真は私がきれいに撮る。","サンタさんもちゃんと笑ってね。"]},
-  hustler:{from:"ハスラーくん",lines:["LEDは音に合わせて切り替わる。","仕組みも見てほしい。"]},
-  akane:{from:"あかねくん",lines:["プレゼントがあります。","みんなが笑ってくれたらうれしいです。"]}
+  katana:{from:"カタナちゃん",signature:"かたなちゃん",lines:["いつも おりがみを がんばっています。","ほしを じょうずに おりたいです。"]},
+  teaver:{from:"ティーバーちゃん",signature:"てぃーばーちゃん",lines:["いつも さっかーを がんばっています。","こんど ぱすを みてください！"]},
+  ham:{from:"ハムくん",signature:"はむくん",lines:["おうちで おてつだいを しています。","おさらを はこぶのが じょうずに なりました。"]},
+  volde:{from:"ぼるでちゃん",lines:["しゃしんを とるのが すきです。","きれいに とれたのを みてほしいです。"]},
+  hustler:{from:"ハスラーくん",signature:"はすらーくん",lines:["ぱそこんで いろんなものを つくっています。","ぴかぴか ひかるのが すきです。"]},
+  akane:{from:"あかねくん",lines:["ぷれぜんとが あります。","おともだちと あそぶのが だいすきです。"]}
 };
 
 const n=(speaker,text,next,extra={})=>({speaker,text,next,...extra});
@@ -282,7 +282,8 @@ export const SCENES={
 const LETTER_ORDER=["okuba","katana","teaver","ham","volde","hustler","akane","obenjo"];
 export const ENDING_LETTERS=LETTER_ORDER.map((id,index)=>({
   from:LETTERS[id].from,
-  text:`サンタさんへ\n${LETTERS[id].lines.join("\n\n")}`,
+  signature:LETTERS[id].signature??LETTERS[id].from,
+  text:`${id==="obenjo"?"サンタさんへ":"さんたさんへ"}\n${LETTERS[id].lines.join("\n\n")}`,
   final:index===LETTER_ORDER.length-1
 }));
 
