@@ -109,7 +109,36 @@ function choose(node,id){
   state.history.push({eventId:state.eventId,choiceId:choice.id,label:choice.label,result});state.nodeId=next;playSE("select");persist();renderNode();
 }
 
-function renderFeedback(node){const lines=feedbackFor(state);const stage=document.querySelector("#stage");stage.innerHTML=`${backgroundHTML("夕焼けの喫煙所")}<div class="character-layer">${characterHTML("breaker")}${characterHTML("takao")}</div><div class="dialogue-shell"><div class="nameplate">ブレーカー先生</div><div class="dialogue">${lines.map(esc).join("。<br>")}。<span class="advance-hint">クリック / Enter</span></div></div>`;stage.onclick=()=>{state.nodeId=node.next;renderNode()};persist()}
+function renderFeedback(node){
+  const pages=feedbackFor(state).flatMap(line=>line.split("。").filter(Boolean).map(sentence=>sentence+"。"));
+  const index=Number.isInteger(state.feedbackPage)
+    ? Math.max(0,Math.min(state.feedbackPage,pages.length-1))
+    : 0;
+  const stage=document.querySelector("#stage");
+  const speaker=CHARACTERS.breaker;
+  const pageId=`${state.nodeId}:${index}`;
+  if(!state.applied?.includes(pageId)){
+    state.applied ??= [];
+    state.applied.push(pageId);
+    state.backlog.push({speaker:speaker.name,text:pages[index],nodeId:pageId});
+    if(state.backlog.length>500)state.backlog.shift();
+  }
+  stage.innerHTML=`${backgroundHTML("夕焼けの喫煙所")}
+    <div class="character-layer">${characterHTML("breaker")}${characterHTML("takao")}</div>
+    ${dialogueHTML(speaker,node)}`;
+  stage.onclick=()=>{
+    if(typing.active){finishTyping();return}
+    if(index+1<pages.length){
+      state.feedbackPage=index+1;
+    }else{
+      delete state.feedbackPage;
+      state.nodeId=node.next;
+    }
+    renderNode();
+  };
+  startTyping(pages[index]);
+  persist();
+}
 function renderReport(node){
   const {grades,overall}=normalizedGrades(state),lines=feedbackFor(state),stage=document.querySelector("#stage");
   const completion=Math.max(1,Math.round(state.progress));
