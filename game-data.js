@@ -221,7 +221,9 @@ export const SCENES={
   party_08:n("santa","……っ、げほっ！","fight_01",{se:"cough",meta:{eventId:"fight"}}),
 
   fight_01:n("okuba","どうしてこんな具材ばっかりなんだよ！","fight_02",{chars:["okuba","obenjo","volde"]}),
-  fight_02:n("obenjo","ざくざくした食感が私たちの個性を表してると思ったの！","fight_03"),
+  fight_02:n("obenjo","ざくざくした食感が私たちの個性を表してると思ったの！","fight_crumb_reply"),
+  fight_crumb_reply:n("okuba","味見でざくざくなのはわかったよ！ ケーキにどれだけ入れるかは別だろ！","fight_crumb_obenjo"),
+  fight_crumb_obenjo:n("obenjo","じゃあ混ぜる前に私にも聞いてよ！ さいごにのせたかったの！","fight_03"),
   fight_03:n("volde","いちごとチーズにハム合わせて食べるの、流行ってるし！","fight_03b"),
   fight_03b:n("volde","甘いの飽きそうだから、上にバラみたいに載せるつもりだったの！","fight_04"),
   fight_04:n("okuba","クリームの間に敷き詰めた。そっちの方が全部の層に入るから。","fight_volde_chef"),

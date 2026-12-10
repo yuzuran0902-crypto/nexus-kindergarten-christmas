@@ -28,6 +28,7 @@ export const ROUTE_OVERRIDES={
   sports_good:"c7_after_01",sports_akane:"c7_after_01",sports_bad:"c7_after_01",cake_03:"c8_cake_after_01",gift_02:"c8_after_01",
   fight_08:"santa_words_01",nishida_04:"chapter_final",ending_takao:"older_final_01",
   c1_arrival_08:"c1_breaker_voice",interlude_05:"interlude_takao_intro",
+  c3_before_23:"craft_obenjo_paper_01",c8_before_05:"cake_obenjo_taste_01",final_before_14:"final_obenjo_crunch",
   letters_good:"c5_after_01",letters_stop:"c5_after_01",letters_change:"c5_after_01"
 };
 
@@ -308,6 +309,17 @@ export const EXPANDED_SCENES={
     line("volde","それはもう担当してるじゃん。"),
     line("narrator","笑い声の間に、はさみの音が少しずつ増えていった。")
   ],"craft_slump_01",{bg:"工作中の教室",chars:["yamaken","children"],bgm:"christmas_preparation",ambient:"paper_scissors"}),
+
+  ...sequence("craft_obenjo_paper",[
+    line("narrator","おべんじょちゃんが、奥歯くんの前に並んでいた赤い紙に手を伸ばした。"),
+    line("okuba","おい待て！ それ星に使うから先に数えてたんだよ！"),
+    line("obenjo","一枚くらいいいじゃん！ 赤味噌の輪っかに赤がいるの！"),
+    line("okuba","一枚足りなくなるから数えてんだよ！"),
+    line("obenjo","じゃあ一枚もらうって今言うね。これで数え直せるよ！"),
+    line("player","赤い切れ端ならそっちの箱にもあるよ。輪っかにできそう？"),
+    line("obenjo","できる！ 奥歯くん、あとで星とのりを貸しっこしよ〜。"),
+    line("okuba","星は貸さない。のりはいいよ。")
+  ],"c3_before_24"),
 
   ...sequence("craft_slump",[
     line("narrator","ハスラーくんは輪を一つだけ作ると、のりのふたを閉めた。"),
@@ -613,6 +625,15 @@ export const EXPANDED_SCENES={
     line("breaker","包丁と火は先生が担当。ほかは奥歯くんの指示を聞こう。")
   ],"cake_01",{bg:"ケーキ作りの調理スペース",chars:["children","breaker"],bgm:"christmas_preparation",ambient:"kitchen"}),
 
+  ...sequence("cake_obenjo_taste",[
+    line("narrator","ぱりっと音がした。おべんじょちゃんが自分の袋を開けている。"),
+    line("okuba","今開けるなって言ったばっかだろ！"),
+    line("obenjo","味見だよ！ ざくざくが消えてたら持ってきた意味ないじゃん！"),
+    line("okuba","じゃあ空っぽになる前に止めてよ！"),
+    line("obenjo","一個しか食べてないよ！ ほら、奥歯くんの分も一個だけ。"),
+    line("okuba","……ざくざくだ。もう袋閉じていいよ。")
+  ],"c8_before_06"),
+
   ...sequence("c8_cake_after",[
     line("narrator","ケーキは冷蔵庫へ入り、調理台に甘い香りだけが残った。"),
     line("okuba","順番どおりにできた。崩れてない。"),
@@ -695,6 +716,8 @@ export const EXPANDED_SCENES={
     line("narrator","最後の椅子が戻り、園児たちは一人ずつ帰っていった。"),
     line("player","反省すること、いっぱいあるな。",{thought:true})
   ],"ending_01",{bg:"年中組教室",chars:["children","breaker"],bgm:"after_party",ambient:"evening_school"}),
+
+  final_obenjo_crunch:n("okuba","いいよ。次はどこに入れるか一緒に決めよ。","final_before_15"),
 
   older_final_01:{speaker:"chigero",text:"",variants:[
     {choice:"calpis_together",text:"困っている子にすぐ声をかけてたね。自分で抱えず、一緒に拭けたのがよかった。"},
