@@ -1,0 +1,137 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {SCENES,LETTERS,ENDING_LETTERS} from "../game-data.js";
+import {createState} from "../engine.js";
+import {buildScenario} from "../expanded-scenes.js";
+
+const scenario=buildScenario(SCENES);
+
+test("拡充版は全章と十分な会話量を持つ",()=>{
+  assert.equal(Object.values(scenario).filter(node=>node.type==="chapter").length,11);
+  assert.ok(Object.keys(scenario).length>=450);
+  assert.equal(scenario.chapter_1.title,"はじめまして、NEXUS幼稚園");
+  assert.equal(scenario.chapter_final.title,"二日間の職場体験");
+});
+
+test("全てのシナリオ遷移先が存在する",()=>{
+  const missing=[];
+  for(const [id,node] of Object.entries(scenario)){
+    const links=[["next",node.next]];
+    for(const choice of node.choices||[]){
+      links.push([`choice:${choice.id}`,choice.next]);
+      links.push([`success:${choice.id}`,choice.check?.success]);
+      links.push([`fail:${choice.id}`,choice.check?.fail]);
+    }
+    for(const [kind,target] of links)if(target&&!scenario[target])missing.push(`${id} ${kind} -> ${target}`);
+  }
+  assert.deepEqual(missing,[]);
+});
+
+test("選択結果を後半会話へ反映する差分が登録されている",()=>{
+  assert.ok(scenario.c2_after_01.variants.some(v=>v.flag==="contactCorrect"));
+  assert.ok(scenario.c6_after_01.variants.some(v=>v.choice==="short_both"));
+  assert.ok(scenario.c7_after_01.variants.some(v=>v.choice==="pants_teacher"));
+});
+
+test("サンタの説教は省略せず七つの意味単位に分割されている",()=>{
+  const speech=[];
+  let id="santa_words_01";
+  while(id.startsWith("santa_words_")){
+    speech.push(scenario[id].text);
+    id=scenario[id].next;
+  }
+  assert.equal(speech.length,7);
+  assert.match(speech.join(""),/喧嘩をすることは悪いことではないぞ/);
+  assert.match(speech.join(""),/ちゃんと喧嘩した後はごめんなさいじゃ/);
+  assert.match(speech.join(""),/ふぉっふぉっふぉ/);
+});
+
+test("序盤は名簿受領後に年中組八人だけが自己紹介する",()=>{
+  const intro=Object.entries(scenario).filter(([id])=>id.startsWith("c1_classroom_"));
+  const text=intro.map(([,node])=>node.text).join("\n");
+  assert.match(text,/ほら、みんな挨拶してー/);
+  for(const name of ["奥歯","おべんじょ","カタナ","ティーバー","ハム","ぼるで","ハスラー","あかね"])assert.match(text,new RegExp(name));
+  assert.match(text,/この年でも、役割みたいなのってあるんだなぁ/);
+  assert.ok(!intro.some(([,node])=>["toshi","maeda","chigero"].includes(node.speaker)));
+  assert.ok(!Object.values(scenario).some(node=>(node.text||"").includes("話しながら覚えればいいよ")));
+});
+
+test("ぼるでちゃんの忘れ物は自己紹介で暴露され、持ち物確認で再利用される",()=>{
+  const intro=Object.entries(scenario).filter(([id])=>id.startsWith("c1_classroom_"));
+  assert.ok(intro.some(([,node])=>(node.text||"").includes("スーツケースをバスに置いてきた")));
+  assert.equal(scenario.belong_01.speaker,"teaver");
+  assert.match(scenario.belong_03.text,/高知/);
+  assert.match(scenario.belong_03.text,/徳島/);
+  assert.match(scenario.belong_04.text,/スーツケース/);
+});
+
+test("恋バナの全選択肢は忘れ物へ戻らず手紙の続きに合流する",()=>{
+  const resultIds=scenario.letters_choice.choices.map(choice=>choice.next);
+  assert.deepEqual(resultIds,["letters_good","letters_stop","letters_change"]);
+  for(const resultId of resultIds){
+    assert.equal(scenario[resultId].next,"c5_after_01");
+    const saved=createState(123);saved.nodeId=resultId;saved.history=[{choiceId:`test-${resultId}`}];
+    const restored=JSON.parse(JSON.stringify(saved));
+    assert.equal(scenario[restored.nodeId].next,"c5_after_01");
+  }
+});
+
+test("40万円ステーキは独立した間を持ち、レストランにたかお先生はいない",()=>{
+  const ids=[];let id="steak_01";
+  while(id!=="steak_choice"){ids.push(id);id=scenario[id].next}
+  const text=ids.map(nodeId=>scenario[nodeId].text).join("\n");
+  assert.match(text,/メニューに書かれた金額を四千円だと思って/);
+  assert.match(text,/40万円/);
+  assert.equal(scenario.steak_pause.text,"…………。");
+  assert.ok(!ids.some(nodeId=>scenario[nodeId].speaker==="takao"));
+  assert.ok(!(scenario.steak_01.chars||[]).includes("takao"));
+  const lunch=Object.entries(scenario).filter(([nodeId])=>nodeId.startsWith("c4_lunch_"));
+  assert.ok(!lunch.some(([,node])=>node.speaker==="takao"||(node.chars||[]).includes("takao")));
+});
+
+test("手紙本文は共通データから生成され、執筆場面と一致する",()=>{
+  for(const [id,letter] of Object.entries(LETTERS)){
+    const ending=ENDING_LETTERS.find(item=>item.from===letter.from);
+    assert.ok(ending,`${id}のエンディング手紙がない`);
+    for(const line of letter.lines)assert.ok(ending.text.includes(line));
+    if(id!=="obenjo")assert.ok(Object.values(scenario).some(node=>node.text===letter.lines[0]||node.text===letter.lines[1]),`${id}の執筆内容が本編にない`);
+  }
+});
+
+test("会話本文は一画面あたり句読点三個以内",()=>{
+  const tooDense=Object.entries(scenario).filter(([,node])=>((node.text||"").match(/[、。！？!?]/g)||[]).length>3).map(([id])=>id);
+  assert.deepEqual(tooDense,[]);
+});
+
+test("全選択肢の各結果からエンディングへ到達できる",()=>{
+  const memo=new Map();
+  const reachesEnd=(id,stack=new Set())=>{
+    if(id==="letters_end")return true;
+    if(!id||!scenario[id]||stack.has(id))return false;
+    if(memo.has(id))return memo.get(id);
+    const node=scenario[id],nextStack=new Set(stack).add(id),targets=[];
+    if(node.choices)for(const choice of node.choices){
+      if(choice.check)targets.push(choice.check.success,choice.check.fail);
+      else targets.push(choice.next);
+    }else if(node.next)targets.push(node.next);
+    const result=targets.length>0&&targets.every(target=>reachesEnd(target,nextStack));
+    memo.set(id,result);return result;
+  };
+  assert.equal(reachesEnd("chapter_1"),true);
+  for(const [id,node] of Object.entries(scenario))for(const choice of node.choices||[]){
+    const targets=choice.check?[choice.check.success,choice.check.fail]:[choice.next];
+    for(const target of targets)assert.equal(reachesEnd(target),true,`${id}:${choice.id} -> ${target}`);
+  }
+});
+
+test("年長組と、ももさんの追加場面が既存ルートへ接続されている",()=>{
+  assert.equal(scenario.c1_classroom_01.next,"c1_classroom_02");
+  assert.equal(scenario.c1_classroom_61.next,"tr_recess_day1");
+  assert.ok(Object.values(scenario).some(node=>node.speaker==="chigero"));
+  assert.ok(Object.values(scenario).some(node=>node.speaker==="toshi"));
+  assert.ok(Object.values(scenario).some(node=>node.speaker==="maeda"));
+  assert.ok(Object.values(scenario).some(node=>node.speaker==="momo"));
+  assert.equal(scenario.older_team_choice.choices.length,4);
+  assert.equal(scenario.ending_takao.next,"older_final_01");
+});
+

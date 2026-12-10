@@ -1,5 +1,5 @@
 export const CHARACTERS={
-  narrator:{name:"",face:"✦"},player:{name:"わたし",face:"◇"},breaker:{name:"ブレーカー先生",face:"🎄"},takao:{name:"たかお先生",face:"💻"},yamaken:{name:"やまけん園長",face:"✂️"},nishida:{name:"西田先生",face:"🎅"},
+  narrator:{name:"",face:"✦"},player:{name:"わたし",face:"◇"},breaker:{name:"ブレーカー先生",face:"🎄"},takao:{name:"たかお先生",face:"💻"},yamaken:{name:"やまけん園長",face:"✂️"},nishida:{name:"西田先生",face:"🎅"},momo:{name:"ももさん",face:"🍑"},
   okuba:{name:"奥歯くん",face:"🍰"},obenjo:{name:"おべんじょちゃん",face:"🫧"},katana:{name:"カタナちゃん",face:"⚔️"},teaver:{name:"ティーバーちゃん",face:"⚽"},ham:{name:"ハムくん",face:"💪"},volde:{name:"ぼるでちゃん",face:"🌹"},hustler:{name:"ハスラーくん",face:"⌨️"},akane:{name:"あかねくん",face:"🎁"},
   toshi:{name:"としくん",face:"⭐"},maeda:{name:"前田くん",face:"☺️"},chigero:{name:"血反吐ちゃん",face:"🛡️"},children:{name:"園児たち",face:"🎄"},santa:{name:"サンタ",face:"🎅"}
 };
@@ -8,12 +8,24 @@ export const EVENTS={
   opening:"オープニング",cake_plan:"サンタさんのケーキを考えよう",craft:"クリスマスの飾りを作ろう",calpis:"カルピス事件",steak:"40万円ステーキ事件",letters:"サンタさんに手紙を書こう",belongings:"帰りの会・忘れ物チェック",smoking1:"夕暮れの喫煙所",arrival:"朝の登園",decorate:"年長組と飾り付け",sports:"スポーツレクリエーション",cake:"サンタさんのケーキ作り",gift:"サンタさんへのプレゼント",party:"クリスマスパーティー",fight:"大喧嘩",ending:"職場体験の終わり"
 };
 
+export const LETTERS={
+  okuba:{from:"奥歯くん",lines:["ケーキはむずかしかったけど、みんなで作る。","次はもっとおいしくする。"]},
+  obenjo:{from:"おべんじょちゃん",lines:["サンタさんはなんでサンタを選んだの？","おばあちゃんが笑いながら言ってたよ。","サンタさんは社畜人間だって。"]},
+  katana:{from:"カタナちゃん",lines:["丸い星を入口に飾ってもらった。","サンタさんにも見てほしい。"]},
+  teaver:{from:"ティーバーちゃん",lines:["サッカーも手紙も楽しみ！","明日のパスの話も聞いてね。"]},
+  ham:{from:"ハムくん",lines:["手伝うのは好きです。","自分の気持ちも言えるようになりたいです。"]},
+  volde:{from:"ぼるでちゃん",lines:["会場の写真は私がきれいに撮る。","サンタさんもちゃんと笑ってね。"]},
+  hustler:{from:"ハスラーくん",lines:["LEDは音に合わせて切り替わる。","仕組みも見てほしい。"]},
+  akane:{from:"あかねくん",lines:["プレゼントがあります。","みんなが笑ってくれたらうれしいです。"]}
+};
+
 const n=(speaker,text,next,extra={})=>({speaker,text,next,...extra});
 const c=(speaker,text,choices,extra={})=>({speaker,text,choices,...extra});
 export const SCENES={
   opening_01:n("player","楽しみだな〜二日間の職場体験〜〜","opening_02",{thought:true,bg:"幼稚園外観",meta:{day:1,period:"朝",eventId:"opening"}}),
   opening_02:n("player","ブレーカー先生こんにちは！","opening_03",{bg:"玄関",chars:["breaker"]}),
-  opening_03:n("breaker","こんにちは。今日から二日間、よろしくね。先生は三年目。コミュニケーションはけっこう得意かな。好きな食べ物はアイコスです。","opening_04"),
+  opening_03:n("breaker","こんにちは。ブレーカーです。","opening_03b"),
+  opening_03b:n("breaker","年中組を担当しています。今日から二日間、よろしくね。","opening_04"),
   opening_04:n("player","（やけにいい声の先生だ……）\n（華やかな煙草の匂いがする……）\n（アラサーくらいかな？）","opening_05",{thought:true}),
   opening_05:n("volde","先生彼女いるの〜？","opening_06",{chars:["volde","obenjo"]}),
   opening_06:n("obenjo","先生の好きな味噌は〜？","opening_07"),
@@ -29,9 +41,11 @@ export const SCENES={
   cake_plan_correct:n("player","保護者から了承の返信が届いた。明日の持ち物も、もう一度確認してくれるそうだ。","craft_01",{thought:true,effects:{progress:5}}),
   cake_plan_wrong:n("player","保護者から、確認しておきますと返信が届いた。","craft_01",{thought:true,effects:{progress:2}}),
 
-  craft_01:n("yamaken","折り紙、モール、紙の星。好きなものから作ってみよう。わからないときは呼んでね。","craft_02",{bg:"工作中の教室",chars:["yamaken","okuba","volde"],meta:{eventId:"craft",period:"午後"}}),
+  craft_01:n("yamaken","折り紙、モール、紙の星。","craft_01b",{bg:"工作中の教室",chars:["yamaken","okuba","volde"],meta:{eventId:"craft",period:"午後"}}),
+  craft_01b:n("yamaken","好きなものから作ってみよう。わからないときは呼んでね。","craft_02"),
   craft_02:n("okuba","星の角がそろわない……。もう一回やる。","craft_03"),
-  craft_03:n("volde","そこ、折る向き逆じゃない？ まあ、味はあるけど。","craft_04"),
+  craft_03:n("volde","そこ、折る向き逆じゃない？","craft_03b"),
+  craft_03b:n("volde","まあ、失敗って写真で見れば味になるけど。","craft_04"),
   craft_04:n("teaver","星ってサッカーボールにもついてるよね、それで昨日の試合がね、それから恋バナなんだけど——","craft_choice",{chars:["teaver","katana","obenjo"]}),
   craft_choice:c("player","みんなの作業が少しずつ止まっている。どうしよう。",[
     {id:"craft_listen",label:"奥歯くんの気持ちを聞いて、作業を小さく分ける",next:"craft_okuba",effects:{problem:{okuba:-12},progress:8},evaluate:{target:"okuba",points:{"個別対応力":3,"共感力":3,"忍耐力":2},tags:["okuba_listened"]}},
@@ -41,7 +55,8 @@ export const SCENES={
   ]),
   craft_okuba:n("okuba","……ちゃんと完成させたいんだ。切る係ならできる。","craft_explosion",{effects:{progress:7}}),
   craft_katana_result:n("narrator","","craft_explosion"),
-  craft_katana_success:n("katana","あ、こういうことね。見て、星になった！","craft_explosion",{effects:{progress:9,problem:{katana:-8}}}),
+  craft_katana_success:n("katana","あ、こういうことね。","craft_katana_success_b",{effects:{progress:9,problem:{katana:-8}}}),
+  craft_katana_success_b:n("katana","見て、星になった！","craft_explosion"),
   craft_katana_fail:n("katana","わかった！ クリスマスの刀だね！","craft_explosion",{effects:{progress:3,problem:{katana:4}}}),
   craft_obenjo_result:n("narrator","","craft_explosion"),
   craft_obenjo_success:n("obenjo","同じお星さまできた〜！ 味噌色も塗っていい？","craft_explosion",{effects:{progress:8,problem:{obenjo:-7}}}),
@@ -66,9 +81,21 @@ export const SCENES={
   calpis_scold_03:n("breaker","最後に拭くつもりだったかどうかじゃないよね？","calpis_scold_04"),
   calpis_scold_04:n("okuba","……はい","steak_01"),
 
-  steak_01:n("hustler","このステーキにする。効率よくタンパク質が取れる。","steak_02",{bg:"レストラン",chars:["hustler","breaker"],meta:{eventId:"steak",period:"昼食"}}),
-  steak_02:n("narrator","食べ終わったころ、店員さんが伝票を持ってきた。金額は四十万円だった。","steak_03"),
-  steak_03:n("hustler","……桁、見間違えたわ","steak_choice"),
+  steak_01:n("hustler","このステーキ、四千円なら悪くない。","steak_02",{bg:"レストラン",chars:["hustler","breaker","children"],meta:{eventId:"steak",period:"昼食"}}),
+  steak_02:n("volde","メニュー、ずいぶん長い数字に見えるけど。","steak_03"),
+  steak_03:n("hustler","区切りが細かいだけ。これにする。","steak_04"),
+  steak_04:n("narrator","ハスラーくんは、メニューに書かれた金額を四千円だと思って注文した。","steak_05"),
+  steak_05:n("narrator","大きな皿に載ったステーキが運ばれてきた。","steak_06"),
+  steak_06:n("hustler","焼き加減も温度も完璧。","steak_07"),
+  steak_07:n("narrator","ハスラーくんは満足そうに、最後の一切れまで食べた。","steak_08"),
+  steak_08:n("narrator","食事が終わり、店員さんが伝票を持ってきた。","steak_09"),
+  steak_09:n("narrator","金額は、40万円だった。","steak_pause"),
+  steak_pause:n("narrator","…………。","steak_react_01"),
+  steak_react_01:n("teaver","40万円！？","steak_react_02"),
+  steak_react_02:n("obenjo","味噌汁、何杯ぶん？","steak_react_03"),
+  steak_react_03:n("volde","だから数字が長いって言ったじゃん。","steak_react_04"),
+  steak_react_04:n("hustler","……四千円じゃない。","steak_react_05"),
+  steak_react_05:n("hustler","メニューの桁を読み間違えた。","steak_choice"),
   steak_choice:c("player","まず何をしよう。",[
     {id:"steak_report",label:"すぐブレーカー先生に報告して、お店と相談する",next:"steak_report",evaluate:{target:"hustler",points:{"協調性":3,"先回りする力":2}}},
     {id:"steak_hustler",label:"ハスラーくんだけで解決するように伝える",next:"steak_alone",evaluate:{target:"hustler",appropriate:false}},
@@ -78,7 +105,9 @@ export const SCENES={
   steak_alone:n("hustler","報告の遅延は解決を難しくする。先生を呼んでくる。","letters_01",{effects:{problem:{hustler:6}}}),
 
   letters_01:n("breaker","サンタさんに、伝えたいことを書いてみよう。ゆっくりでいいよ。","letters_02",{bg:"手紙を書く教室",chars:["breaker","children"],meta:{eventId:"letters",period:"午後"}}),
-  letters_02:n("volde","ねえねえ、おべんじょちゃん、好きな子とちゅーしようとして、直前にげっぷかけたんだよ！","letters_03",{chars:["volde","obenjo"]}),
+  letters_02:n("volde","ねえ、おべんじょちゃんの恋バナ知ってる？","letters_reveal_pause",{chars:["volde","obenjo"]}),
+  letters_reveal_pause:n("obenjo","ぼるでちゃん、それは言わないで。","letters_reveal"),
+  letters_reveal:n("volde","好きな子とちゅーする直前、げっぷかけたんだよ！","letters_03"),
   letters_03:n("obenjo","それ言わないでって言ったのに〜！","letters_choice"),
   letters_choice:c("player","おべんじょちゃんは手紙を胸元に隠した。",[
     {id:"letter_feelings",label:"おべんじょちゃんの気持ちを聞き、ぼるでちゃんにも確かめる",next:"letters_good",effects:{problem:{obenjo:-8,volde:-5}},evaluate:{target:"obenjo,volde",points:{"公平性":3,"共感力":3},tags:["volde_listened"]}},
@@ -89,8 +118,11 @@ export const SCENES={
   letters_stop:n("obenjo","まだ、ちょっとやだ。","belong_01"),
   letters_change:n("obenjo","サンタさん、味噌も好きかなあ。","belong_01"),
 
-  belong_01:n("volde","忘れ物？ この前、高知の遠足の帰りに、徳島でバスを乗り換えたの。","belong_02",{bg:"高知遠足の回想",chars:["volde"],meta:{eventId:"belongings",period:"夕方"}}),
-  belong_02:n("volde","キャリーケースは最初のバスに置いてきた。後から届いたけど。","belong_choice",{bg:"徳島のバス乗り換え場所"}),
+  belong_01:n("teaver","忘れ物っていえば、ぼるでちゃんのスーツケース！","belong_02",{bg:"高知遠足の回想",chars:["teaver","volde"],meta:{eventId:"belongings",period:"夕方"}}),
+  belong_02:n("volde","またその話するの？","belong_03",{bg:"徳島のバス乗り換え場所"}),
+  belong_03:n("teaver","高知の遠足の帰り、徳島でバスを乗り換えたときね。","belong_04"),
+  belong_04:n("teaver","ぼるでちゃん、スーツケースを最初のバスに置いてきたの！","belong_05"),
+  belong_05:n("volde","後から届いたし。みんなだって一回くらい忘れるでしょ。","belong_choice"),
   belong_choice:c("player","帰りの会で、どう確認しよう。",[
     {id:"belong_pair",label:"二人組で持ち物を読み上げて確認する",next:"smoking1_01",effects:{progress:3},evaluate:{target:"all",points:{"観察力":2,"協調性":2}}},
     {id:"belong_self",label:"自分一人で全員分を確認する",next:"smoking1_01",effects:{progress:3},evaluate:{target:"all",points:{"観察力":1}}},
@@ -98,7 +130,8 @@ export const SCENES={
   ]),
 
   smoking1_01:n("breaker","今日もハゲって言われたよ。あれ、地味に気にしてるんだよな。","smoking1_02",{bg:"夕焼けの喫煙所",chars:["breaker","takao"],meta:{eventId:"smoking1",period:"夕暮れ"}}),
-  smoking1_02:n("takao","言葉って、近い相手ほどまっすぐ飛んでくるからね。先生のこと、よく見てるってことでもあるけど。","smoking1_03"),
+  smoking1_02:n("takao","言葉って、近い相手ほどまっすぐ飛んでくるからね。","smoking1_02b"),
+  smoking1_02b:n("takao","先生のことを、よく見てるってことでもあるけど。","smoking1_03"),
   smoking1_03:n("breaker","明日のサンタ、帽子は深めにかぶろうかな。","day2_01"),
   day2_01:n("narrator","DAY 1 終了。オートセーブしました。","arrival_01",{meta:{day:2,period:"朝",eventId:"arrival"},effects:{flags:{day1Complete:true}}}),
 
@@ -107,32 +140,51 @@ export const SCENES={
 
   decorate_01:n("toshi","困ったら呼んでね。やり方を一緒に考えるよ。","decorate_02",{bg:"飾り付け前のクリスマス会場",chars:["toshi","maeda","chigero"],meta:{eventId:"decorate",period:"午前"},effects:{unlock:{support:true}}}),
   decorate_02:n("volde","としくん来た！ 私、いちばん難しいところできるよ！","decorate_short_01",{chars:["volde","toshi"]}),
-  decorate_short_01:n("volde","あれカタナちゃんどこいった〜？見えな〜い","decorate_short_02",{chars:["volde","katana"]}),
+  decorate_short_01:n("volde","カタナちゃん、背が低いね〜〜。","decorate_short_look",{chars:["volde","katana"]}),
+  decorate_short_look:n("volde","あれ、カタナちゃんどこいった〜？","decorate_short_invisible"),
+  decorate_short_invisible:n("volde","見えな〜い。","decorate_short_02"),
   decorate_short_02:n("katana","ここにいるよ。低いところの飾り、ぜんぶ私がつけられるし。","decorate_short_choice"),
   decorate_short_choice:c("player","ぼるでちゃんは笑っている。カタナちゃんは飾りを握ったまま見上げている。",[
     {id:"short_both",label:"カタナちゃんの得意な高さを活かし、ぼるでちゃんにも言い方を考えてもらう",next:"decorate_short_good",effects:{problem:{katana:-7,volde:-6},progress:6},evaluate:{target:"katana,volde",points:{"公平性":3,"共感力":3,"個別対応力":2},tags:["volde_listened"]}},
     {id:"short_laugh",label:"場を盛り上げるため一緒に笑う",next:"decorate_short_bad",effects:{problem:{katana:10}},evaluate:{target:"katana",appropriate:false}},
     {id:"short_scold",label:"ぼるでちゃんをすぐ強く叱る",next:"decorate_short_scold",effects:{problem:{volde:8}},evaluate:{target:"volde",points:{"先回りする力":1}}}
   ]),
-  decorate_short_good:n("volde","……じゃあ私、上の星つける。カタナちゃんは下のリボン、曲がってたら教えて。","decorate_03"),
+  decorate_short_good:n("volde","……じゃあ私、上の星つける。","decorate_short_good_b"),
+  decorate_short_good_b:n("volde","カタナちゃんは下のリボン。曲がってたら教えて。","decorate_03"),
   decorate_short_bad:n("katana","低いところ、先にやってくるね。","decorate_03"),
   decorate_short_scold:n("volde","別に、本当にいなくなったって言ってないし。","decorate_03"),
   decorate_03:n("takao","ハスラー、LEDの制御を見てもらえる？","decorate_choice",{chars:["takao","hustler"]}),
   decorate_choice:c("player","飾り付けはまだ半分。誰に協力をお願いしよう。",[
     {id:"support_toshi",label:"としくんにカタナちゃんへの説明を手伝ってもらう",next:"decorate_result",check:{key:"decorate-katana",baseRate:.5,support:"toshi",specific:"katana",success:"decorate_success",fail:"decorate_fail"},evaluate:{target:"katana",points:{"協調性":3,"個別対応力":2},tags:["used_support","katana_patient"]}},
-    {id:"support_maeda",label:"前田くんに奥歯くんの機嫌回復を手伝ってもらう",next:"decorate_success",effects:{problem:{okuba:-14},progress:10},evaluate:{target:"okuba",points:{"協調性":3,"共感力":2},tags:["used_support"]}},
-    {id:"support_chigero",label:"血反吐ちゃんに言い合いの仲裁を手伝ってもらう",next:"decorate_success",effects:{problem:{volde:-10,okuba:-10},progress:9},evaluate:{target:"okuba,volde",points:{"協調性":3,"公平性":2},tags:["used_support"]}}
+    {id:"support_maeda",label:"前田くんに奥歯くんの機嫌回復を手伝ってもらう",next:"decorate_result",check:{key:"decorate-maeda",baseRate:.45,support:"maeda",success:"decorate_maeda_success",fail:"decorate_maeda_fail"},evaluate:{target:"okuba",points:{"協調性":3,"共感力":2},tags:["used_support"]}},
+    {id:"support_chigero",label:"血反吐ちゃんに言い合いの仲裁を手伝ってもらう",next:"decorate_result",check:{key:"decorate-chigero",baseRate:.5,support:"chigero",success:"decorate_chigero_success",fail:"decorate_chigero_fail"},evaluate:{target:"okuba,volde",points:{"協調性":3,"公平性":2},tags:["used_support"]}},
+    {id:"support_self",label:"年中組にも役割を選んでもらい、自分で全体をつなぐ",next:"decorate_result",check:{key:"decorate-self",baseRate:.65,success:"decorate_self_success",fail:"decorate_self_fail"},evaluate:{target:"children",points:{"判断力":3,"個別対応力":3},tags:["shared_roles"]}}
   ]),
   decorate_result:n("narrator","","decorate_success"),
   decorate_success:n("children","できたー！","sports_01",{bg:"LEDで装飾されたクリスマス会場",effects:{progress:12}}),
   decorate_fail:n("katana","リボンを縦につなげたよ。これも長くていいでしょ。","sports_01",{effects:{progress:5}}),
+  decorate_maeda_success:n("maeda","奥歯くん、怒った顔で星を持つと太陽みたい！","decorate_maeda_success_b",{effects:{problem:{okuba:-14},progress:10}}),
+  decorate_maeda_success_b:n("okuba","……それ、ちょっと面白い。","c6_after_01"),
+  decorate_maeda_fail:n("maeda","奥歯くんの眉毛、いま八時二十分！","decorate_maeda_fail_b"),
+  decorate_maeda_fail_b:n("okuba","時計にするな！ もっと怒った！","c6_after_01",{effects:{problem:{okuba:5},progress:4}}),
+  decorate_chigero_success:n("chigero","一人ずつ話そう。ぼるでちゃんは何が気になった？","decorate_chigero_success_b",{effects:{problem:{volde:-10,okuba:-10},progress:9}}),
+  decorate_chigero_success_b:n("volde","色の順番。言い方は、ちょっと余計だった。","c6_after_01"),
+  decorate_chigero_fail:n("chigero","まず奥歯くん、その次ぼるでちゃん。順番に——","decorate_chigero_fail_b"),
+  decorate_chigero_fail_b:n("obenjo","順番なら、私は三番目に味噌を貼る〜。","c6_after_01",{effects:{progress:4}}),
+  decorate_self_success:n("akane","自分で選んだ役なら、みんな迷わないね。","decorate_self_success_b",{effects:{progress:11}}),
+  decorate_self_success_b:n("player","困ったところだけ、年長さんにも聞こう。","c6_after_01"),
+  decorate_self_fail:n("narrator","役割を選ぶ相談だけで、予定より時間がかかった。","decorate_self_fail_b",{effects:{progress:3}}),
+  decorate_self_fail_b:n("toshi","一度に決めなくていいよ。近い作業から始めよう。","c6_after_01"),
 
   sports_01:n("akane","みんなが一回ずつボールに触れるルールにしたよ。得意な人はパスしてね。","sports_02",{bg:"園庭または体育館",chars:["akane","teaver"],meta:{eventId:"sports",period:"昼"}}),
   sports_02:n("teaver","右あいてるよ！ カタナちゃん、そのままボールに向かって！","sports_03"),
-  sports_03:n("narrator","ティーバーちゃんの声で、ボールがきれいにつながった。普段のおしゃべりが、今日は誰より頼もしい。","sports_04"),
+  sports_03:n("narrator","ティーバーちゃんの声で、ボールがきれいにつながった。","sports_03b"),
+  sports_03b:n("narrator","いつものおしゃべりが、今日はみんなを助けている。","sports_04"),
   sports_04:n("volde","思ったところに飛ばない。もう一回。","sports_05",{chars:["volde","ham"]}),
   sports_05:n("ham","ぼくも走——","sports_burst",{se:"burst"}),
-  sports_burst:n("narrator","パァン！ ハムくんの太もものところで、ズボンが大きな音を立てた。露出はしていない。","sports_choice"),
+  sports_burst:n("narrator","パァン！","sports_burst_b"),
+  sports_burst_b:n("narrator","ハムくんの太もものところで、ズボンが大きな音を立てた。","sports_burst_c"),
+  sports_burst_c:n("narrator","露出はしていない。","sports_choice"),
   sports_choice:c("player","ハムくんは困った顔で動きを止めた。",[
     {id:"pants_teacher",label:"上着で隠せるようにして、先生と替えのズボンを探す",next:"sports_good",effects:{problem:{ham:-4}},evaluate:{target:"ham",points:{"先回りする力":3,"共感力":3},tags:["ham_noticed"]}},
     {id:"pants_akane",label:"あかねくんに替えを探してもらう",next:"sports_akane",effects:{burden:{akane:16}},evaluate:{target:"akane",appropriate:false}},
@@ -143,7 +195,10 @@ export const SCENES={
   sports_bad:n("ham","……うん。あと少しなら。","cake_01"),
 
   cake_01:n("okuba","材料、順番に入れるよ。まずクリーム。","cake_02",{bg:"ケーキ作りの調理スペース",chars:["okuba","children"],meta:{eventId:"cake",period:"午後"}}),
-  cake_02:n("narrator","歌舞伎揚げ、ジャンボもなか、ココアシガレット、コーンフレーク、生ハム、アポロチョコ、パイナップルが並んだ。誰も文句は言わない。","cake_contact"),
+  cake_02:n("narrator","歌舞伎揚げ、ジャンボもなか、ココアシガレット。","cake_02b"),
+  cake_02b:n("narrator","コーンフレーク、生ハム、アポロチョコ。","cake_02c"),
+  cake_02c:n("narrator","最後はパイナップル。","cake_02d"),
+  cake_02d:n("narrator","持ち寄った材料が、調理台に全部並んだ。","cake_contact"),
   cake_contact:n("player","お母さんから何か言われなかった？","cake_contact_2",{condition:"contactCorrect"}),
   cake_contact_2:n("obenjo","言われたよ〜！","cake_contact_3"),
   cake_contact_3:n("volde","ケーキに合うものって言われたから、生ハムにしたの！","cake_03"),
@@ -163,13 +218,16 @@ export const SCENES={
 
   fight_01:n("okuba","どうしてこんな具材ばっかりなんだよ！","fight_02",{chars:["okuba","obenjo","volde"]}),
   fight_02:n("obenjo","ざくざくした食感が私たちの個性を表してると思ったの！","fight_03"),
-  fight_03:n("volde","いちごとチーズにハム合わせて食べるの流行ってるし、甘いの飽きそうだから！ 上にバラみたいに載せるつもりだったのー！！","fight_04"),
+  fight_03:n("volde","いちごとチーズにハム合わせて食べるの、流行ってるし！","fight_03b"),
+  fight_03b:n("volde","甘いの飽きそうだから、上にバラみたいに載せるつもりだったの！","fight_04"),
   fight_04:n("okuba","クリームの間に敷き詰めた。そっちの方が全部の層に入るから。","fight_05"),
-  fight_05:n("volde","浸透圧もわかんないわけ！？！？","fight_06",{shake:true,se:"explosion"}),
-  fight_06:n("ham","ぼく、頼まれたらやりたい。でも、全部だと疲れる。ぼくにも先に聞いてほしい。","fight_07"),
-  fight_07:n("akane","ぼくも、みんなが楽しめるように考えた。でも一人で準備するのは、ちょっとさみしかった。","fight_08"),
+  fight_05:n("volde","浸透圧もわかんないわけ！？","fight_06",{shake:true,se:"explosion"}),
+  fight_06:n("ham","ぼく、頼まれたらやりたい。","fight_06b"),
+  fight_06b:n("ham","でも全部だと疲れる。ぼくにも先に聞いてほしい。","fight_07"),
+  fight_07:n("akane","ぼくも、みんなが楽しめるように考えた。","fight_07b"),
+  fight_07b:n("akane","でも一人で準備するのは、ちょっとさみしかった。","fight_08"),
   fight_08:n("player","みんな！ 喧嘩やめて！","santa_speech"),
-  santa_speech:n("santa","喧嘩をすることは悪いことではないぞ。\n\n自分の気持ちを伝えるということはより仲良く、信頼できる関係になるということじゃ。\n\n年長組のお兄さんお姉さんもたくさん喧嘩して大人になったしのお。\n\nただ、ちゃんと喧嘩した後はごめんなさいじゃ。\n\n自分の気持ちをしっかり伝えられる大人になっていくんじゃぞ。\n\nまぁ、君たちがこの言葉を理解する頃にはできるようになってると思うがの。\n\nふぉっふぉっふぉ。","santa_pause"),
+  santa_speech:n("santa","喧嘩をすることは悪いことではないぞ。","santa_words_02"),
   santa_pause:n("children","…………","nishida_01"),
   nishida_01:n("nishida","メリークリスマース！","nishida_02",{chars:["nishida"],se:"santa"}),
   nishida_02:n("children","あ、西田先生じゃん！","nishida_03"),
@@ -185,13 +243,12 @@ export const SCENES={
   letters_end:{type:"endingLetters"}
 };
 
-export const ENDING_LETTERS=[
-  {from:"奥歯くん",text:"サンタさんへ\nケーキはむずかしかったけど、みんなで作った。次はもっとおいしくする。"},
-  {from:"ティーバーちゃん",text:"サンタさんへ\nサッカーも手紙も楽しかった！ あとね、今日のパスがすごくて、それから——"},
-  {from:"ハムくん",text:"サンタさんへ\n手伝うのは好きです。自分の気持ちも言っていいってわかりました。"},
-  {from:"あかねくん",text:"サンタさんへ\nアイコス、よろこんでくれてよかったです。みんなも笑っていてよかったです。"},
-  {from:"おべんじょちゃん",text:"サンタさんはなんでサンタを選んだの？\n\nおばあちゃんが笑いながら言ってたよ\n\nサンタさんは社畜人間だって",final:true}
-];
+const LETTER_ORDER=["okuba","katana","teaver","ham","volde","hustler","akane","obenjo"];
+export const ENDING_LETTERS=LETTER_ORDER.map((id,index)=>({
+  from:LETTERS[id].from,
+  text:`サンタさんへ\n${LETTERS[id].lines.join("\n\n")}`,
+  final:index===LETTER_ORDER.length-1
+}));
 
 export const ALBUM=[
   ["ケーキ事件","2026年のブレーカーさんの誕生日に、みんなでケーキの具材を指定した実際のイベントが元ネタ。具材は実際に選ばれたもの。"],

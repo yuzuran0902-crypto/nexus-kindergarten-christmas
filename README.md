@@ -1,13 +1,13 @@
 # NEXUS幼稚園のクリスマス会
 
-全11章・全469ノードの選択肢型ノベルゲームです。初回45〜60分を想定し、イラストや音声が1点もなくても、HTML/CSSプレースホルダーとWeb Audioの仮効果音で最後まで遊べます。
+全11章・全667ノードの選択肢型ノベルゲームです。初回45〜60分を想定し、イラストや音声が1点もなくても、HTML/CSSプレースホルダーとWeb Audioの仮効果音で最後まで遊べます。
 
 ## 起動
 
-`dist/` を静的サーバーで配信してください。
+リポジトリのルートを静的サーバーで配信してください。
 
 ```bash
-python3 -m http.server 4173 --directory dist
+python3 -m http.server 4173
 ```
 
 ブラウザで `http://localhost:4173` を開きます。ファイル直開きでは素材台帳JSONの読み込みが制限される場合があります。
@@ -21,22 +21,22 @@ npm run check
 
 ## 公開
 
-`dist/` をGitHub Pagesなどへ配置できます。相対パスのみを使っているため、サブディレクトリ配信にも対応します。Sites用設定は `.openai/hosting.json` にあります。
+Netlifyでは、ルートに `index.html` のある静的サイトとして配信します。ビルドコマンドは不要です。
 
 ## イラスト素材の追加
 
 1. `design-reference/` と `ASSET_LIST.md` の確定デザインを確認する。
 2. `ASSET_LIST.md` の正確な保存先へWebPを置く。
-3. `dist/asset-manifest.json` の対象表情へパスを登録する。
+3. `asset-manifest.json` の対象表情へパスを登録する。
 4. シナリオ変更は不要。読み込み失敗時は自動でプレースホルダーに戻ります。
 
-キャラクター差分は `public/assets/characters/{character_id}/{expression}.webp` の命名規則を採用しています（本成果物では公開ルートが `dist/assets/`）。容姿・服装は `design-reference/` の確定資料に準拠します。
+キャラクター差分は `assets/characters/{character_id}/{expression}.webp` に配置します。容姿・服装は `design-reference/` の確定資料に準拠します。
 
 シナリオの `chars` は従来の `"okuba"` に加え、`{"id":"okuba","expression":"angry"}` を受け付けます。指定差分が未登録なら `normal.webp`、それもなければCSSプレースホルダーへ自動フォールバックします。
 
 ## 音声素材の追加
 
-`dist/assets/audio/bgm/` と `dist/assets/audio/ambient/` に配置し、`asset-manifest.json` の `path` を更新します。シーンごとにBGMと環境音を切り替えられ、未登録時も無音またはWeb Audio仮音で進行します。BGM/SE音量、ミュートは設定画面に保存されます。
+`assets/audio/bgm/` と `assets/audio/ambient/` に配置し、`asset-manifest.json` の `path` を更新します。シーンごとにBGMと環境音を切り替えられ、未登録時も無音またはWeb Audio仮音で進行します。BGM/SE音量、ミュートは設定画面に保存されます。
 
 ## セーブ仕様
 
