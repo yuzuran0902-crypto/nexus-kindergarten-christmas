@@ -25,11 +25,14 @@ npm run check
 
 ## イラスト素材の追加
 
-1. `ASSET_LIST.md` の正確な保存先へWebPを置く。
-2. 必要に応じて `dist/asset-manifest.json` のパスを変更する。
-3. シナリオ変更は不要。読み込み失敗時は自動でプレースホルダーに戻ります。
+1. `design-reference/` と `ASSET_LIST.md` の確定デザインを確認する。
+2. `ASSET_LIST.md` の正確な保存先へWebPを置く。
+3. 必要に応じて `dist/asset-manifest.json` のパスを変更する。
+4. シナリオ変更は不要。読み込み失敗時は自動でプレースホルダーに戻ります。
 
-キャラクター差分は `public/assets/characters/{character_id}/{expression}.webp` の命名規則を採用しています（本成果物では公開ルートが `dist/assets/`）。容姿・服装は素材制作者が決めるため、この実装では定義していません。
+キャラクター差分は `public/assets/characters/{character_id}/{expression}.webp` の命名規則を採用しています（本成果物では公開ルートが `dist/assets/`）。容姿・服装は `design-reference/` の確定資料に準拠します。
+
+シナリオの `chars` は従来の `"okuba"` に加え、`{"id":"okuba","expression":"angry"}` を受け付けます。指定差分が未登録なら `normal.webp`、それもなければCSSプレースホルダーへ自動フォールバックします。
 
 ## 音声素材の追加
 
