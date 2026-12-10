@@ -27,7 +27,7 @@ export const ROUTE_OVERRIDES={
   decorate_chigero_success_b:"c6_after_01",decorate_chigero_fail_b:"c6_after_01",
   decorate_self_success_b:"c6_after_01",decorate_self_fail_b:"c6_after_01",
   sports_good:"c7_after_01",sports_akane:"c7_after_01",sports_bad:"c7_after_01",cake_03:"cake_parallel_01",gift_02:"c8_after_01",
-  fight_08:"santa_words_01",nishida_04:"chapter_final",ending_takao:"older_final_01",
+  nishida_04:"chapter_final",ending_takao:"older_final_01",
   c1_arrival_08:"c1_breaker_voice",interlude_05:"interlude_takao_intro",
   c3_before_23:"craft_obenjo_paper_01",c8_before_05:"cake_obenjo_taste_01",final_before_14:"final_obenjo_crunch",
   c1_classroom_14:"c1_okuba_miso_snap",c7_before_07:"sports_okuba_score_snap",c8_cake_after_09:"cake_okuba_excavation_snap",

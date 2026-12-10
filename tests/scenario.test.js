@@ -46,6 +46,20 @@ test("サンタの説教は省略せず七つの意味単位に分割されて�
   assert.match(speech.join(""),/ふぉっふぉっふぉ/);
 });
 
+test("二人が気持ちを伝えた後も口論が続き、主人公の制止を経てサンタが話す",()=>{
+  const expected=[
+    "fight_06","fight_06b","fight_07","fight_07b","fight_again_pause","fight_again_obenjo",
+    "fight_again_okuba","fight_again_volde","fight_again_table","fight_cake_player","fight_08",
+    "fight_again_unheard","fight_again_volde_reply","fight_again_noise","fight_santa_stands","santa_words_01"
+  ];
+  let id=expected[0];
+  for(const expectedId of expected){
+    assert.equal(id,expectedId);
+    id=scenario[id].next;
+  }
+  assert.match(scenario.fight_08.text,/喧嘩はやめてー/);
+});
+
 test("序盤は名簿受領後に年中組八人だけが自己紹介する",()=>{
   const intro=Object.entries(scenario).filter(([id])=>id.startsWith("c1_classroom_"));
   const text=intro.map(([,node])=>node.text).join("\n");
