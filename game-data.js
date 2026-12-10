@@ -178,8 +178,10 @@ export const SCENES={
   decorate_self_fail_b:n("toshi","一度に決めなくていいよ。近い作業から始めよう。","c6_after_01"),
 
   sports_01:n("akane","みんなが一回ずつボールに触れるルールにしたよ。得意な人はパスしてね。","sports_02",{bg:"園庭または体育館",chars:["akane","teaver"],meta:{eventId:"sports",period:"昼"}}),
-  sports_02:n("teaver","右あいてるよ！ カタナちゃん、そのままボールに向かって！","sports_03"),
-  sports_03:n("narrator","ティーバーちゃんの声で、ボールがきれいにつながった。","sports_03b"),
+  sports_02:n("teaver","右あいてるよ！ カタナちゃん、そのままボールに向かって！","sports_katana_dash",{chars:["teaver","katana"]}),
+  sports_katana_dash:n("narrator","カタナちゃんはボールに向かって猛烈なスピードで突進した。止まる気配がない。","sports_teaver_pass"),
+  sports_teaver_pass:n("narrator","ティーバーちゃんは相手二人のすき間に、細く速いパスを通した。転がる先にはカタナちゃんが走り込んでくる。","sports_03"),
+  sports_03:n("narrator","ボールはカタナちゃんの右足が出る一歩先にぴたりと届いた。カタナちゃんは走ったままパスを受けた。","sports_03b"),
   sports_03b:n("narrator","いつものおしゃべりが、今日はみんなを助けている。","sports_04"),
   sports_04:n("volde","思ったところに飛ばない。もう一回。","sports_05",{chars:["volde","ham"]}),
   sports_05:n("ham","ぼくも走——","sports_burst",{se:"burst"}),
