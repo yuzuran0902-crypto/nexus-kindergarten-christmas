@@ -80,3 +80,7 @@
 ## 登録状況
 
 全項目「未登録」。未登録時は背景名、キャラクター名、表情名をHTML/CSSで表示し、ゲーム進行を止めません。`?assets=1` の開発画面で登録状況と表示を確認できます。
+
+## 音声
+
+`dist/asset-manifest.json` の `audio` が機械可読台帳です。BGMは `dist/assets/audio/bgm/`、環境音は `dist/assets/audio/ambient/` を推奨します。必要IDは `chapter_bells`、`bright_kindergarten`、`christmas_preparation`、`warm_teamwork`、`sports_day`、`christmas_party`、`fight_resolution`、`after_party`、`winter_morning`、`classroom`、`paper_scissors`、`pencil`、`evening_school`、`gym`、`kitchen`、`hall`、`party_room`。全項目未登録で、登録までは無音フォールバックします。

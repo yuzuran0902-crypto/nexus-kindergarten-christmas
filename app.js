@@ -1,10 +1,13 @@
 import {CHARACTERS,EVENTS,SCENES,ENDING_LETTERS,ALBUM,ASSETS} from "./game-data.js";
 import {createState,applyEffects,resolveCheck,addEvaluation,normalizedGrades,feedbackFor} from "./engine.js";
+import {buildScenario} from "./expanded-scenes.js";
 
 const KEY="nexus-christmas-v1"; const META="nexus-christmas-meta-v1";
 const app=document.querySelector("#app"), toastEl=document.querySelector("#toast"), importer=document.querySelector("#import-file");
 let state=null, settings={textSpeed:35,bgm:.45,se:.65,mute:false,reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches};
-let assets={backgrounds:{},characters:{},audio:{}}; let audioCtx=null; let letterIndex=0;
+const SCENARIO=buildScenario(SCENES);
+let assets={backgrounds:{},characters:{},audio:{}}; let audioCtx=null,bgmAudio=null,ambientAudio=null; let letterIndex=0;
+let typing={active:false,fullText:"",timer:null};
 const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{clears:[],unlocked:{}}}catch{return {clears:[],unlocked:{}}}};
 const saveMeta=m=>localStorage.setItem(META,JSON.stringify(m));
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -13,6 +16,15 @@ const stamp=()=>new Date().toLocaleString("ja-JP");
 function toast(message){toastEl.textContent=message;toastEl.classList.add("show");setTimeout(()=>toastEl.classList.remove("show"),1600)}
 
 async function loadAssets(){try{assets=await fetch("./asset-manifest.json").then(r=>r.json())}catch{} }
+function audioPath(id){const entry=assets.audio?.[id];return typeof entry==="string"?entry:entry?.path||null}
+function switchLoop(kind,id){
+  const current=kind==="bgm"?bgmAudio:ambientAudio,path=audioPath(id);
+  if(current?.dataset.track===String(id||"")){current.volume=settings.mute?0:(kind==="bgm"?settings.bgm:settings.se*.45);return}
+  current?.pause();if(!path){if(kind==="bgm")bgmAudio=null;else ambientAudio=null;return}
+  const next=new Audio(path);next.loop=true;next.dataset.track=String(id);next.volume=settings.mute?0:(kind==="bgm"?settings.bgm:settings.se*.45);next.play().catch(()=>{});
+  if(kind==="bgm")bgmAudio=next;else ambientAudio=next;
+}
+function setSceneAudio(node){if("bgm" in node)switchLoop("bgm",node.bgm);if("ambient" in node)switchLoop("ambient",node.ambient)}
 function persist(label="保存済み"){
   if(!state)return; state.playTime=Date.now()-state.startedAt+(state.playTime||0);state.startedAt=Date.now();state.lastSavedAt=new Date().toISOString();
   localStorage.setItem(KEY,JSON.stringify({auto:state,slots:readStore().slots||[]})); toast(label);
@@ -32,10 +44,22 @@ function title(){
 }
 
 function showGame(){app.innerHTML=`<section class="screen game"><header class="hud"><strong>DAY <span id="day"></span>・<span id="period"></span></strong><span id="event"></span><div class="spacer"></div><div class="progress-wrap"><span>準備</span><div class="bar"><i id="progress-bar"></i></div><b id="progress"></b></div><button class="icon-btn" id="menu">メニュー</button></header><div class="stage" id="stage"></div><footer></footer></section>`;document.querySelector("#menu").onclick=openGameMenu;renderNode()}
-function activeNode(){let node=SCENES[state.nodeId];if(node?.condition&&!state.flags[node.condition]){state.nodeId=node.next;node=SCENES[state.nodeId]}return node}
+function activeNode(){let node=SCENARIO[state.nodeId];while(node?.condition&&!state.flags[node.condition]){state.nodeId=node.next;node=SCENARIO[state.nodeId]}return node}
+function resolveNodeText(node){
+  if(!node.variants)return node.text||"";
+  const selected=new Set(state.history.map(x=>x.choiceId));
+  const variant=node.variants.find(v=>(!v.choice||selected.has(v.choice))&&(!v.flag||state.flags[v.flag])&&(!v.minBurden||state.burden[v.minBurden.id]>=v.minBurden.value));
+  return variant?.text??node.text??"";
+}
+function prepareSpecial(node){state.applied||=[];const first=!state.applied.includes(state.nodeId);if(first&&node.meta)applyEffects(state,node.meta);if(first&&node.effects)applyEffects(state,node.effects);if(first)state.applied.push(state.nodeId);setSceneAudio(node);return first}
+function updateHud(){document.querySelector("#day").textContent=state.day;document.querySelector("#period").textContent=state.period;document.querySelector("#event").textContent=EVENTS[state.eventId]||"";document.querySelector("#progress").textContent=`${state.progress}%`;document.querySelector("#progress-bar").style.width=`${state.progress}%`}
+function renderChapter(node){prepareSpecial(node);if(node.day)state.day=node.day;updateHud();const stage=document.querySelector("#stage");stage.innerHTML=`<section class="chapter-screen"><p>DAY ${esc(node.day)}</p><div class="chapter-rule"></div><h2>${esc(node.number)}</h2><h1>${esc(node.title)}</h1><p class="chapter-subtitle">${esc(node.subtitle)}</p><small>クリックして進む</small></section>`;stage.onclick=()=>{state.nodeId=node.next;renderNode()};persist()}
+function renderTransition(node){prepareSpecial(node);updateHud();const stage=document.querySelector("#stage");stage.innerHTML=`${backgroundHTML(node.bg||state.currentBg||"年中組教室")}<section class="transition-card"><p>${esc(node.title)}</p><strong>${esc(node.subtitle)}</strong><small>クリックして進む</small></section>`;stage.onclick=()=>{state.nodeId=node.next;renderNode()};persist()}
 function renderNode(){
   const node=activeNode(); if(!node){toast("シナリオ読み込みエラー");title();return}
+  if(node.type==="chapter")return renderChapter(node);if(node.type==="transition")return renderTransition(node);
   if(node.type==="feedback")return renderFeedback(node);if(node.type==="report")return renderReport(node);if(node.type==="endingLetters")return renderEndingLetters();
+  const nodeText=resolveNodeText(node);
   state.applied ||= [];
   const firstVisit=!state.applied.includes(state.nodeId);
   if(firstVisit&&node.meta){applyEffects(state,node.meta)} if(firstVisit&&node.effects){applyEffects(state,node.effects)}
@@ -43,20 +67,23 @@ function renderNode(){
   if(firstVisit)state.applied.push(state.nodeId);
   if(!state.read.includes(state.nodeId))state.read.push(state.nodeId);
   const speaker=CHARACTERS[node.speaker]||CHARACTERS.narrator;
-  if(firstVisit)state.backlog.push({speaker:speaker.name,text:node.text,nodeId:state.nodeId});if(state.backlog.length>150)state.backlog.shift();
-  document.querySelector("#day").textContent=state.day;document.querySelector("#period").textContent=state.period;document.querySelector("#event").textContent=EVENTS[state.eventId]||"";document.querySelector("#progress").textContent=`${state.progress}%`;document.querySelector("#progress-bar").style.width=`${state.progress}%`;
+  if(firstVisit)state.backlog.push({speaker:speaker.name,text:nodeText,nodeId:state.nodeId});if(state.backlog.length>500)state.backlog.shift();
+  updateHud();setSceneAudio(node);
   const stage=document.querySelector("#stage");stage.classList.toggle("shake",!!node.shake&&!settings.reducedMotion);if(node.shake)setTimeout(()=>stage.classList.remove("shake"),600);if(node.se)playSE(node.se);
   const bg=node.bg||state.currentBg||"年中組教室";state.currentBg=bg;const chars=node.chars||state.currentChars||[];state.currentChars=chars;
   stage.innerHTML=`${backgroundHTML(bg)}<div class="character-layer">${chars.map(characterHTML).join("")}</div>${problemHTML()}${node.choices?choicesHTML(node):dialogueHTML(speaker,node)}`;
-  stage.onclick=e=>{const choice=e.target.closest(".choice");if(choice)return choose(node,choice.dataset.id);if(!node.choices)advance(node)};
+  stage.onclick=e=>{if(e.target.closest(".problem-panel"))return;const choice=e.target.closest(".choice");if(choice)return choose(node,choice.dataset.id);if(!node.choices)advance(node)};
+  if(!node.choices)startTyping(nodeText);
   persist();
 }
 function backgroundHTML(name){const entry=Object.values(assets.backgrounds||{}).find(x=>x.label===name);return `<div class="bg-placeholder"><div><div class="bg-label">${esc(name)}</div><div class="bg-id">BACKGROUND PLACEHOLDER</div></div>${entry?.path?`<img src="${esc(entry.path)}" alt="${esc(name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">`:""}</div>`}
 function characterHTML(character){const descriptor=typeof character==="string"?{id:character,expression:"normal"}:character;const id=descriptor.id,expression=descriptor.expression||"normal";const ch=CHARACTERS[id]||{name:id,face:"◇"};const registered=assets.characters?.[id]||{};const entry=registered[expression]||registered.normal;return `<div class="standee" data-character="${esc(id)}" data-expression="${esc(expression)}">${entry?`<img src="${esc(entry)}" alt="${esc(ch.name)}・${esc(expression)}" style="width:100%;height:100%;object-fit:contain" onerror="this.remove()">`:``}<span class="face">${ch.face}</span><b>${esc(ch.name)}</b><small>${esc(expression)}</small></div>`}
-function dialogueHTML(s,node){return `<div class="dialogue-shell">${s.name?`<div class="nameplate">${esc(s.name)}</div>`:""}<div class="dialogue ${node.thought?"thought":""}">${esc(node.text)}<span class="advance-hint">クリック / Enter</span></div></div>`}
+function dialogueHTML(s,node){return `<div class="dialogue-shell">${s.name?`<div class="nameplate">${esc(s.name)}</div>`:""}<div class="dialogue ${node.thought?"thought":""}"><span class="dialogue-text"></span><span class="advance-hint">クリック / Enter</span></div></div>`}
 function choicesHTML(node){return `<div class="choices" role="group" aria-label="選択肢">${node.choices.map((x,i)=>`<button class="choice" data-id="${x.id}"><small>${i+1}</small>　${esc(x.label)}</button>`).join("")}</div>`}
 function problemHTML(){return `<details class="problem-panel"><summary>問題児レベル</summary>${Object.entries(state.problem).map(([id,v])=>`<div class="problem-row"><span>${esc(CHARACTERS[id].name)}</span><div><div class="meter"><i style="width:${v}%"></i></div><small>${v}</small></div></div>`).join("")}</details>`}
-function advance(node){if(!node.next)return;state.nodeId=node.next;renderNode()}
+function startTyping(text){clearInterval(typing.timer);typing={active:false,fullText:text,timer:null};const el=document.querySelector(".dialogue-text");if(!el)return;if(settings.textSpeed<=0){el.textContent=text;return}let index=0;typing.active=true;typing.timer=setInterval(()=>{index+=1;el.textContent=text.slice(0,index);if(index>=text.length)finishTyping()},Math.max(8,settings.textSpeed))}
+function finishTyping(){clearInterval(typing.timer);typing.active=false;const el=document.querySelector(".dialogue-text");if(el)el.textContent=typing.fullText}
+function advance(node){if(typing.active){finishTyping();return}if(!node.next)return;state.nodeId=node.next;renderNode()}
 function choose(node,id){
   const choice=node.choices.find(x=>x.id===id);if(!choice)return;let result=null,next=choice.next;
   if(choice.check){result=resolveCheck({state,key:choice.check.key,baseRate:choice.check.baseRate,support:choice.check.support,specific:choice.check.specific});next=result.success?choice.check.success:choice.check.fail}

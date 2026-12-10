@@ -20,5 +20,23 @@
   "characters": {
     "okuba":{"normal":"./assets/characters/okuba/normal.webp"},"obenjo":{"normal":"./assets/characters/obenjo/normal.webp"},"katana":{"normal":"./assets/characters/katana/normal.webp"},"teaver":{"normal":"./assets/characters/teaver/normal.webp"},"ham":{"normal":"./assets/characters/ham/normal.webp"},"volde":{"normal":"./assets/characters/volde/normal.webp"},"hustler":{"normal":"./assets/characters/hustler/normal.webp"},"akane":{"normal":"./assets/characters/akane/normal.webp"},"toshi":{"normal":"./assets/characters/toshi/normal.webp"},"maeda":{"normal":"./assets/characters/maeda/normal.webp"},"chigero":{"normal":"./assets/characters/chigero/normal.webp"},"breaker":{"normal":"./assets/characters/breaker/normal.webp"},"takao":{"normal":"./assets/characters/takao/normal.webp"},"yamaken":{"normal":"./assets/characters/yamaken/normal.webp"},"nishida":{"normal":"./assets/characters/nishida/normal.webp"}
   },
-  "audio": {}
+  "audio": {
+    "chapter_bells":{"label":"章タイトル・ベル","path":null},
+    "bright_kindergarten":{"label":"明るい園内BGM","path":null},
+    "christmas_preparation":{"label":"クリスマス準備BGM","path":null},
+    "warm_teamwork":{"label":"協力シーンBGM","path":null},
+    "sports_day":{"label":"スポーツ大会BGM","path":null},
+    "christmas_party":{"label":"クリスマス会BGM","path":null},
+    "fight_resolution":{"label":"仲直りBGM","path":null},
+    "after_party":{"label":"会のあとBGM","path":null},
+    "winter_morning":{"label":"冬の朝・環境音","path":null},
+    "classroom":{"label":"教室・環境音","path":null},
+    "paper_scissors":{"label":"工作・環境音","path":null},
+    "pencil":{"label":"鉛筆・環境音","path":null},
+    "evening_school":{"label":"放課後・環境音","path":null},
+    "gym":{"label":"体育館・環境音","path":null},
+    "kitchen":{"label":"調理室・環境音","path":null},
+    "hall":{"label":"会場準備・環境音","path":null},
+    "party_room":{"label":"クリスマス会場・環境音","path":null}
+  }
 }

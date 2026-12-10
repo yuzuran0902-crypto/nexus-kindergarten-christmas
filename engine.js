@@ -32,8 +32,8 @@ export function resolveCheck({state, key, baseRate=1, support=null, specific=nul
 
 export function createState(seed=Math.floor(Math.random()*0xffffffff)) {
   return {
-    version:1, playId:crypto.randomUUID?.() || `play-${Date.now()}`, seed, rngState:seed,
-    nodeId:"opening_01", day:1, period:"朝", eventId:"opening", progress:0,
+    version:2, playId:crypto.randomUUID?.() || `play-${Date.now()}`, seed, rngState:seed,
+    nodeId:"chapter_1", day:1, period:"朝", eventId:"opening", progress:0,
     problem:{okuba:28,obenjo:30,katana:24,teaver:25,ham:8,volde:26,hustler:24,akane:8},
     burden:{ham:0,akane:0}, relationships:{}, evaluation:Object.fromEntries(EVAL_KEYS.map(k=>[k,0])),
     maxEvaluation:Object.fromEntries(EVAL_KEYS.map(k=>[k,0])), records:[], history:[], flags:{}, rolls:{}, read:[], backlog:[],
