@@ -159,7 +159,7 @@ export const EXPANDED_SCENES={
     line("breaker","行事の順番も、あかねくんが一緒に確認してくれたよ。"),
     line("akane","忘れないように紙へ書いただけだよ。"),
     line("teaver","八人終わった？ じゃあ質問していい？"),
-    line("player","この年でも、役割みたいなのってあるんだなぁ。",{thought:true}),
+    line("player","この歳でも、役割みたいなのってあるんだなぁ。",{thought:true}),
     line("breaker","質問はあとでね。まず教室を案内してもらおう。"),
     line("okuba","ぼくがやる。工作の棚は触る前に声かけて。崩れるから。"),
     line("volde","棚の先生だ〜！ 昨日ここ崩した人の説明は説得力あるねぇ！"),

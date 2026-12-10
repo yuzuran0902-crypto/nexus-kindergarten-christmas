@@ -51,7 +51,7 @@ test("序盤は名簿受領後に年中組八人だけが自己紹介する",()=
   const text=intro.map(([,node])=>node.text).join("\n");
   assert.match(text,/ほら、みんな挨拶してー/);
   for(const name of ["奥歯","おべんじょ","カタナ","ティーバー","ハム","ぼるで","ハスラー","あかね"])assert.match(text,new RegExp(name));
-  assert.match(text,/この年でも、役割みたいなのってあるんだなぁ/);
+  assert.match(text,/この歳でも、役割みたいなのってあるんだなぁ/);
   assert.ok(!intro.some(([,node])=>["toshi","maeda","chigero"].includes(node.speaker)));
   assert.ok(!Object.values(scenario).some(node=>(node.text||"").includes("話しながら覚えればいいよ")));
 });
