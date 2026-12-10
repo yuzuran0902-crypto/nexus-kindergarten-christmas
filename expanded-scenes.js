@@ -1,4 +1,5 @@
 import {LETTERS} from "./game-data.js";
+import {ROUNDS} from "./management-data.js";
 
 const line=(speaker,text,extra={})=>({speaker,text,...extra});
 const writtenLetterLine=(speaker,index)=>line(speaker,LETTERS[speaker].lines[index],{letterText:true});
@@ -18,6 +19,15 @@ function sequence(prefix,items,finalNext,defaults={}){
 const chapter=(day,number,title,subtitle,next)=>({type:"chapter",day,number,title,subtitle,next,bgm:"chapter_bells"});
 const transition=(title,subtitle,next,extra={})=>({type:"transition",title,subtitle,next,...extra});
 
+function managementSequence(round,next){
+  const beats=ROUNDS[round].tasks.flatMap((_,index)=>
+    ["work","conflict","retort","outcome"].map(kind=>({managementBeat:{round,index,kind}})));
+  return {
+    [`manage_${round}`]:{type:"management",round,next:`managed_${round}_01`},
+    ...sequence(`managed_${round}`,beats,next)
+  };
+}
+
 export const ROUTE_OVERRIDES={
   opening_07:"c1_classroom_01",cake_plan_correct:"c2_after_01",cake_plan_wrong:"c2_after_01",
   c2_after_01:"c2_after_12",
@@ -34,8 +44,7 @@ export const ROUTE_OVERRIDES={
   c1_classroom_14:"c1_okuba_miso_snap",c7_before_07:"sports_okuba_score_snap",c8_cake_after_09:"cake_okuba_excavation_snap",
   c3_after_15:"craft_ham_load_01",c5_before_07:"letters_akane_load_01",c7_before_01:"sports_akane_load_01",
   final_before_15:"final_breaker_return",
-  craft_04:"manage_craft",c6_breaker_absence_05:"manage_decorate",
-  c7_before_13:"manage_sports",c8_before_15:"manage_party",
+  craft_04:"craft_assign",c7_before_13:"sports_assign_01",c8_before_15:"party_assign_01",
   letters_good:"c5_after_01",letters_stop:"c5_after_01",letters_change:"c5_after_01"
 };
 
@@ -88,10 +97,21 @@ const VARIANT_OVERRIDES={
 };
 
 export const EXPANDED_SCENES={
-  manage_craft:{type:"management",round:"craft",next:"craft_choice"},
-  manage_decorate:{type:"management",round:"decorate",next:"decorate_01"},
-  manage_sports:{type:"management",round:"sports",next:"sports_01"},
-  manage_party:{type:"management",round:"party",next:"cake_01"},
+  ...managementSequence("craft","craft_choice"),
+  ...managementSequence("decorate","decorate_choice"),
+  ...managementSequence("sports","sports_01"),
+  ...managementSequence("party","cake_01"),
+  craft_assign:n("player","いったん紙を置こう。形をそろえる星と、好きに作っていい飾りに分けようか。","manage_craft",{chars:["okuba","obenjo","teaver"]}),
+  ...sequence("sports_assign",[
+    line("teaver","先にパスの練習しようよ！ そっちに蹴るよ！",{chars:["teaver","okuba","ham"]}),
+    line("okuba","まだ線を引いてるって！ ボールを追いかけたらまた消えるだろ！"),
+    line("player","待って。かごを通す場所もいるから、先に係を決めよう。")
+  ],"manage_sports"),
+  ...sequence("party_assign",[
+    line("volde","材料でいっぱいでーす！ プレゼントはどこに置くんですか〜？",{chars:["volde","okuba","akane","hustler"]}),
+    line("okuba","オレのボウルを勝手に動かすな！ ケーキはどこで作るんだよ！"),
+    line("player","ごめん。同じ台に置くつもりだった。調理台とプレゼント台を分けて係を決めよう。")
+  ],"manage_party"),
   chapter_1:chapter(1,"第1章","はじめまして、NEXUS幼稚園","二日間の職場体験が、静かに始まる。","tr_day1_morning"),
   tr_day1_morning:transition("十二月・朝","調布市仙川　NEXUS幼稚園","c1_arrival_01",{meta:{day:1,period:"朝",eventId:"opening"},bg:"幼稚園外観",ambient:"winter_morning"}),
   chapter_2:chapter(1,"第2章","おいしいケーキを作ろう！","好きなものを持ち寄れば、きっと特別になる。","tr_cake_plan"),
@@ -594,8 +614,9 @@ export const EXPANDED_SCENES={
     line("okuba","信号じゃねえよ！ ぼるでちゃんも勝手にはがすな！！",{se:"explosion",shake:true}),
     line("katana","その星、こっちのリボンにつけるんだっけ？"),
     line("player","待って、まだ貼らないで。えっと……どこまで貼ったっけ？"),
-    line("narrator","{playerName}ははがれた星を両手で受け止めた。誰に声をかけるか決めないと。")
-  ],"decorate_choice"),
+    line("narrator","{playerName}ははがれた星を両手で受け止めた。"),
+    line("player","星を貼る手はいったん止めよう。箱を運ぶ係と、並びを決める係から決めようか。")
+  ],"manage_decorate"),
 
   ...sequence("c6_after",[
     line("narrator","最後の飾りが留まると、ハスラーくんのLEDが順番に点いた。"),

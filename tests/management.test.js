@@ -6,9 +6,9 @@ import {SCENES} from "../game-data.js";
 import {buildScenario} from "../expanded-scenes.js";
 import {
   beginManagement,advanceManagement,takeManagementAction,managementActions,
-  assignManagementChild,finishManagement,managementObservation
+  assignManagementChild,finishManagement,managementObservation,managementPreview,managementStoryBeat
 } from "../management.js";
-import {managementHTML} from "../management-ui.js";
+import {managementHTML,wireManagement} from "../management-ui.js";
 
 const activate=(state,id)=>{
   const round=beginManagement(state,id);
@@ -27,14 +27,26 @@ const allocate=(round,pairs)=>{
 test("四つの運営パートから既存の選択とイベントに戻る",()=>{
   const nodes=buildScenario(SCENES);
   for(const [entry,round,exit] of [
-    ["craft_04","craft","craft_choice"],
-    ["c6_breaker_absence_05","decorate","decorate_01"],
-    ["c7_before_13","sports","sports_01"],
-    ["c8_before_15","party","cake_01"]
+    ["craft_assign","craft","craft_choice"],
+    ["decorate_tension_08","decorate","decorate_choice"],
+    ["sports_assign_03","sports","sports_01"],
+    ["party_assign_03","party","cake_01"]
   ]){
-    assert.deepEqual(nodes[nodes[entry].next],{type:"management",round,next:exit});
+    const management=nodes[nodes[entry].next];
+    assert.equal(management.type,"management");
+    assert.equal(management.round,round);
+    let next=management.next;
+    for(const index of ROUNDS[round].tasks.keys()){
+      for(const kind of ["work","conflict","retort","outcome"]){
+        const node=nodes[next];
+        assert.deepEqual(node.managementBeat,{round,index,kind});
+        next=node.next;
+      }
+    }
+    assert.equal(next,exit);
     assert.deepEqual(Object.keys(ROUNDS[round].people),CHILDREN);
   }
+  assert.equal(nodes.c6_breaker_absence_05.next,"decorate_01");
 });
 
 test("行動は三回、同じ行動は再使用できず、対応が他児にも波及する",()=>{
@@ -121,4 +133,43 @@ test("途中セーブを復元しても結果や評価が二重に変化しな�
   assert.equal(JSON.stringify(restored),savedResult);
   assert.equal(restored.rngState,legacyRng);
   assert.ok(!managementHTML(restored,r,{characters:{}}).includes(String(restored.burden.ham)+"点"));
+});
+
+test("揉めた二人を同じ係にすると注意が出て、作業中の台詞にも反映される",()=>{
+  const state=createState(42),round=activate(state,"craft");
+  allocate(round,[["okuba","obenjo"],["volde","katana"],["ham","akane"]]);
+  assert.match(managementPreview(state,round,0),/また手が止まりそう/);
+  finishManagement(state,round);
+  const saved=JSON.parse(JSON.stringify(state));
+  const beat=kind=>managementStoryBeat(saved,{round:"craft",index:0,kind});
+  assert.deepEqual(beat("work").chars,["okuba","obenjo"]);
+  assert.match(beat("work").text,/奥歯くんが見本.*おべんじょちゃんは折り目/);
+  assert.equal(beat("conflict").speaker,"obenjo");
+  assert.equal(beat("retort").speaker,"okuba");
+  assert.ok(beat("outcome").chars.includes("momo"));
+  assert.match(beat("outcome").text,/ももさんが/);
+  assert.deepEqual(saved,state);
+
+  const helped=createState(42),settled=activate(helped,"craft");
+  takeManagementAction(helped,settled,"okuba","listen");
+  allocate(settled,[["okuba","obenjo"],["volde","katana"],["ham","akane"]]);
+  assert.doesNotMatch(managementPreview(helped,settled,0),/また手が止まりそう/);
+  const resolved=finishManagement(helped,settled).tasks[0];
+  assert.equal(resolved.conflict,false);
+  assert.equal(resolved.outcome,"done");
+  assert.equal(managementStoryBeat(helped,{round:"craft",index:0,kind:"conflict"}),null);
+  assert.match(managementStoryBeat(helped,{round:"craft",index:0,kind:"outcome"}).text,/星の形がそろった/);
+  delete resolved.conflict;
+  assert.equal(managementStoryBeat(helped,{round:"craft",index:0,kind:"conflict"}),null);
+});
+
+test("作業を見るボタンのクリックで最初の台詞が飛ばない",()=>{
+  const panel={};
+  const calls=[];
+  wireManagement(panel,createState(42),{phase:"result"},{continueStory:()=>calls.push("continue")});
+  panel.onclick({
+    target:{closest:selector=>selector==="[data-management]"?{dataset:{management:"continue"}}:null},
+    stopPropagation:()=>calls.push("stop")
+  });
+  assert.deepEqual(calls,["stop","continue"]);
 });

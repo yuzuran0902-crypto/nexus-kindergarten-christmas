@@ -92,7 +92,7 @@ function resultHTML(round){
       </div></li>`).join("")}</ul>
     <p class="management-rest"><strong>持ち場を休めた子</strong> ${result.resting.map(id=>escape(personName(id))).join("、")}</p>
     ${round.incidents.length?`<p class="management-anger">${escape(round.log.find(item=>item.anger)?.text)}</p>`:""}
-    <div class="management-footer"><button class="btn primary" data-management="continue">物語に戻る</button></div>`;
+    <div class="management-footer"><button class="btn primary" data-management="continue">みんなの作業を見る</button></div>`;
 }
 
 export function managementHTML(state,round,assets){
@@ -123,7 +123,11 @@ export function wireManagement(panel,state,round,{refresh,save,continueStory}){
     const button=event.target.closest("[data-management]");
     if(!button||button.disabled)return;
     const step=button.dataset.management;
-    if(step==="continue"&&round.phase==="result"){continueStory();return}
+    if(step==="continue"&&round.phase==="result"){
+      event.stopPropagation();
+      continueStory();
+      return;
+    }
     if(step==="action"){
       const result=takeManagementAction(state,round,button.dataset.target,button.dataset.action);
       if(!result)return;

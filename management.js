@@ -1,5 +1,6 @@
 import {CHILDREN,addEvaluation,applyEffects,resolveCheck} from "./engine.js";
 import {ACTIONS,ROUNDS,SENIORS,STRENGTHS} from "./management-data.js";
+import {CHARACTERS} from "./game-data.js";
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const byChild=fn=>Object.fromEntries(CHILDREN.map(id=>[id,fn(id)]));
@@ -156,11 +157,18 @@ function contribution(state,round,id,skill,lead){
     -Math.round(fatigue*.55+tension*.42)-repetition;
 }
 
+function repeatsDispute(round,pair){
+  const {pair:arguing,settle}=ROUNDS[round.id].dispute;
+  const team=[pair.lead,pair.help];
+  return arguing.every(id=>team.includes(id))&&!settle.some(id=>round.used.includes(id));
+}
+
 function taskFit(state,round,task,pair){
   let score=22+contribution(state,round,pair.lead,task.lead,true)
     +contribution(state,round,pair.help,task.help,false);
   const team=[pair.lead,pair.help];
-  if(team.includes("okuba")&&team.includes("volde")&&state.problem.okuba>=45)score-=16;
+  if(repeatsDispute(round,pair)||
+    (!["decorate","party"].includes(round.id)&&team.includes("okuba")&&team.includes("volde")&&state.problem.okuba>=45))score-=16;
   if(pair.lead==="obenjo"&&task.lead==="creative")score+=10;
   if(!pair.help&&task.lead==="carry")score-=6;
   return score;
@@ -169,6 +177,7 @@ function taskFit(state,round,task,pair){
 export function managementPreview(state,round,index){
   const task=ROUNDS[round.id].tasks[index],pair=round.assignments[index];
   if(!pair.lead)return "担当を選んでください。";
+  if(repeatsDispute(round,pair))return "さっき言い合った二人です。同じ係にすると、また手が止まりそうです。";
   const score=taskFit(state,round,task,pair);
   const preciseChild=pair[task.precise];
   if(["obenjo","katana"].includes(preciseChild)&&!round.guidance[preciseChild]?.repaired){
@@ -176,7 +185,7 @@ export function managementPreview(state,round,index){
     if(!round.guidance[preciseChild])return "正確な手順が必要。本人なりの解釈で進める可能性があります。";
   }
   if([pair.lead,pair.help].some(id=>id&&(state.burden[id]??0)>=32))return "準備を急ぐと、すでに仕事の多い子に負担が重なりそうです。";
-  if([pair.lead,pair.help].includes("okuba")&&[pair.lead,pair.help].includes("volde")&&state.problem.okuba>=45)return "二人とも力はありますが、今は言い合いになりそうです。";
+  if(!["decorate","party"].includes(round.id)&&[pair.lead,pair.help].includes("okuba")&&[pair.lead,pair.help].includes("volde")&&state.problem.okuba>=45)return "二人とも力はありますが、今は言い合いになりそうです。";
   if(score>=task.target+6)return "この組み合わせなら円滑に進みそうです。";
   if(score>=task.target-10)return "進められそうですが、時間内に揃うとは限りません。";
   return "このままでは時間が足りなそうです。担当や補助を見直せます。";
@@ -214,7 +223,8 @@ export function finishManagement(state,round){
       gradedKeys:["観察力","協調性"],
       result:{...result,specific,specificSuccess,success:outcome==="done"}
     });
-    return {title:task.title,outcome,text:support?`年長組の手助けあり。 ${text}`:text,result:{...result,specific,specificSuccess},pair:{...pair}};
+    return {title:task.title,outcome,text:support?`年長組の手助けあり。 ${text}`:text,
+      conflict:repeatsDispute(round,pair),result:{...result,specific,specificSuccess},pair:{...pair}};
   });
   const active=assignedChildren(round);
   for(const id of CHILDREN){
@@ -231,4 +241,32 @@ export function finishManagement(state,round){
   round.outcome={tasks,done,partial,total:tasks.length,resting:CHILDREN.filter(id=>!active.includes(id))};
   round.phase="result";
   return round.outcome;
+}
+
+export function managementStoryBeat(state,{round,index,kind}){
+  const task=state.management?.rounds[round]?.outcome?.tasks[index];
+  if(!task)return null;
+  const {story,staff,dispute}=ROUNDS[round];
+  const {lead,help}=task.pair;
+  const chars=[lead,help].filter(Boolean);
+  const [start,assist,complete,partial,takeOver]=story[index];
+  const name=id=>CHARACTERS[id].name;
+  if(kind==="work"){
+    const assistance=help?`${name(help)}は${assist}。`:"";
+    return {speaker:"narrator",chars,text:`${name(lead)}が${start}。${assistance}`};
+  }
+  if(kind==="conflict"){
+    return task.conflict?{speaker:dispute.pair[1],chars,text:dispute.reply}:null;
+  }
+  if(kind==="retort"){
+    return task.conflict?{speaker:dispute.pair[0],chars,text:dispute.retort}:null;
+  }
+  if(task.outcome==="done"){
+    const senior=task.result?.support;
+    const recovery=task.conflict?"二人はしばらくして作業の手を動かした。":"";
+    return {speaker:"narrator",chars:senior?[...chars,senior]:chars,
+      text:`${recovery}${senior?`${name(senior)}にも手伝ってもらい、`:""}${complete}。`};
+  }
+  const progress=task.outcome==="partial"?`${name(lead)}は${partial}。`:"";
+  return {speaker:"narrator",chars:[...chars,staff],text:`${progress}${name(staff)}が${takeOver}。`};
 }

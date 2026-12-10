@@ -2,7 +2,7 @@ import {CHARACTERS,EVENTS,SCENES,ENDING_LETTERS,ALBUM,ASSETS} from "./game-data.
 import {createState,applyEffects,resolveCheck,addEvaluation,normalizedGrades,feedbackFor} from "./engine.js";
 import {buildScenario} from "./expanded-scenes.js";
 import {managementHTML,wireManagement,managementSummaryHTML} from "./management-ui.js";
-import {beginManagement} from "./management.js";
+import {beginManagement,managementStoryBeat} from "./management.js";
 
 const KEY="nexus-christmas-v1"; const META="nexus-christmas-meta-v1";
 const app=document.querySelector("#app"), toastEl=document.querySelector("#toast"), importer=document.querySelector("#import-file");
@@ -73,7 +73,17 @@ function showGame(){
   document.querySelector("#menu").onclick=openGameMenu;
   renderNode();
 }
-function activeNode(){let node=SCENARIO[state.nodeId];while(node?.condition&&!state.flags[node.condition]){state.nodeId=node.next;node=SCENARIO[state.nodeId]}return node}
+function activeNode(){
+  while(SCENARIO[state.nodeId]){
+    const node=SCENARIO[state.nodeId];
+    if(!node.condition||state.flags[node.condition]){
+      if(!node.managementBeat)return node;
+      const beat=managementStoryBeat(state,node.managementBeat);
+      if(beat)return {...node,...beat};
+    }
+    state.nodeId=node.next;
+  }
+}
 function resolveNodeText(node){
   if(!node.variants)return node.text||"";
   const selected=new Set(state.history.map(x=>x.choiceId));
