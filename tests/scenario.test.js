@@ -56,6 +56,19 @@ test("序盤は名簿受領後に年中組八人だけが自己紹介する",()=
   assert.ok(!Object.values(scenario).some(node=>(node.text||"").includes("話しながら覚えればいいよ")));
 });
 
+test("持ち寄り予定を聞いてから保護者への連絡先を選ぶ",()=>{
+  const heard=[];
+  let id=scenario.cake_plan_01.next;
+  while(id?.startsWith("cake_plan_ingredients_")){
+    heard.push(scenario[id].speaker);
+    id=scenario[id].next;
+  }
+  assert.deepEqual(heard,["okuba","katana","teaver","ham","hustler","obenjo","volde"]);
+  assert.equal(id,"cake_plan_02");
+  for(const choice of scenario[id].choices)assert.equal(scenario[choice.next].next,"c2_after_01");
+  assert.equal(scenario.c2_after_01.next,"c2_after_12");
+});
+
 test("ぼるでちゃんの忘れ物は自己紹介で暴露され、持ち物確認で再利用される",()=>{
   const intro=Object.entries(scenario).filter(([id])=>id.startsWith("c1_classroom_"));
   assert.ok(intro.some(([,node])=>(node.text||"").includes("スーツケースをバスに置いてきた")));

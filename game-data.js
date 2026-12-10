@@ -31,8 +31,8 @@ export const SCENES={
   opening_06:n("obenjo","先生の好きな味噌は〜？","opening_07"),
   opening_07:n("player","みんな良い子だな〜。","cake_plan_01",{thought:true}),
 
-  cake_plan_01:n("breaker","明日のクリスマス会で、サンタさんにケーキを作ります。みんなには好きな具材をひとつ持ってきてもらおう。","cake_plan_02",{bg:"年中組教室",chars:["breaker","children"],meta:{eventId:"cake_plan",period:"午前"}}),
-  cake_plan_02:c("breaker","変わった具材を持ってきそうな二人を選んで、お家の人に連絡してみてくれる？",[
+  cake_plan_01:n("breaker","明日のクリスマス会で、サンタさんにケーキを作ります。みんなには好きな具材をひとつ持ってきてもらおう。","cake_plan_ingredients_01",{bg:"年中組教室",chars:["breaker","children"],meta:{eventId:"cake_plan",period:"午前"}}),
+  cake_plan_02:c("breaker","今の話を聞いて、先にお家の人へ確認したほうがよさそうな二人を選んでくれる？",[
     {id:"contact_correct",label:"おべんじょちゃん と ぼるでちゃん",next:"cake_plan_correct",effects:{flags:{contactCorrect:true}},evaluate:{target:"obenjo,volde",appropriate:true,points:{"観察力":3,"先回りする力":3},tags:["parent_contact_correct"]}},
     {id:"contact_kind",label:"カタナちゃん と ティーバーちゃん",next:"cake_plan_wrong",evaluate:{target:"katana,teaver",appropriate:false}},
     {id:"contact_solid",label:"奥歯くん と ハスラーくん",next:"cake_plan_wrong",evaluate:{target:"okuba,hustler",appropriate:false}},

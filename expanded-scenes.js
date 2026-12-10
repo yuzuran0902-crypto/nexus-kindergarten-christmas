@@ -19,6 +19,7 @@ const transition=(title,subtitle,next,extra={})=>({type:"transition",title,subti
 
 export const ROUTE_OVERRIDES={
   opening_07:"c1_classroom_01",cake_plan_correct:"c2_after_01",cake_plan_wrong:"c2_after_01",
+  c2_after_01:"c2_after_12",
   craft_explosion:"c3_after_01",calpis_together:"c4_after_calpis_01",calpis_self:"c4_after_calpis_01",calpis_ham:"c4_after_calpis_01",calpis_scold_04:"c4_after_calpis_01",
   steak_report:"c4_lunch_01",steak_alone:"c4_lunch_01",smoking1_03:"day2_01",day2_01:"chapter_6",
   arrival_02:"c6_arrival_01",decorate_success:"c6_after_01",decorate_fail:"c6_after_01",
@@ -38,8 +39,8 @@ export const CHOICE_NEXT_OVERRIDES={
 
 const VARIANT_OVERRIDES={
   c2_after_01:{variants:[
-    {flag:"contactCorrect",text:"保護者への確認が済んだため、園児たちは安心して具材の絵を描き始めた。"},
-    {text:"連絡の返事を待ちながら、園児たちは具材の絵を描き始めた。"}
+    {flag:"contactCorrect",text:"連絡を終えると、二人は持ち物を家でも相談すると約束した。"},
+    {text:"連絡を終えると、園児たちは明日の持ち物のメモをかばんにしまった。"}
   ]},
   c3_after_01:{variants:[
     {choice:"craft_listen",text:"奥歯くんの気持ちを聞いたあと、大きな音に驚いた手が一斉に止まった。"},
@@ -259,6 +260,16 @@ export const EXPANDED_SCENES={
     line("breaker","もちろん。あかねくんに任せるよ。"),
     line("narrator","あかねくんは、先生の顔を一度だけ見てから頷いた。")
   ],"cake_plan_01",{bg:"年中組教室",chars:["children","breaker"],bgm:"christmas_preparation",ambient:"classroom"}),
+
+  ...sequence("cake_plan_ingredients",[
+    line("okuba","ぼくはアポロチョコ。いちごの色があるとケーキっぽいだろ。"),
+    line("katana","私はパイナップル。丸いケーキに黄色い丸をのせる。"),
+    line("teaver","ココアシガレット！ ろうそくみたいに立てられるよ！"),
+    line("ham","ぼくはコーンフレーク。朝ごはんの残りじゃなくて、新しい袋にするね。"),
+    line("hustler","ジャンボもなかにする。人数分に割りやすそうだし。"),
+    line("obenjo","私は歌舞伎揚げ〜！ クリームの中でざくざくしたら楽しいよ！"),
+    line("volde","赤いバラを作りたい！ サラミか生ハムだったら巻けそうじゃない？")
+  ],"cake_plan_02",{chars:["children","breaker"]}),
 
   ...sequence("c2_after",[
     line("narrator","連絡を終えると、園児たちは紙に具材の絵を描き始めた。"),
