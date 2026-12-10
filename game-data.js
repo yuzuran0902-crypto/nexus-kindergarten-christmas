@@ -139,7 +139,7 @@ export const SCENES={
   arrival_02:n("ham","おはよう。宮城から歩いたら、太ももがちょっと張ってる。","decorate_01"),
 
   decorate_01:n("toshi","困ったら呼んでね。やり方を一緒に考えるよ。","decorate_02",{bg:"飾り付け前のクリスマス会場",chars:["toshi","maeda","chigero"],meta:{eventId:"decorate",period:"午前"},effects:{unlock:{support:true}}}),
-  decorate_02:n("volde","としくん来た！ 私、いちばん難しいところできるよ！","decorate_short_01",{chars:["volde","toshi"]}),
+  decorate_02:n("volde","としさん、次は私も隣でやる！ いちばん難しいところ任せて！","decorate_short_01",{chars:["volde","toshi"]}),
   decorate_short_01:n("volde","カタナちゃん、背が低いね〜〜。","decorate_short_look",{chars:["volde","katana"]}),
   decorate_short_look:n("volde","あれ、カタナちゃんどこいった〜？","decorate_short_invisible"),
   decorate_short_invisible:n("volde","見えな〜い。","decorate_short_02"),
