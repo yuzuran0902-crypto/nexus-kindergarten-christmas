@@ -113,9 +113,8 @@ function renderNode(){
   if(firstVisit&&node.evaluateAuto&&!state.records.some(r=>r.choiceId===state.nodeId))addEvaluation(state,{eventId:state.eventId,choiceId:state.nodeId,action:"シナリオ行動",appropriate:true,...node.evaluateAuto});
   if(firstVisit)state.applied.push(state.nodeId);
   if(!state.read.includes(state.nodeId))state.read.push(state.nodeId);
-  const speaker=node.speaker==="player"&&playerName
-    ? {...CHARACTERS.player,name:playerName}
-    : CHARACTERS[node.speaker]||CHARACTERS.narrator;
+  const character=CHARACTERS[node.speaker]||CHARACTERS.narrator;
+  const speaker={...character,name:node.anonymousSpeaker?"？":node.speaker==="player"&&playerName?playerName:character.name};
   if(firstVisit)state.backlog.push({speaker:speaker.name,text:nodeText,nodeId:state.nodeId});if(state.backlog.length>500)state.backlog.shift();
   updateHud();setSceneAudio(node);
   const stage=document.querySelector("#stage");stage.classList.toggle("shake",!!node.shake&&!settings.reducedMotion);if(node.shake)setTimeout(()=>stage.classList.remove("shake"),600);if(node.se)playSE(node.se);
@@ -126,7 +125,15 @@ function renderNode(){
   persist();
 }
 function backgroundHTML(name){const entry=Object.values(assets.backgrounds||{}).find(x=>x.label===name);return `<div class="bg-placeholder"><div><div class="bg-label">${esc(name)}</div><div class="bg-id">BACKGROUND PLACEHOLDER</div></div>${entry?.path?`<img src="${esc(entry.path)}" alt="${esc(name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">`:""}</div>`}
-function characterHTML(character){const descriptor=typeof character==="string"?{id:character,expression:"normal"}:character;const id=descriptor.id,expression=descriptor.expression||"normal";const ch=CHARACTERS[id]||{name:id,face:"◇"};const registered=assets.characters?.[id]||{};const entry=registered[expression]||registered.normal;return `<div class="standee" data-character="${esc(id)}" data-expression="${esc(expression)}">${entry?`<img src="${esc(entry)}" alt="${esc(ch.name)}・${esc(expression)}" style="width:100%;height:100%;object-fit:contain" onerror="this.remove()">`:``}<span class="face">${ch.face}</span><b>${esc(ch.name)}</b><small>${esc(expression)}</small></div>`}
+function characterHTML(character){
+  const descriptor=typeof character==="string"?{id:character}:character;
+  const {id,expression="normal",anonymous=false}=descriptor;
+  const ch=CHARACTERS[id]||{name:id,face:"◇"};
+  const displayName=anonymous?"？":ch.name;
+  const registered=assets.characters?.[id]||{};
+  const entry=registered[expression]||registered.normal;
+  return `<div class="standee" data-character="${esc(id)}" data-expression="${esc(expression)}">${entry?`<img src="${esc(entry)}" alt="${esc(displayName)}・${esc(expression)}" style="width:100%;height:100%;object-fit:contain" onerror="this.remove()">`:""}<span class="face">${ch.face}</span><b>${esc(displayName)}</b><small>${esc(expression)}</small></div>`;
+}
 function dialogueHTML(s,node){return `<div class="dialogue-shell">${s.name?`<div class="nameplate">${esc(s.name)}</div>`:""}<div class="dialogue ${node.thought?"thought":""}"><span class="dialogue-text${node.letterText?" letter-excerpt":""}"></span><span class="advance-hint">クリック / Enter</span></div></div>`}
 function choicesHTML(node){return `<div class="choices" role="group" aria-label="選択肢">${node.choices.map((x,i)=>`<button class="choice" data-id="${x.id}"><small>${i+1}</small>　${esc(x.label)}</button>`).join("")}</div>`}
 function problemHTML(){return `<details class="problem-panel"><summary>問題児レベル</summary>${Object.entries(state.problem).map(([id,v])=>`<div class="problem-row"><span>${esc(CHARACTERS[id].name)}</span><div><div class="meter"><i style="width:${v}%"></i></div><small>${v}</small></div></div>`).join("")}</details>`}

@@ -109,6 +109,7 @@ export const EXPANDED_SCENES={
   chapter_final:chapter(2,"最終章","二日間の職場体験","うまくいかなかったことまで、先生たちは見ていた。","tr_final"),
   tr_final:transition("クリスマス会のあと","片付けを終えた園舎","final_before_01",{meta:{period:"夕暮れ",eventId:"ending"},bg:"年中組教室",ambient:"evening_school"}),
   tr_to_classroom:transition("一日目・朝","年中組教室","c1_classroom_01",{bg:"年中組教室",ambient:"classroom"}),
+  tr_intro_hall:transition("一日目・朝","幼稚園の廊下","c1_hall_questions_01",{bg:"幼稚園の廊下",ambient:"classroom"}),
   tr_recess_day1:transition("一日目・休み時間","園庭","older_recess_01",{meta:{period:"休み時間",eventId:"older_first_meeting"},bg:"園庭",ambient:"playground"}),
   tr_free_time_day1:transition("一日目・自由時間","園に戻ったあとの廊下","older_free_01",{meta:{period:"自由時間",eventId:"older_daily"},bg:"幼稚園の廊下",ambient:"classroom"}),
 
@@ -129,11 +130,19 @@ export const EXPANDED_SCENES={
     line("breaker","まずは顔と名前だけ確認しておいて。"),
     line("player","ありがとうございます。"),
     line("breaker","じゃあ、教室へ行こう。")
-  ],"tr_to_classroom",{bg:"幼稚園外観",chars:["breaker"],bgm:"bright_kindergarten",ambient:"winter_morning"}),
+  ],"tr_intro_hall",{bg:"幼稚園外観",chars:["breaker"],bgm:"bright_kindergarten",ambient:"winter_morning"}),
 
   c1_breaker_voice:n("breaker","あ、最後にひとつ。前は声優やってました！","c1_breaker_voice_reaction"),
   c1_breaker_voice_reaction:n("player","だからこんなにいい声なんだ。おはようだけでよく通るもんな。","c1_breaker_scent",{thought:true}),
   c1_breaker_scent:n("player","ブレーカー先生が近くに来ると、華やかなタバコの匂いがした。","c1_arrival_09",{thought:true}),
+
+  ...sequence("c1_hall_questions",[
+    line("narrator","教室へ向かっていると、廊下の角から園児が二人のぞき込んできた。"),
+    line("volde","彼女いるの〜？",{anonymousSpeaker:true}),
+    line("obenjo","好きな味噌は〜？",{anonymousSpeaker:true}),
+    line("player","えっと、どっちから答えたらいい？"),
+    line("narrator","二人は顔を見合わせて笑うと、先に教室へ駆けていった。",{chars:[]})
+  ],"tr_to_classroom",{bg:"幼稚園の廊下",chars:[{id:"volde",anonymous:true},{id:"obenjo",anonymous:true}]}),
   c1_okuba_miso_snap:n("okuba","味噌と勝負してねえよ！ ぼるでちゃんまで話を長くするな！","c1_classroom_15"),
 
   ...sequence("c1_classroom",[
