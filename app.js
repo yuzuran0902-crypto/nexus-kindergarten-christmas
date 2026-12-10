@@ -1,0 +1,109 @@
+import {CHARACTERS,EVENTS,SCENES,ENDING_LETTERS,ALBUM,ASSETS} from "./game-data.js";
+import {createState,applyEffects,resolveCheck,addEvaluation,normalizedGrades,feedbackFor} from "./engine.js";
+
+const KEY="nexus-christmas-v1"; const META="nexus-christmas-meta-v1";
+const app=document.querySelector("#app"), toastEl=document.querySelector("#toast"), importer=document.querySelector("#import-file");
+let state=null, settings={textSpeed:35,bgm:.45,se:.65,mute:false,reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches};
+let assets={backgrounds:{},characters:{},audio:{}}; let audioCtx=null; let letterIndex=0;
+const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{clears:[],unlocked:{}}}catch{return {clears:[],unlocked:{}}}};
+const saveMeta=m=>localStorage.setItem(META,JSON.stringify(m));
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const formatTime=ms=>`${String(Math.floor(ms/3600000)).padStart(2,"0")}:${String(Math.floor(ms/60000)%60).padStart(2,"0")}`;
+const stamp=()=>new Date().toLocaleString("ja-JP");
+function toast(message){toastEl.textContent=message;toastEl.classList.add("show");setTimeout(()=>toastEl.classList.remove("show"),1600)}
+
+async function loadAssets(){try{assets=await fetch("./asset-manifest.json").then(r=>r.json())}catch{} }
+function persist(label="保存済み"){
+  if(!state)return; state.playTime=Date.now()-state.startedAt+(state.playTime||0);state.startedAt=Date.now();state.lastSavedAt=new Date().toISOString();
+  localStorage.setItem(KEY,JSON.stringify({auto:state,slots:readStore().slots||[]})); toast(label);
+}
+function readStore(){try{return JSON.parse(localStorage.getItem(KEY))||{slots:[]}}catch{return {slots:[]}}}
+function loadAuto(){const s=readStore().auto;if(!s)return false;state=s;state.startedAt=Date.now();showGame();return true}
+function newGame(){state=createState();showGame();persist("ゲーム開始");}
+
+function title(){
+  const m=meta(),has=!!readStore().auto,clear=m.clears.length>0;
+  app.innerHTML=`<section class="screen title-screen"><div class="title-card"><p class="eyebrow">NEXUS KINDERGARTEN</p><h1>NEXUS幼稚園の<br>クリスマス会</h1><p class="subtitle">結果には理不尽なゲームだけど、<br>努力に対する評価だけは理不尽じゃない。</p><div class="menu-grid">
+    <button class="btn primary" data-a="new">はじめから</button><button class="btn gold" data-a="continue" ${has?"":"disabled"}>つづきから</button>
+    <button class="btn" data-a="saves">セーブデータ</button><button class="btn" data-a="settings">設定</button>
+    <button class="btn" data-a="history" ${clear?"":"disabled"}>評価履歴</button><button class="btn" data-a="album" ${clear?"":"disabled"}>元ネタアルバム</button>
+  </div><p class="unlock">${clear?`クリア回数 ${m.clears.length}回・クリア後コンテンツ解放済み`:`クリア後に評価履歴と元ネタアルバムが解放されます`}</p></div></section>`;
+  app.onclick=e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;if(a==="new"){if(has&&!confirm("進行中のオートセーブを上書きして、最初から始めますか？"))return;newGame()}if(a==="continue")loadAuto();if(a==="saves")openSaves(true);if(a==="settings")openSettings();if(a==="history")openHistory();if(a==="album")openAlbum()};
+}
+
+function showGame(){app.innerHTML=`<section class="screen game"><header class="hud"><strong>DAY <span id="day"></span>・<span id="period"></span></strong><span id="event"></span><div class="spacer"></div><div class="progress-wrap"><span>準備</span><div class="bar"><i id="progress-bar"></i></div><b id="progress"></b></div><button class="icon-btn" id="menu">メニュー</button></header><div class="stage" id="stage"></div><footer></footer></section>`;document.querySelector("#menu").onclick=openGameMenu;renderNode()}
+function activeNode(){let node=SCENES[state.nodeId];if(node?.condition&&!state.flags[node.condition]){state.nodeId=node.next;node=SCENES[state.nodeId]}return node}
+function renderNode(){
+  const node=activeNode(); if(!node){toast("シナリオ読み込みエラー");title();return}
+  if(node.type==="feedback")return renderFeedback(node);if(node.type==="report")return renderReport(node);if(node.type==="endingLetters")return renderEndingLetters();
+  state.applied ||= [];
+  const firstVisit=!state.applied.includes(state.nodeId);
+  if(firstVisit&&node.meta){applyEffects(state,node.meta)} if(firstVisit&&node.effects){applyEffects(state,node.effects)}
+  if(firstVisit&&node.evaluateAuto&&!state.records.some(r=>r.choiceId===state.nodeId))addEvaluation(state,{eventId:state.eventId,choiceId:state.nodeId,action:"シナリオ行動",appropriate:true,...node.evaluateAuto});
+  if(firstVisit)state.applied.push(state.nodeId);
+  if(!state.read.includes(state.nodeId))state.read.push(state.nodeId);
+  const speaker=CHARACTERS[node.speaker]||CHARACTERS.narrator;
+  if(firstVisit)state.backlog.push({speaker:speaker.name,text:node.text,nodeId:state.nodeId});if(state.backlog.length>150)state.backlog.shift();
+  document.querySelector("#day").textContent=state.day;document.querySelector("#period").textContent=state.period;document.querySelector("#event").textContent=EVENTS[state.eventId]||"";document.querySelector("#progress").textContent=`${state.progress}%`;document.querySelector("#progress-bar").style.width=`${state.progress}%`;
+  const stage=document.querySelector("#stage");stage.classList.toggle("shake",!!node.shake&&!settings.reducedMotion);if(node.shake)setTimeout(()=>stage.classList.remove("shake"),600);if(node.se)playSE(node.se);
+  const bg=node.bg||state.currentBg||"年中組教室";state.currentBg=bg;const chars=node.chars||state.currentChars||[];state.currentChars=chars;
+  stage.innerHTML=`${backgroundHTML(bg)}<div class="character-layer">${chars.map(characterHTML).join("")}</div>${problemHTML()}${node.choices?choicesHTML(node):dialogueHTML(speaker,node)}`;
+  stage.onclick=e=>{const choice=e.target.closest(".choice");if(choice)return choose(node,choice.dataset.id);if(!node.choices)advance(node)};
+  persist();
+}
+function backgroundHTML(name){const entry=Object.values(assets.backgrounds||{}).find(x=>x.label===name);return `<div class="bg-placeholder"><div><div class="bg-label">${esc(name)}</div><div class="bg-id">BACKGROUND PLACEHOLDER</div></div>${entry?.path?`<img src="${esc(entry.path)}" alt="${esc(name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">`:""}</div>`}
+function characterHTML(id){const ch=CHARACTERS[id]||{name:id,face:"◇"};const entry=assets.characters?.[id]?.normal;return `<div class="standee">${entry?`<img src="${esc(entry)}" alt="${esc(ch.name)}" style="width:100%;height:100%;object-fit:contain" onerror="this.remove()">`:``}<span class="face">${ch.face}</span><b>${esc(ch.name)}</b><small>通常</small></div>`}
+function dialogueHTML(s,node){return `<div class="dialogue-shell">${s.name?`<div class="nameplate">${esc(s.name)}</div>`:""}<div class="dialogue ${node.thought?"thought":""}">${esc(node.text)}<span class="advance-hint">クリック / Enter</span></div></div>`}
+function choicesHTML(node){return `<div class="choices" role="group" aria-label="選択肢">${node.choices.map((x,i)=>`<button class="choice" data-id="${x.id}"><small>${i+1}</small>　${esc(x.label)}</button>`).join("")}</div>`}
+function problemHTML(){return `<details class="problem-panel"><summary>問題児レベル</summary>${Object.entries(state.problem).map(([id,v])=>`<div class="problem-row"><span>${esc(CHARACTERS[id].name)}</span><div><div class="meter"><i style="width:${v}%"></i></div><small>${v}</small></div></div>`).join("")}</details>`}
+function advance(node){if(!node.next)return;state.nodeId=node.next;renderNode()}
+function choose(node,id){
+  const choice=node.choices.find(x=>x.id===id);if(!choice)return;let result=null,next=choice.next;
+  if(choice.check){result=resolveCheck({state,key:choice.check.key,baseRate:choice.check.baseRate,support:choice.check.support,specific:choice.check.specific});next=result.success?choice.check.success:choice.check.fail}
+  if(choice.effects)applyEffects(state,choice.effects);
+  if(choice.evaluate)addEvaluation(state,{eventId:state.eventId,target:choice.evaluate.target,choiceId:choice.id,action:choice.label,result,...choice.evaluate});
+  state.history.push({eventId:state.eventId,choiceId:choice.id,label:choice.label,result});state.nodeId=next;playSE("select");persist();renderNode();
+}
+
+function renderFeedback(node){const lines=feedbackFor(state);const stage=document.querySelector("#stage");stage.innerHTML=`${backgroundHTML("夕焼けの喫煙所")}<div class="character-layer">${characterHTML("breaker")}${characterHTML("takao")}</div><div class="dialogue-shell"><div class="nameplate">ブレーカー先生</div><div class="dialogue">${lines.map(esc).join("。<br>")}。<span class="advance-hint">クリック / Enter</span></div></div>`;stage.onclick=()=>{state.nodeId=node.next;renderNode()};persist()}
+function renderReport(node){
+  const {grades,overall}=normalizedGrades(state),lines=feedbackFor(state),stage=document.querySelector("#stage");
+  const completion=Math.max(1,Math.round(state.progress));
+  stage.innerHTML=`<div class="modal-layer"><article class="modal report"><p class="eyebrow" style="color:#8b3040;text-align:center">NEXUS幼稚園</p><h2>職場体験評価表</h2><div class="report-grid">${Object.entries(grades).map(([k,v])=>`<span>${k}</span><b class="stars">${"★".repeat(v)}${"☆".repeat(5-v)}</b>`).join("")}<span>総合評価</span><b>${overall} / 5</b><span>クリスマス会の完成度</span><b>${completion}%</b></div><div class="comment">${lines.join("。")}。</div><button class="btn primary" id="report-next">手紙を読む</button></article></div>`;
+  document.querySelector("#report-next").onclick=()=>{state.nodeId=node.next;renderNode()};persist();
+}
+function renderEndingLetters(){letterIndex=0;showLetter()}
+function showLetter(){
+  const l=ENDING_LETTERS[letterIndex];app.insertAdjacentHTML("beforeend",`<section class="letter-screen" id="letter"><div class="letter"><small>${esc(l.from)}より</small><br><br>${esc(l.text)}</div><div class="letter-controls"><button class="btn gold" id="letter-next">${l.final?"手紙を閉じる":"次の手紙"}</button></div></section>`);
+  document.querySelector("#letter-next").onclick=()=>{document.querySelector("#letter").remove();if(++letterIndex<ENDING_LETTERS.length){showLetter()}else finishGame()};
+}
+function finishGame(){
+  state.completed=true;state.progress=Math.min(100,state.progress);state.unlocked.album=true;state.unlocked.history=true;
+  const result=normalizedGrades(state),m=meta();m.unlocked={album:true,history:true};m.clears.push({id:state.playId,clearedAt:new Date().toISOString(),overall:result.overall,grades:result.grades,completion:state.progress,comments:feedbackFor(state),playTime:state.playTime});saveMeta(m);persist("クリアデータ保存済み");
+  app.insertAdjacentHTML("beforeend",`<section class="blackout"><div><h2>NEXUS幼稚園のクリスマス会<br><small>おしまい</small></h2><button class="btn gold" id="back-title">タイトルへ</button></div></section>`);document.querySelector("#back-title").onclick=title;
+}
+
+function modal(content){app.insertAdjacentHTML("beforeend",`<div class="modal-layer" id="modal"><section class="modal">${content}</section></div>`);document.querySelector("#modal").addEventListener("click",e=>{if(e.target.id==="modal"||e.target.closest("[data-close]"))document.querySelector("#modal").remove()})}
+function openGameMenu(){modal(`<h2>メニュー</h2><div class="menu-grid"><button class="btn" id="manual-save">手動セーブ</button><button class="btn" id="load-save">ロード</button><button class="btn" id="backlog">バックログ</button><button class="btn" id="settings-in">設定</button><button class="btn" id="export">バックアップ</button><button class="btn" id="import">復元</button><button class="btn ghost" id="to-title">タイトルへ</button><button class="btn" data-close>閉じる</button></div>`);document.querySelector("#manual-save").onclick=()=>openSaves(false,"save");document.querySelector("#load-save").onclick=()=>openSaves(false,"load");document.querySelector("#backlog").onclick=openBacklog;document.querySelector("#settings-in").onclick=openSettings;document.querySelector("#export").onclick=exportData;document.querySelector("#import").onclick=()=>importer.click();document.querySelector("#to-title").onclick=title}
+function openSaves(fromTitle=false,mode="load"){
+  document.querySelector("#modal")?.remove();const store=readStore(),slots=store.slots||[];
+  modal(`<h2>セーブデータ</h2><p>オートセーブ：${store.auto?`${EVENTS[store.auto.eventId]}・${formatTime(store.auto.playTime)}`:"なし"}</p>${[0,1,2].map(i=>{const s=slots[i];return `<div class="slot"><div class="slot-head"><b>手動セーブ ${i+1}</b><span>${s?new Date(s.lastSavedAt).toLocaleString("ja-JP"):"空き"}</span></div><p>${s?`DAY ${s.day}・${EVENTS[s.eventId]}・${formatTime(s.playTime)}`:"セーブデータはありません"}</p>${!fromTitle&&mode==="save"?`<button class="btn" data-save="${i}">ここに保存</button>`:s?`<button class="btn" data-load="${i}">ロード</button>`:""}</div>`}).join("")}<div class="modal-actions"><button class="btn" data-close>閉じる</button></div>`);
+  document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const i=+b.dataset.save;if(slots[i]&&!confirm("このセーブ枠を上書きしますか？"))return;slots[i]=structuredClone(state);localStorage.setItem(KEY,JSON.stringify({...store,auto:state,slots}));toast("手動セーブしました");document.querySelector("#modal").remove()});
+  document.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{state=structuredClone(slots[+b.dataset.load]);state.startedAt=Date.now();document.querySelector("#modal").remove();showGame()});
+}
+function openSettings(){document.querySelector("#modal")?.remove();modal(`<h2>設定</h2><div class="settings-grid"><label>BGM音量</label><input id="bgm" type="range" min="0" max="1" step=".05" value="${settings.bgm}"><label>効果音量</label><input id="se" type="range" min="0" max="1" step=".05" value="${settings.se}"><label>テキスト速度</label><input id="speed" type="range" min="0" max="80" value="${settings.textSpeed}"><label>ミュート</label><input id="mute" type="checkbox" ${settings.mute?"checked":""}><label>画面振動を減らす</label><input id="motion" type="checkbox" ${settings.reducedMotion?"checked":""}></div><div class="modal-actions"><button class="btn primary" id="save-settings">保存</button><button class="btn" data-close>閉じる</button></div>`);document.querySelector("#save-settings").onclick=()=>{settings={...settings,bgm:+document.querySelector("#bgm").value,se:+document.querySelector("#se").value,textSpeed:+document.querySelector("#speed").value,mute:document.querySelector("#mute").checked,reducedMotion:document.querySelector("#motion").checked};localStorage.setItem("nexus-settings",JSON.stringify(settings));toast("設定を保存しました")}}
+function openBacklog(){document.querySelector("#modal")?.remove();modal(`<h2>バックログ</h2>${state.backlog.slice().reverse().map(x=>`<div class="slot"><b>${esc(x.speaker)}</b><p>${esc(x.text)}</p></div>`).join("")}<button class="btn" data-close>閉じる</button>`)}
+function openHistory(){const clears=meta().clears;modal(`<h2>評価履歴</h2>${clears.slice().reverse().map((x,i)=>`<div class="history-card"><b>${new Date(x.clearedAt).toLocaleString("ja-JP")}・総合 ${x.overall}/5</b><p>クリスマス会の完成度 ${x.completion}%　プレイ時間 ${formatTime(x.playTime)}</p><p>${x.comments.join("。")}。</p></div>`).join("")||"<p>履歴はありません。</p>"}<button class="btn" data-close>閉じる</button>`)}
+function openAlbum(){modal(`<h2>元ネタアルバム</h2><p>実話とゲーム用の脚色を区別して記載しています。</p>${ALBUM.map(([t,d])=>`<article class="album-card"><h3>${esc(t)}</h3><p>${esc(d)}</p></article>`).join("")}<button class="btn" data-close>閉じる</button>`)}
+function renderAssetDev(){
+  const bgRows=Object.entries(assets.backgrounds||{}).map(([id,x])=>`<div class="album-card"><b>${esc(id)} — ${esc(x.label)}</b><p>${esc(x.path)}</p><img src="${esc(x.path)}" alt="" style="max-width:180px;max-height:100px" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'未登録'}))"></div>`).join("");
+  const charRows=Object.entries(assets.characters||{}).map(([id,x])=>`<div class="album-card"><b>${esc(id)}</b><p>${esc(x.normal)}</p><img src="${esc(x.normal)}" alt="" style="max-width:100px;max-height:140px" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'未登録'}))"></div>`).join("");
+  app.innerHTML=`<section class="screen" style="background:var(--cream);padding:24px;overflow:auto"><div class="modal" style="max-height:none;margin:auto"><p class="eyebrow" style="color:var(--berry)">DEVELOPMENT ONLY</p><h1>素材確認画面</h1><p>登録済み素材はプレビュー、欠落素材は「未登録」と表示します。</p><h2>背景</h2>${bgRows}<h2>キャラクター立ち絵</h2>${charRows}<button class="btn" id="dev-back">タイトルへ</button></div></section>`;document.querySelector("#dev-back").onclick=()=>{history.replaceState(null,"",location.pathname);title()};
+}
+function exportData(){const blob=new Blob([JSON.stringify({format:"nexus-christmas-save",version:1,store:readStore(),meta:meta()},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`nexus-save-${Date.now()}.json`;a.click();URL.revokeObjectURL(a.href)}
+importer.onchange=async()=>{try{const data=JSON.parse(await importer.files[0].text());if(data.format!=="nexus-christmas-save"||data.version!==1||!data.store)throw Error();localStorage.setItem(KEY,JSON.stringify(data.store));if(data.meta)saveMeta(data.meta);toast("バックアップを復元しました");title()}catch{alert("このファイルは有効なNEXUSセーブデータではありません。") }finally{importer.value=""}};
+function playSE(type){if(settings.mute||!settings.se)return;try{audioCtx??=new AudioContext();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);const heavy=type==="explosion";o.type=heavy?"sawtooth":"sine";o.frequency.setValueAtTime(heavy?85:type==="burst"?170:420,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(heavy?28:220,audioCtx.currentTime+(heavy ? .7 : .18));g.gain.setValueAtTime(settings.se*(heavy ? .45 : .14),audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(heavy ? .75 : .2));o.start();o.stop(audioCtx.currentTime+(heavy ? .8 : .22))}catch{}}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!document.querySelector("#modal")&&state&&document.querySelector(".dialogue")){document.querySelector("#stage")?.click()}if(/^[1-4]$/.test(e.key)){document.querySelectorAll(".choice")[+e.key-1]?.click()}});
+
+try{settings={...settings,...JSON.parse(localStorage.getItem("nexus-settings"))}}catch{}
+await loadAssets(); if(new URLSearchParams(location.search).has("assets"))renderAssetDev();else title();

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "backgrounds": {
+    "kindergarten_exterior": {"label":"幼稚園外観","path":"./assets/backgrounds/kindergarten_exterior.webp"},
+    "entrance": {"label":"玄関","path":"./assets/backgrounds/entrance.webp"},
+    "classroom": {"label":"年中組教室","path":"./assets/backgrounds/classroom.webp"},
+    "craft_classroom": {"label":"工作中の教室","path":"./assets/backgrounds/craft_classroom.webp"},
+    "snack_time": {"label":"おやつの時間","path":"./assets/backgrounds/snack_time.webp"},
+    "restaurant": {"label":"レストラン","path":"./assets/backgrounds/restaurant.webp"},
+    "letter_classroom": {"label":"手紙を書く教室","path":"./assets/backgrounds/letter_classroom.webp"},
+    "kochi_flashback": {"label":"高知遠足の回想","path":"./assets/backgrounds/kochi_flashback.webp"},
+    "tokushima_bus": {"label":"徳島のバス乗り換え場所","path":"./assets/backgrounds/tokushima_bus.webp"},
+    "smoking_sunset": {"label":"夕焼けの喫煙所","path":"./assets/backgrounds/smoking_sunset.webp"},
+    "gym": {"label":"園庭または体育館","path":"./assets/backgrounds/gym.webp"},
+    "kitchen": {"label":"ケーキ作りの調理スペース","path":"./assets/backgrounds/kitchen.webp"},
+    "party_before": {"label":"飾り付け前のクリスマス会場","path":"./assets/backgrounds/party_before.webp"},
+    "party_led": {"label":"LEDで装飾されたクリスマス会場","path":"./assets/backgrounds/party_led.webp"},
+    "letter_paper": {"label":"手紙の背景","path":"./assets/backgrounds/letter_paper.webp"}
+  },
+  "characters": {
+    "okuba":{"normal":"./assets/characters/okuba/normal.webp"},"obenjo":{"normal":"./assets/characters/obenjo/normal.webp"},"katana":{"normal":"./assets/characters/katana/normal.webp"},"teaver":{"normal":"./assets/characters/teaver/normal.webp"},"ham":{"normal":"./assets/characters/ham/normal.webp"},"volde":{"normal":"./assets/characters/volde/normal.webp"},"hustler":{"normal":"./assets/characters/hustler/normal.webp"},"akane":{"normal":"./assets/characters/akane/normal.webp"},"toshi":{"normal":"./assets/characters/toshi/normal.webp"},"maeda":{"normal":"./assets/characters/maeda/normal.webp"},"chigero":{"normal":"./assets/characters/chigero/normal.webp"},"breaker":{"normal":"./assets/characters/breaker/normal.webp"},"takao":{"normal":"./assets/characters/takao/normal.webp"},"yamaken":{"normal":"./assets/characters/yamaken/normal.webp"},"nishida":{"normal":"./assets/characters/nishida/normal.webp"}
+  },
+  "audio": {}
+}

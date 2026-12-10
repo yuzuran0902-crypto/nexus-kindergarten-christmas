@@ -1,0 +1,210 @@
+export const CHARACTERS={
+  narrator:{name:"",face:"✦"},player:{name:"わたし",face:"◇"},breaker:{name:"ブレーカー先生",face:"🎄"},takao:{name:"たかお先生",face:"💻"},yamaken:{name:"やまけん園長",face:"✂️"},nishida:{name:"西田先生",face:"🎅"},
+  okuba:{name:"奥歯くん",face:"🍰"},obenjo:{name:"おべんじょちゃん",face:"🫧"},katana:{name:"カタナちゃん",face:"⚔️"},teaver:{name:"ティーバーちゃん",face:"⚽"},ham:{name:"ハムくん",face:"💪"},volde:{name:"ぼるでちゃん",face:"🌹"},hustler:{name:"ハスラーくん",face:"⌨️"},akane:{name:"あかねくん",face:"🎁"},
+  toshi:{name:"としくん",face:"⭐"},maeda:{name:"前田くん",face:"☺️"},chigero:{name:"血反吐ちゃん",face:"🛡️"},children:{name:"園児たち",face:"🎄"},santa:{name:"サンタ",face:"🎅"}
+};
+
+export const EVENTS={
+  opening:"オープニング",cake_plan:"サンタさんのケーキを考えよう",craft:"クリスマスの飾りを作ろう",calpis:"カルピス事件",steak:"40万円ステーキ事件",letters:"サンタさんに手紙を書こう",belongings:"帰りの会・忘れ物チェック",smoking1:"夕暮れの喫煙所",arrival:"朝の登園",decorate:"年長組と飾り付け",sports:"スポーツレクリエーション",cake:"サンタさんのケーキ作り",gift:"サンタさんへのプレゼント",party:"クリスマスパーティー",fight:"大喧嘩",ending:"職場体験の終わり"
+};
+
+const n=(speaker,text,next,extra={})=>({speaker,text,next,...extra});
+const c=(speaker,text,choices,extra={})=>({speaker,text,choices,...extra});
+export const SCENES={
+  opening_01:n("player","楽しみだな〜二日間の職場体験〜〜","opening_02",{thought:true,bg:"幼稚園外観",meta:{day:1,period:"朝",eventId:"opening"}}),
+  opening_02:n("player","ブレーカー先生こんにちは！","opening_03",{bg:"玄関",chars:["breaker"]}),
+  opening_03:n("breaker","こんにちは。今日から二日間、よろしくね。先生は三年目。コミュニケーションはけっこう得意かな。好きな食べ物はアイコスです。","opening_04"),
+  opening_04:n("player","（やけにいい声の先生だ……）\n（華やかな煙草の匂いがする……）\n（アラサーくらいかな？）","opening_05",{thought:true}),
+  opening_05:n("volde","先生彼女いるの〜？","opening_06",{chars:["volde","obenjo"]}),
+  opening_06:n("obenjo","先生の好きな味噌は〜？","opening_07"),
+  opening_07:n("player","みんな良い子だな〜。","cake_plan_01",{thought:true}),
+
+  cake_plan_01:n("breaker","明日のクリスマス会で、サンタさんにケーキを作ります。みんなには好きな具材をひとつ持ってきてもらおう。","cake_plan_02",{bg:"年中組教室",chars:["breaker","children"],meta:{eventId:"cake_plan",period:"午前"}}),
+  cake_plan_02:c("breaker","変わった具材を持ってきそうな二人を選んで、お家の人に連絡してみてくれる？",[
+    {id:"contact_correct",label:"おべんじょちゃん と ぼるでちゃん",next:"cake_plan_correct",effects:{flags:{contactCorrect:true}},evaluate:{target:"obenjo,volde",appropriate:true,points:{"観察力":3,"先回りする力":3},tags:["parent_contact_correct"]}},
+    {id:"contact_kind",label:"カタナちゃん と ティーバーちゃん",next:"cake_plan_wrong",evaluate:{target:"katana,teaver",appropriate:false}},
+    {id:"contact_solid",label:"奥歯くん と ハスラーくん",next:"cake_plan_wrong",evaluate:{target:"okuba,hustler",appropriate:false}},
+    {id:"contact_helpers",label:"ハムくん と あかねくん",next:"cake_plan_wrong",evaluate:{target:"ham,akane",appropriate:false}}
+  ]),
+  cake_plan_correct:n("player","保護者から了承の返信が届いた。明日の持ち物も、もう一度確認してくれるそうだ。","craft_01",{thought:true,effects:{progress:5}}),
+  cake_plan_wrong:n("player","保護者から、確認しておきますと返信が届いた。","craft_01",{thought:true,effects:{progress:2}}),
+
+  craft_01:n("yamaken","折り紙、モール、紙の星。好きなものから作ってみよう。わからないときは呼んでね。","craft_02",{bg:"工作中の教室",chars:["yamaken","okuba","volde"],meta:{eventId:"craft",period:"午後"}}),
+  craft_02:n("okuba","星の角がそろわない……。もう一回やる。","craft_03"),
+  craft_03:n("volde","そこ、折る向き逆じゃない？ まあ、味はあるけど。","craft_04"),
+  craft_04:n("teaver","星ってサッカーボールにもついてるよね、それで昨日の試合がね、それから恋バナなんだけど——","craft_choice",{chars:["teaver","katana","obenjo"]}),
+  craft_choice:c("player","みんなの作業が少しずつ止まっている。どうしよう。",[
+    {id:"craft_listen",label:"奥歯くんの気持ちを聞いて、作業を小さく分ける",next:"craft_okuba",effects:{problem:{okuba:-12},progress:8},evaluate:{target:"okuba",points:{"個別対応力":3,"共感力":3,"忍耐力":2},tags:["okuba_listened"]}},
+    {id:"craft_katana",label:"カタナちゃんに見本を見せながら、順番に伝える",next:"craft_katana_result",check:{key:"craft-katana",baseRate:.72,specific:"katana",success:"craft_katana_success",fail:"craft_katana_fail"},evaluate:{target:"katana",points:{"個別対応力":3,"忍耐力":3},tags:["katana_patient"]}},
+    {id:"craft_obenjo",label:"おべんじょちゃんと一緒に、同じ飾りを一つ作る",next:"craft_obenjo_result",check:{key:"craft-obenjo",baseRate:.8,specific:"obenjo",success:"craft_obenjo_success",fail:"craft_obenjo_fail"},evaluate:{target:"obenjo",points:{"個別対応力":3,"忍耐力":2}}},
+    {id:"craft_do_all",label:"自分で全員分を仕上げる",next:"craft_do_all",effects:{progress:12},evaluate:{target:"all",appropriate:false}}
+  ]),
+  craft_okuba:n("okuba","……ちゃんと完成させたいんだ。切る係ならできる。","craft_explosion",{effects:{progress:7}}),
+  craft_katana_result:n("narrator","","craft_explosion"),
+  craft_katana_success:n("katana","あ、こういうことね。見て、星になった！","craft_explosion",{effects:{progress:9,problem:{katana:-8}}}),
+  craft_katana_fail:n("katana","わかった！ クリスマスの刀だね！","craft_explosion",{effects:{progress:3,problem:{katana:4}}}),
+  craft_obenjo_result:n("narrator","","craft_explosion"),
+  craft_obenjo_success:n("obenjo","同じお星さまできた〜！ 味噌色も塗っていい？","craft_explosion",{effects:{progress:8,problem:{obenjo:-7}}}),
+  craft_obenjo_fail:n("obenjo","お星さまのとなりに、味噌のおうちも作ったよ〜！","craft_explosion",{effects:{progress:3}}),
+  craft_do_all:n("player","飾りは増えたけれど、みんなの手は止まったままだ。","craft_explosion",{thought:true}),
+  craft_explosion:n("okuba","遊んでないで、ちゃんとやってよ！","calpis_01",{se:"explosion",shake:true,effects:{problem:{okuba:10,volde:6}}}),
+
+  calpis_01:n("obenjo","カルピスこぼしちゃった〜","calpis_02",{bg:"おやつの時間",chars:["obenjo","okuba"],meta:{eventId:"calpis",period:"おやつ"}}),
+  calpis_02:n("okuba","最後にまとめて拭けばいいよ","calpis_03"),
+  calpis_03:n("obenjo","はーい！","calpis_choice"),
+  calpis_choice:c("player","床に白い水たまりが広がっている。",[
+    {id:"calpis_together",label:"今すぐおべんじょちゃんと一緒に拭く",next:"calpis_together",effects:{problem:{obenjo:-9},progress:2},evaluate:{target:"obenjo",points:{"先回りする力":3,"個別対応力":2,"責任感":2}}},
+    {id:"calpis_later",label:"奥歯くんの言う通り、最後に拭く",next:"calpis_later",effects:{problem:{okuba:8}},evaluate:{target:"okuba",appropriate:false}},
+    {id:"calpis_self",label:"自分で拭いておく",next:"calpis_self",effects:{progress:2},evaluate:{target:"all",points:{"先回りする力":2,"協調性":1}}},
+    {id:"calpis_ham",label:"ハムくんにお願いする",next:"calpis_ham",effects:{burden:{ham:18}},evaluate:{target:"ham",appropriate:false}}
+  ]),
+  calpis_together:n("obenjo","端っこから拭くんだね。次はすぐ言うね！","steak_01"),
+  calpis_self:n("breaker","気づいて動いてくれて助かったよ。次は本人も一緒にできると、もっといいね。","steak_01"),
+  calpis_ham:n("ham","うん、ぼくがやるよ。モールもあとで直しておくね。","steak_01"),
+  calpis_later:n("breaker","お迎えに来た人に拭かせるってどういうこと？","calpis_scold_02",{chars:["breaker","okuba"]}),
+  calpis_scold_02:n("okuba","最後に拭こうと思ってて……","calpis_scold_03"),
+  calpis_scold_03:n("breaker","最後に拭くつもりだったかどうかじゃないよね？","calpis_scold_04"),
+  calpis_scold_04:n("okuba","……はい","steak_01"),
+
+  steak_01:n("hustler","このステーキにする。効率よくタンパク質が取れる。","steak_02",{bg:"レストラン",chars:["hustler","breaker"],meta:{eventId:"steak",period:"昼食"}}),
+  steak_02:n("narrator","食べ終わったころ、店員さんが伝票を持ってきた。金額は四十万円だった。","steak_03"),
+  steak_03:n("hustler","……桁、見間違えたわ","steak_choice"),
+  steak_choice:c("player","まず何をしよう。",[
+    {id:"steak_report",label:"すぐブレーカー先生に報告して、お店と相談する",next:"steak_report",evaluate:{target:"hustler",points:{"協調性":3,"先回りする力":2}}},
+    {id:"steak_hustler",label:"ハスラーくんだけで解決するように伝える",next:"steak_alone",evaluate:{target:"hustler",appropriate:false}},
+    {id:"steak_hide",label:"伝票を裏返しておく",next:"steak_alone",evaluate:{target:"hustler",appropriate:false}}
+  ]),
+  steak_report:n("breaker","教えてくれてありがとう。ハスラーくん、一緒に事情を話そう。","letters_01",{effects:{problem:{hustler:-8}}}),
+  steak_alone:n("hustler","報告の遅延は解決を難しくする。先生を呼んでくる。","letters_01",{effects:{problem:{hustler:6}}}),
+
+  letters_01:n("breaker","サンタさんに、伝えたいことを書いてみよう。ゆっくりでいいよ。","letters_02",{bg:"手紙を書く教室",chars:["breaker","children"],meta:{eventId:"letters",period:"午後"}}),
+  letters_02:n("volde","ねえねえ、おべんじょちゃん、好きな子とちゅーしようとして、直前にげっぷかけたんだよ！","letters_03",{chars:["volde","obenjo"]}),
+  letters_03:n("obenjo","それ言わないでって言ったのに〜！","letters_choice"),
+  letters_choice:c("player","おべんじょちゃんは手紙を胸元に隠した。",[
+    {id:"letter_feelings",label:"おべんじょちゃんの気持ちを聞き、ぼるでちゃんにも確かめる",next:"letters_good",effects:{problem:{obenjo:-8,volde:-5}},evaluate:{target:"obenjo,volde",points:{"公平性":3,"共感力":3},tags:["volde_listened"]}},
+    {id:"letter_stop",label:"その話は禁止、とだけ伝える",next:"letters_stop",effects:{problem:{volde:2}},evaluate:{target:"volde",points:{"先回りする力":1}}},
+    {id:"letter_change",label:"サンタさんの好きな食べ物の話に変える",next:"letters_change",evaluate:{target:"all",points:{"協調性":1}}}
+  ]),
+  letters_good:n("volde","……面白いと思ったけど、嫌だったならごめん。","belong_01"),
+  letters_stop:n("obenjo","まだ、ちょっとやだ。","belong_01"),
+  letters_change:n("obenjo","サンタさん、味噌も好きかなあ。","belong_01"),
+
+  belong_01:n("volde","忘れ物？ この前、高知の遠足の帰りに、徳島でバスを乗り換えたの。","belong_02",{bg:"高知遠足の回想",chars:["volde"],meta:{eventId:"belongings",period:"夕方"}}),
+  belong_02:n("volde","キャリーケースは最初のバスに置いてきた。後から届いたけど。","belong_choice",{bg:"徳島のバス乗り換え場所"}),
+  belong_choice:c("player","帰りの会で、どう確認しよう。",[
+    {id:"belong_pair",label:"二人組で持ち物を読み上げて確認する",next:"smoking1_01",effects:{progress:3},evaluate:{target:"all",points:{"観察力":2,"協調性":2}}},
+    {id:"belong_self",label:"自分一人で全員分を確認する",next:"smoking1_01",effects:{progress:3},evaluate:{target:"all",points:{"観察力":1}}},
+    {id:"belong_ham",label:"ハムくんに全員分を確認してもらう",next:"smoking1_01",effects:{burden:{ham:15}},evaluate:{target:"ham",appropriate:false}}
+  ]),
+
+  smoking1_01:n("breaker","今日もハゲって言われたよ。あれ、地味に気にしてるんだよな。","smoking1_02",{bg:"夕焼けの喫煙所",chars:["breaker","takao"],meta:{eventId:"smoking1",period:"夕暮れ"}}),
+  smoking1_02:n("takao","言葉って、近い相手ほどまっすぐ飛んでくるからね。先生のこと、よく見てるってことでもあるけど。","smoking1_03"),
+  smoking1_03:n("breaker","明日のサンタ、帽子は深めにかぶろうかな。","day2_01"),
+  day2_01:n("narrator","DAY 1 終了。オートセーブしました。","arrival_01",{meta:{day:2,period:"朝",eventId:"arrival"},effects:{flags:{day1Complete:true}}}),
+
+  arrival_01:n("player","ハムくん、おはよう！","arrival_02",{bg:"幼稚園外観",chars:["ham"],meta:{eventId:"arrival"}}),
+  arrival_02:n("ham","おはよう。宮城から歩いたら、太ももがちょっと張ってる。","decorate_01"),
+
+  decorate_01:n("toshi","困ったら呼んでね。やり方を一緒に考えるよ。","decorate_02",{bg:"飾り付け前のクリスマス会場",chars:["toshi","maeda","chigero"],meta:{eventId:"decorate",period:"午前"},effects:{unlock:{support:true}}}),
+  decorate_02:n("volde","としくん来た！ 私、いちばん難しいところできるよ！","decorate_short_01",{chars:["volde","toshi"]}),
+  decorate_short_01:n("volde","あれカタナちゃんどこいった〜？見えな〜い","decorate_short_02",{chars:["volde","katana"]}),
+  decorate_short_02:n("katana","ここにいるよ。低いところの飾り、ぜんぶ私がつけられるし。","decorate_short_choice"),
+  decorate_short_choice:c("player","ぼるでちゃんは笑っている。カタナちゃんは飾りを握ったまま見上げている。",[
+    {id:"short_both",label:"カタナちゃんの得意な高さを活かし、ぼるでちゃんにも言い方を考えてもらう",next:"decorate_short_good",effects:{problem:{katana:-7,volde:-6},progress:6},evaluate:{target:"katana,volde",points:{"公平性":3,"共感力":3,"個別対応力":2},tags:["volde_listened"]}},
+    {id:"short_laugh",label:"場を盛り上げるため一緒に笑う",next:"decorate_short_bad",effects:{problem:{katana:10}},evaluate:{target:"katana",appropriate:false}},
+    {id:"short_scold",label:"ぼるでちゃんをすぐ強く叱る",next:"decorate_short_scold",effects:{problem:{volde:8}},evaluate:{target:"volde",points:{"先回りする力":1}}}
+  ]),
+  decorate_short_good:n("volde","……じゃあ私、上の星つける。カタナちゃんは下のリボン、曲がってたら教えて。","decorate_03"),
+  decorate_short_bad:n("katana","低いところ、先にやってくるね。","decorate_03"),
+  decorate_short_scold:n("volde","別に、本当にいなくなったって言ってないし。","decorate_03"),
+  decorate_03:n("takao","ハスラー、LEDの制御を見てもらえる？","decorate_choice",{chars:["takao","hustler"]}),
+  decorate_choice:c("player","飾り付けはまだ半分。誰に協力をお願いしよう。",[
+    {id:"support_toshi",label:"としくんにカタナちゃんへの説明を手伝ってもらう",next:"decorate_result",check:{key:"decorate-katana",baseRate:.5,support:"toshi",specific:"katana",success:"decorate_success",fail:"decorate_fail"},evaluate:{target:"katana",points:{"協調性":3,"個別対応力":2},tags:["used_support","katana_patient"]}},
+    {id:"support_maeda",label:"前田くんに奥歯くんの機嫌回復を手伝ってもらう",next:"decorate_success",effects:{problem:{okuba:-14},progress:10},evaluate:{target:"okuba",points:{"協調性":3,"共感力":2},tags:["used_support"]}},
+    {id:"support_chigero",label:"血反吐ちゃんに言い合いの仲裁を手伝ってもらう",next:"decorate_success",effects:{problem:{volde:-10,okuba:-10},progress:9},evaluate:{target:"okuba,volde",points:{"協調性":3,"公平性":2},tags:["used_support"]}}
+  ]),
+  decorate_result:n("narrator","","decorate_success"),
+  decorate_success:n("children","できたー！","sports_01",{bg:"LEDで装飾されたクリスマス会場",effects:{progress:12}}),
+  decorate_fail:n("katana","リボンを縦につなげたよ。これも長くていいでしょ。","sports_01",{effects:{progress:5}}),
+
+  sports_01:n("akane","みんなが一回ずつボールに触れるルールにしたよ。得意な人はパスしてね。","sports_02",{bg:"園庭または体育館",chars:["akane","teaver"],meta:{eventId:"sports",period:"昼"}}),
+  sports_02:n("teaver","右あいてるよ！ カタナちゃん、そのままボールに向かって！","sports_03"),
+  sports_03:n("narrator","ティーバーちゃんの声で、ボールがきれいにつながった。普段のおしゃべりが、今日は誰より頼もしい。","sports_04"),
+  sports_04:n("volde","思ったところに飛ばない。もう一回。","sports_05",{chars:["volde","ham"]}),
+  sports_05:n("ham","ぼくも走——","sports_burst",{se:"burst"}),
+  sports_burst:n("narrator","パァン！ ハムくんの太もものところで、ズボンが大きな音を立てた。露出はしていない。","sports_choice"),
+  sports_choice:c("player","ハムくんは困った顔で動きを止めた。",[
+    {id:"pants_teacher",label:"上着で隠せるようにして、先生と替えのズボンを探す",next:"sports_good",effects:{problem:{ham:-4}},evaluate:{target:"ham",points:{"先回りする力":3,"共感力":3},tags:["ham_noticed"]}},
+    {id:"pants_akane",label:"あかねくんに替えを探してもらう",next:"sports_akane",effects:{burden:{akane:16}},evaluate:{target:"akane",appropriate:false}},
+    {id:"pants_continue",label:"競技が終わるまで続けてもらう",next:"sports_bad",effects:{problem:{ham:10}},evaluate:{target:"ham",appropriate:false}}
+  ]),
+  sports_good:n("teaver","こっちは私が進める！ 次、ゆっくりパスね！","cake_01"),
+  sports_akane:n("akane","うん、探してくる。次の競技の準備もしておくね。","cake_01"),
+  sports_bad:n("ham","……うん。あと少しなら。","cake_01"),
+
+  cake_01:n("okuba","材料、順番に入れるよ。まずクリーム。","cake_02",{bg:"ケーキ作りの調理スペース",chars:["okuba","children"],meta:{eventId:"cake",period:"午後"}}),
+  cake_02:n("narrator","歌舞伎揚げ、ジャンボもなか、ココアシガレット、コーンフレーク、生ハム、アポロチョコ、パイナップルが並んだ。誰も文句は言わない。","cake_contact"),
+  cake_contact:n("player","お母さんから何か言われなかった？","cake_contact_2",{condition:"contactCorrect"}),
+  cake_contact_2:n("obenjo","言われたよ〜！","cake_contact_3"),
+  cake_contact_3:n("volde","ケーキに合うものって言われたから、生ハムにしたの！","cake_03"),
+  cake_03:n("okuba","生ハムはクリームの間。アポロは……一個だけ味見。","gift_01",{effects:{progress:14}}),
+
+  gift_01:n("player","サンタさんへのプレゼント？","gift_02",{bg:"年中組教室",chars:["akane"],meta:{eventId:"gift",period:"夕方"}}),
+  gift_02:n("akane","うん！ 喜んでくれると思う！ 声がきれいなサンタさんだから。","party_01",{evaluateAuto:{target:"akane",points:{"観察力":1},tags:["akane_noticed"]}}),
+
+  party_01:n("narrator","飾りとLEDが光り、ケーキが中央に置かれた。重たい扉の向こうから鈴の音が近づく。","party_02",{bg:"LEDで装飾されたクリスマス会場",chars:["children"],meta:{eventId:"party",period:"クリスマス会"},se:"santa"}),
+  party_02:n("santa","ふぉっふぉっふぉ。みんな、メリークリスマス。","party_03",{chars:["breaker"]}),
+  party_03:n("player","（華やかな煙草の匂い。やけにいい声。ブレーカー先生だ……）","party_04",{thought:true}),
+  party_04:n("akane","サンタさん、これプレゼント！","party_05",{chars:["akane","breaker"]}),
+  party_05:n("narrator","箱の中にはアイコスが入っていた。サンタさんは心からうれしそうに笑った。","party_06"),
+  party_06:n("santa","では、ケーキをいただこう。","party_07"),
+  party_07:n("narrator","サンタさんは笑顔で一口食べた。\n\nしばらく動かない。\n\n笑顔が消えた。","party_08"),
+  party_08:n("santa","……っ、げほっ！","fight_01",{se:"cough",meta:{eventId:"fight"}}),
+
+  fight_01:n("okuba","どうしてこんな具材ばっかりなんだよ！","fight_02",{chars:["okuba","obenjo","volde"]}),
+  fight_02:n("obenjo","ざくざくした食感が私たちの個性を表してると思ったの！","fight_03"),
+  fight_03:n("volde","いちごとチーズにハム合わせて食べるの流行ってるし、甘いの飽きそうだから！ 上にバラみたいに載せるつもりだったのー！！","fight_04"),
+  fight_04:n("okuba","クリームの間に敷き詰めた。そっちの方が全部の層に入るから。","fight_05"),
+  fight_05:n("volde","浸透圧もわかんないわけ！？！？","fight_06",{shake:true,se:"explosion"}),
+  fight_06:n("ham","ぼく、頼まれたらやりたい。でも、全部だと疲れる。ぼくにも先に聞いてほしい。","fight_07"),
+  fight_07:n("akane","ぼくも、みんなが楽しめるように考えた。でも一人で準備するのは、ちょっとさみしかった。","fight_08"),
+  fight_08:n("player","みんな！ 喧嘩やめて！","santa_speech"),
+  santa_speech:n("santa","喧嘩をすることは悪いことではないぞ。\n\n自分の気持ちを伝えるということはより仲良く、信頼できる関係になるということじゃ。\n\n年長組のお兄さんお姉さんもたくさん喧嘩して大人になったしのお。\n\nただ、ちゃんと喧嘩した後はごめんなさいじゃ。\n\n自分の気持ちをしっかり伝えられる大人になっていくんじゃぞ。\n\nまぁ、君たちがこの言葉を理解する頃にはできるようになってると思うがの。\n\nふぉっふぉっふぉ。","santa_pause"),
+  santa_pause:n("children","…………","nishida_01"),
+  nishida_01:n("nishida","メリークリスマース！","nishida_02",{chars:["nishida"],se:"santa"}),
+  nishida_02:n("children","あ、西田先生じゃん！","nishida_03"),
+  nishida_03:n("children","お金ちょうだい〜〜！","nishida_04"),
+  nishida_04:n("narrator","西田先生は、袋を持ったまま肩を落とした。","ending_01"),
+
+  ending_01:n("player","もっと上手にできると思っていたんですけど……","ending_feedback",{bg:"夕焼けの喫煙所",chars:["breaker","takao"],meta:{eventId:"ending",period:"夕暮れ"}}),
+  ending_feedback:{type:"feedback",next:"ending_takao"},
+  ending_takao:n("takao","全部うまくいくことなんて、俺たちだってないからね","ending_breaker"),
+  ending_breaker:n("breaker","二日間、ありがとう","report"),
+  report:{type:"report",next:"letter_intro"},
+  letter_intro:n("narrator","園児たちがサンタさんへ書いた手紙を、順番に開いていく。","letters_end",{bg:"手紙の背景"}),
+  letters_end:{type:"endingLetters"}
+};
+
+export const ENDING_LETTERS=[
+  {from:"奥歯くん",text:"サンタさんへ\nケーキはむずかしかったけど、みんなで作った。次はもっとおいしくする。"},
+  {from:"ティーバーちゃん",text:"サンタさんへ\nサッカーも手紙も楽しかった！ あとね、今日のパスがすごくて、それから——"},
+  {from:"ハムくん",text:"サンタさんへ\n手伝うのは好きです。自分の気持ちも言っていいってわかりました。"},
+  {from:"あかねくん",text:"サンタさんへ\nアイコス、よろこんでくれてよかったです。みんなも笑っていてよかったです。"},
+  {from:"おべんじょちゃん",text:"サンタさんはなんでサンタを選んだの？\n\nおばあちゃんが笑いながら言ってたよ\n\nサンタさんは社畜人間だって",final:true}
+];
+
+export const ALBUM=[
+  ["ケーキ事件","2026年のブレーカーさんの誕生日に、みんなでケーキの具材を指定した実際のイベントが元ネタ。具材は実際に選ばれたもの。"],
+  ["カルピス事件","沖縄ツアーでカルピスをこぼし、最後に拭くつもりでいたところ参加者が善意で拭いた出来事が元ネタ。ゲームでは保護者に置き換えている。"],
+  ["キャリーケース事件","高知での合宿の帰り、徳島での乗り換え時にキャリーケースをバスへ置いていった実話が元ネタ。"],
+  ["恋バナ事件","おべんじょが初キスの直前にげっぷをかけてしまった実話が元ネタ。"],
+  ["ズボン事件","ハムの太ももが発達しすぎてズボンがはち切れた実話が元ネタ。"],
+  ["40万円のステーキ事件","ハスラーがメニューの金額の桁を見間違えて40万円のステーキを食べた実話が元ネタ。"],
+  ["スポーツレクリエーション","あかねが企画したスポッチャ大会が元ネタ。ぼるでが怒る場面はゲーム用の脚色で、実際には怒っていない。"],
+  ["サンタさんへの手紙","準運営が知っている例の手紙が元ネタ。提供されていない詳細は補完していない。"]
+];
+
+export const ASSETS={
+  backgrounds:["幼稚園外観","玄関","年中組教室","工作中の教室","おやつの時間","レストラン","手紙を書く教室","高知遠足の回想","徳島のバス乗り換え場所","夕焼けの喫煙所","園庭または体育館","ケーキ作りの調理スペース","飾り付け前のクリスマス会場","LEDで装飾されたクリスマス会場","手紙の背景"],
+  characters:Object.keys(CHARACTERS).filter(k=>!["narrator","player","children"].includes(k))
+};
