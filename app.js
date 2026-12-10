@@ -95,7 +95,9 @@ function updateHud(){
   document.querySelector("#progress-bar").style.width=`${state.progress}%`;
   document.querySelector("#review-dialogue").disabled=previousDialogue().length===0;
 }
-function openDialogueReview(){
+function openDialogueReview(event){
+  event.stopPropagation();
+  const opener=event.currentTarget;
   const lines=previousDialogue();
   if(!lines.length||document.querySelector("#dialogue-review"))return;
   let index=lines.length-1;
@@ -143,7 +145,7 @@ function openDialogueReview(){
   });
   dialog.addEventListener("close",()=>{
     dialog.remove();
-    document.querySelector("#review-dialogue")?.focus();
+    opener.focus();
   },{once:true});
   showLine();
   dialog.showModal();
@@ -201,7 +203,10 @@ function renderNode(){
   const bg=node.bg||state.currentBg||"年中組教室";state.currentBg=bg;const chars=node.chars||state.currentChars||[];state.currentChars=chars;
   stage.innerHTML=`${backgroundHTML(bg)}<div class="character-layer">${chars.map(characterHTML).join("")}</div>${node.hideProblemPanel?"":problemHTML()}${node.choices?choicesHTML(node):dialogueHTML(speaker,node)}`;
   stage.onclick=e=>{if(e.target.closest(".problem-panel"))return;const choice=e.target.closest(".choice");if(choice)return choose(node,choice.dataset.id);if(!node.choices)advance(node)};
-  if(!node.choices)startTyping(nodeText);
+  if(!node.choices){
+    stage.querySelector(".dialogue-review-btn").onclick=openDialogueReview;
+    startTyping(nodeText);
+  }
   persist();
 }
 function backgroundHTML(name){const entry=Object.values(assets.backgrounds||{}).find(x=>x.label===name);return `<div class="bg-placeholder"><div><div class="bg-label">${esc(name)}</div><div class="bg-id">BACKGROUND PLACEHOLDER</div></div>${entry?.path?`<img src="${esc(entry.path)}" alt="${esc(name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">`:""}</div>`}
@@ -214,7 +219,14 @@ function characterHTML(character){
   const entry=registered[expression]||registered.normal;
   return `<div class="standee" data-character="${esc(id)}" data-expression="${esc(expression)}">${entry?`<img src="${esc(entry)}" alt="${esc(displayName)}・${esc(expression)}" style="width:100%;height:100%;object-fit:contain" onerror="this.remove()">`:""}<span class="face">${ch.face}</span><b>${esc(displayName)}</b><small>${esc(expression)}</small></div>`;
 }
-function dialogueHTML(s,node){return `<div class="dialogue-shell">${s.name?`<div class="nameplate">${esc(s.name)}</div>`:""}<div class="dialogue ${node.thought?"thought":""}"><span class="dialogue-text${node.letterText?" letter-excerpt":""}"></span><span class="advance-hint">クリック / Enter</span></div></div>`}
+function dialogueHTML(s,node){
+  return `<div class="dialogue-shell">${s.name?`<div class="nameplate">${esc(s.name)}</div>`:""}
+    <div class="dialogue ${node.thought?"thought":""}">
+      <span class="dialogue-text${node.letterText?" letter-excerpt":""}"></span>
+      <button type="button" class="dialogue-review-btn" ${previousDialogue().length?"":"disabled"}>← 前のセリフ</button>
+      <span class="advance-hint">クリック / Enter</span>
+    </div></div>`;
+}
 function choicesHTML(node){return `<div class="choices" role="group" aria-label="選択肢">${node.choices.map((x,i)=>`<button class="choice" data-id="${x.id}"><small>${i+1}</small>　${esc(x.label)}</button>`).join("")}</div>`}
 function problemHTML(){return `<details class="problem-panel"><summary>問題児レベル</summary>${Object.entries(state.problem).map(([id,v])=>`<div class="problem-row"><span>${esc(CHARACTERS[id].name)}</span><div><div class="meter"><i style="width:${v}%"></i></div><small>${v}</small></div></div>`).join("")}</details>`}
 function startTyping(text){clearInterval(typing.timer);typing={active:false,fullText:text,timer:null};const el=document.querySelector(".dialogue-text");if(!el)return;if(settings.textSpeed<=0){el.textContent=text;return}let index=0;typing.active=true;typing.timer=setInterval(()=>{index+=1;el.textContent=text.slice(0,index);if(index>=text.length)finishTyping()},Math.max(8,settings.textSpeed))}
@@ -246,6 +258,7 @@ function renderFeedback(node){
   stage.innerHTML=`${backgroundHTML("夕焼けの喫煙所")}
     <div class="character-layer">${characterHTML("breaker")}${characterHTML("takao")}</div>
     ${dialogueHTML(speaker,node)}`;
+  stage.querySelector(".dialogue-review-btn").onclick=openDialogueReview;
   stage.onclick=()=>{
     if(typing.active){finishTyping();return}
     if(index+1<pages.length){

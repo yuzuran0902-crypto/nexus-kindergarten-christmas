@@ -91,6 +91,20 @@ button,input,select{font:inherit} button{cursor:pointer} button:focus-visible,in
 .game-controls { display: flex; flex-wrap: wrap; gap: 6px; }
 .game-controls .icon-btn { padding-inline: 10px; font-size: .82rem; white-space: nowrap; }
 .game-controls .icon-btn:disabled { opacity: .52; cursor: default; }
+.game:has(.dialogue-review-btn) #review-dialogue { display: none; }
+.dialogue-review-btn {
+  position: absolute;
+  left: clamp(12px, 3vw, 24px);
+  bottom: 7px;
+  padding: 4px 10px;
+  border: 1px solid #96aca2;
+  border-radius: 999px;
+  background: #eff8f2;
+  color: #16493d;
+  font: 800 .8rem/1.35 system-ui, sans-serif;
+}
+.dialogue-review-btn:hover:not(:disabled) { background: #d9f1e2; }
+.dialogue-review-btn:disabled { opacity: .58; cursor: default; }
 .dialogue-review { color: var(--ink); border: 0; }
 .dialogue-review::backdrop { background: #071d19d9; }
 .review-card {
