@@ -23,6 +23,11 @@ npm run check
 
 Netlifyでは、ルートに `index.html` のある静的サイトとして配信します。ビルドコマンドは不要です。
 
+GitHub Pages でも公開しています。メインブランチの更新時に、ゲーム本体が自動で反映されます。
+
+- [GitHub Pagesで遊ぶ](https://yuzuran0902-crypto.github.io/nexus-kindergarten-christmas/)
+- Netlify と GitHub Pages のセーブは別々です。続きを移すには、元のサイトのメニューから「バックアップ」で保存し、移動先のメニューの「復元」で読み込んでください。
+
 ## イラスト素材の追加
 
 1. `design-reference/` と `ASSET_LIST.md` の確定デザインを確認する。
