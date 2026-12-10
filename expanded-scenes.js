@@ -119,7 +119,7 @@ export const EXPANDED_SCENES={
     line("breaker","ほら、みんな挨拶してー。"),
     line("teaver","ティーバーです！ サッカーが好き！"),
     line("teaver","あと恋バナも好き！ どっちの話から聞く？"),
-    line("volde","自己紹介からもう長いんだけど。"),
+    line("volde","はい出た！ ティーバーちゃんの自己紹介、今日中に終わるかな〜？"),
     line("okuba","奥歯。お菓子が好き。"),
     line("obenjo","奥歯くん、怒るの早いけど棚が壊れたらすぐ直してくれるよ〜。"),
     line("okuba","怒ってない。今のは補足が長いって思っただけ。"),
@@ -128,7 +128,7 @@ export const EXPANDED_SCENES={
     line("obenjo","おべんじょです〜。好きな味噌は赤味噌です〜。"),
     line("okuba","名前だけでいいって。"),
     line("obenjo","じゃあ、味噌が好きなおべんじょです〜。"),
-    line("volde","直ってないじゃん。"),
+    line("volde","あはは！ 奥歯くんの注意、味噌に負けた〜！"),
     line("katana","カタナです。"),
     line("breaker","好きな遊びも言える？"),
     line("katana","刀は持ってないよ。"),
@@ -149,7 +149,7 @@ export const EXPANDED_SCENES={
     line("hustler","ハスラー。プログラムならだいたい作れる。"),
     line("akane","工作も得意？"),
     line("hustler","同じ紙を何枚も切るのは興味ない。"),
-    line("volde","お金持ちは手を動かさないんだ。"),
+    line("volde","いいね〜！ 紙一枚切るところから自動化するお金持ち！"),
     line("hustler","必要なら機械を作る。そっちの方が速い。"),
     line("akane","あかねです。今日は椅子と名札を準備しました。"),
     line("breaker","行事の順番も、あかねくんが一緒に確認してくれたよ。"),
@@ -158,8 +158,8 @@ export const EXPANDED_SCENES={
     line("player","この年でも、役割みたいなのってあるんだなぁ。",{thought:true}),
     line("breaker","質問はあとでね。まず教室を案内してもらおう。"),
     line("okuba","ぼくがやる。工作の棚は触る前に声かけて。崩れるから。"),
-    line("volde","昨日、奥歯くんが戻す場所まちがえたからだけどね。"),
-    line("okuba","今日は合ってる。"),
+    line("volde","棚の先生だ〜！ 昨日ここ崩した人の説明は説得力あるねぇ！"),
+    line("okuba","ぼくが直したんだぞ！ 崩したとこだけ覚えてんな！"),
     line("ham","重い箱は下に置いたよ。落ちたら危ないから。"),
     line("player","ハムくん、運ぶのを手伝おうか？"),
     line("ham","ありがとう。これは大丈夫。"),
@@ -288,7 +288,7 @@ export const EXPANDED_SCENES={
     line("hustler","要件が明確なら、分担表を作る。"),
     line("akane","分担表ができたら、輪飾りもお願い。"),
     line("hustler","同じ輪をつなぐだけなら、誰かに任せたい。"),
-    line("volde","興味ないと、急に動かなくなるよね。"),
+    line("volde","あはは！ 輪飾りって言った瞬間に電源切れたじゃん！"),
     line("hustler","LEDを動かすならやる。単純作業とは別。"),
     line("toshi","去年、僕たちは折り目を先に全部つけてから切ったよ。"),
     line("maeda","前田くんの折り目は、なぜか全部ギャグの顔になったけどね。"),
@@ -315,6 +315,8 @@ export const EXPANDED_SCENES={
     line("player","輪っかは机の真ん中に置こう。手が空いた人から一つずつ頼める？"),
     line("akane","うん。道具もここに置いておくね。")
   ],"craft_01",{chars:["hustler","akane","okuba"]}),
+
+  craft_volde_windup:n("volde","はい注目〜！ 奥歯くんの星だけ何回折り直すか、数えてる人いる？","craft_explosion",{chars:["volde","okuba","children"]}),
 
   ...sequence("c3_after",[
     line("narrator","大きな音のあと、教室の手が一斉に止まった。"),
@@ -376,7 +378,7 @@ export const EXPANDED_SCENES={
   ...sequence("c4_lunch",[
     line("narrator","店を出たあと、ハスラーくんは伝票の数字を何度も見直していた。"),
     line("hustler","見間違えた原因は、桁区切りを最後まで確認しなかったこと。"),
-    line("volde","技術はすごいのに、メニューの数字は読めないんだ。"),
+    line("volde","あはは！ 次は値段を読み上げる機械から作ろうね〜！"),
     line("hustler","一回の読み間違いで、能力全体を評価しないで。"),
     line("player","次に同じことを防ぐなら、どうする？"),
     line("hustler","注文前に声に出して読む。高額なら先生にも確認する。"),
@@ -507,8 +509,8 @@ export const EXPANDED_SCENES={
   ...sequence("decorate_tension",[
     line("narrator","奥歯くんが並べた星を、ぼるでちゃんが端から貼り直し始めた。",{chars:["okuba","volde","katana","chigero","maeda"]}),
     line("okuba","待って！ そこは入口から見えるように並べたんだよ！"),
-    line("volde","へえ。じゃあ入口から赤が三つ続いて見えるのも計算？"),
-    line("okuba","だったら先に言えよ！ 勝手にはがすな！",{se:"explosion",shake:true}),
+    line("volde","赤ばっかり！ 奥歯くんのツリーは信号ずーっと赤だね！"),
+    line("okuba","信号じゃねえよ！ 笑いながら勝手にはがすな！！",{se:"explosion",shake:true}),
     line("katana","その星、こっちのリボンにつけるんだっけ？"),
     line("player","待って、まだ貼らないで。えっと……どこまで貼ったっけ？"),
     line("narrator","主人公ははがれた星を両手で受け止めた。誰に声をかけるか決めないと。")
@@ -558,7 +560,7 @@ export const EXPANDED_SCENES={
     line("ham","強く投げすぎないようにする。"),
     line("katana","ボールが来たら、先に向かっていけばいい？"),
     line("akane","うん。でも周りを一回見てからね。"),
-    line("volde","運動だけで決めるの、単純じゃない？"),
+    line("volde","奥歯くん、走る前からもう勝った顔してる！ 得点表に先に丸つけとく？"),
     line("player","ぼるでちゃんは不安そうに、靴の先を見ている。",{thought:true}),
     line("player","得意じゃなくても、声や作戦で参加できるよ。"),
     line("volde","じゃあ相手の配置見る。空いてる場所ならわかるし。"),
@@ -611,7 +613,7 @@ export const EXPANDED_SCENES={
     line("okuba","入れた。細かくして、間に。"),
     line("volde","生ハムは？ 飾る分、残ってる？"),
     line("okuba","全部入れた。均等に。"),
-    line("volde","……そう。あとで見る。"),
+    line("volde","全部埋めたの？ あはは！ 奥歯シェフの発掘ケーキだ〜！"),
     line("player","会場に運んでから、もう一度聞こう。",{thought:true}),
     line("hustler","冷却時間は十分。LEDの最終テストへ戻る。"),
     line("akane","ぼくも、プレゼントを取りに行ってくる。")
