@@ -31,6 +31,7 @@ export const ROUTE_OVERRIDES={
   c1_arrival_08:"c1_breaker_voice",interlude_05:"interlude_takao_intro",
   c3_before_23:"craft_obenjo_paper_01",c8_before_05:"cake_obenjo_taste_01",final_before_14:"final_obenjo_crunch",
   c1_classroom_14:"c1_okuba_miso_snap",c7_before_07:"sports_okuba_score_snap",c8_cake_after_09:"cake_okuba_excavation_snap",
+  c3_after_15:"craft_ham_load_01",c5_before_07:"letters_akane_load_01",c7_before_01:"sports_akane_load_01",
   letters_good:"c5_after_01",letters_stop:"c5_after_01",letters_change:"c5_after_01"
 };
 
@@ -64,6 +65,16 @@ const VARIANT_OVERRIDES={
     {choice:"pants_teacher",text:"先生と替えのズボンを探したため、ハムくんは安心した顔で閉会の列へ戻った。"},
     {choice:"pants_akane",text:"あかねくんが替えのズボンを見つけ、ハムくんは閉会の列へ戻った。"},
     {choice:"pants_continue",text:"競技を終えたハムくんは、少し疲れた顔で閉会の列へ戻った。"}
+  ]},
+  c7_after_11:{variants:[
+    {choice:"pants_akane",text:"あかねくん、ぼくのズボンを探しに行ってる間、一回パスの番が飛んじゃったよね。"},
+    {choice:"pants_continue",text:"競技が終わるまで待ったけど、破れたところが気になってパスに集中できなかった。"},
+    {text:"先生と一緒に替えを探してくれて、助かったよ。"}
+  ]},
+  c7_after_12:{variants:[
+    {choice:"pants_akane",text:"あかねくんに続けて頼みすぎたね。次は私が探すよ。"},
+    {choice:"pants_continue",text:"終わるまで待たせちゃったね。次はその場で止めていいよ。"},
+    {text:"困ったときに言ってくれたから、みんなで動けたんだよ。"}
   ]},
   final_before_01:{variants:[
     {minBurden:{id:"ham",value:1},text:"西田先生を囲む声が落ち着くと、片付けが始まった。ハムくんは少し遅れて立ち上がった。"},
@@ -371,6 +382,16 @@ export const EXPANDED_SCENES={
     line("okuba","これでいい。みんなの飾りと並べる。")
   ],"chapter_4",{bg:"工作中の教室",chars:["children","yamaken"],bgm:"warm_teamwork",ambient:"paper_scissors"}),
 
+  ...sequence("craft_ham_load",[
+    line("teaver","じゃあハムくん、入口の輪っかも届けてくれる？"),
+    line("obenjo","こっちの材料の箱もお願い〜。ハムくんなら一回で持てるよね！"),
+    line("ham","うん。箱を持ってから輪っかを……あ、星もまだだった。"),
+    line("narrator","ハムくんの席には、塗りかけの星が置きっぱなしだった。"),
+    line("player","高いところはあとで一緒にやろう。今は自分の星、塗りたい？"),
+    line("ham","うん。青いところまで塗ってから行きたい。"),
+    line("teaver","じゃあ輪っかは私が持つ！ 箱は二人で持てばいいね。")
+  ],"c3_after_16"),
+
   ...sequence("c4_before",[
     line("breaker","工作はここまで。手を洗ったら、出かける前に飲み物を飲もうね。"),
     line("momo","雑巾、ここに置いておくね。使ったら洗い場へ戻してね。",{chars:["breaker","momo","obenjo"]}),
@@ -445,6 +466,14 @@ export const EXPANDED_SCENES={
     line("narrator","それから、便箋を伏せた。"),
     line("volde","ねえ、手紙って好きな人の話を書いてもいいの？")
   ],"letters_01",{bg:"手紙を書く教室",chars:["children","breaker"],bgm:"gentle_letter",ambient:"pencil"}),
+
+  ...sequence("letters_akane_load",[
+    line("katana","あかねくん、封筒の表ってどっち？"),
+    line("obenjo","私の色鉛筆も探してほしい〜。さっき黄色使ってたの。"),
+    line("narrator","あかねくんは自分の鉛筆を置いた。便箋にはまだ名前しか書いていない。"),
+    line("akane","封筒を見てから紙を取って……黄色はどこだっけ。"),
+    line("player","予備の紙と鉛筆は私が取ってくるよ。封筒も机で一緒に見よう。")
+  ],"c5_before_08"),
 
   ...sequence("c5_after",[
     line("narrator","話が落ち着くと、教室には鉛筆の音が戻ってきた。"),
@@ -604,6 +633,15 @@ export const EXPANDED_SCENES={
   ],"sports_01",{bg:"園庭または体育館",chars:["children","breaker"],bgm:"sports",ambient:"gym"}),
 
   sports_okuba_score_snap:n("okuba","つけるな！ 勝った顔ってなんだよ！ 普通に立ってるだけだろ！","c7_before_08"),
+
+  ...sequence("sports_akane_load",[
+    line("katana","あかねくん、こっちの列で合ってる？"),
+    line("teaver","あかねくん、タイマーもお願い！ 私パスの声出すから！"),
+    line("narrator","あかねくんは列を直してタイマーを受け取った。自分の順番だけ紙に書き忘れていた。"),
+    line("akane","みんなの番はあるよ。ぼくは計るから、入れなくても大丈夫。"),
+    line("player","あかねくんもパスしたい？ タイマーなら私が持てるよ。"),
+    line("akane","うん。ほんとは一回やりたかった。")
+  ],"c7_before_02"),
 
   ...sequence("c7_after",[
     line("narrator","競技が終わると、全員が床へ座り込んだ。"),
