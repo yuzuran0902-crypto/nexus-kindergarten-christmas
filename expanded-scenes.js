@@ -34,6 +34,8 @@ export const ROUTE_OVERRIDES={
   c1_classroom_14:"c1_okuba_miso_snap",c7_before_07:"sports_okuba_score_snap",c8_cake_after_09:"cake_okuba_excavation_snap",
   c3_after_15:"craft_ham_load_01",c5_before_07:"letters_akane_load_01",c7_before_01:"sports_akane_load_01",
   final_before_15:"final_breaker_return",
+  craft_04:"manage_craft",c6_breaker_absence_05:"manage_decorate",
+  c7_before_13:"manage_sports",c8_before_15:"manage_party",
   letters_good:"c5_after_01",letters_stop:"c5_after_01",letters_change:"c5_after_01"
 };
 
@@ -86,6 +88,10 @@ const VARIANT_OVERRIDES={
 };
 
 export const EXPANDED_SCENES={
+  manage_craft:{type:"management",round:"craft",next:"craft_choice"},
+  manage_decorate:{type:"management",round:"decorate",next:"decorate_01"},
+  manage_sports:{type:"management",round:"sports",next:"sports_01"},
+  manage_party:{type:"management",round:"party",next:"cake_01"},
   chapter_1:chapter(1,"第1章","はじめまして、NEXUS幼稚園","二日間の職場体験が、静かに始まる。","tr_day1_morning"),
   tr_day1_morning:transition("十二月・朝","調布市仙川　NEXUS幼稚園","c1_arrival_01",{meta:{day:1,period:"朝",eventId:"opening"},bg:"幼稚園外観",ambient:"winter_morning"}),
   chapter_2:chapter(1,"第2章","おいしいケーキを作ろう！","好きなものを持ち寄れば、きっと特別になる。","tr_cake_plan"),

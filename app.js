@@ -1,6 +1,8 @@
 import {CHARACTERS,EVENTS,SCENES,ENDING_LETTERS,ALBUM,ASSETS} from "./game-data.js";
 import {createState,applyEffects,resolveCheck,addEvaluation,normalizedGrades,feedbackFor} from "./engine.js";
 import {buildScenario} from "./expanded-scenes.js";
+import {managementHTML,wireManagement,managementSummaryHTML} from "./management-ui.js";
+import {beginManagement} from "./management.js";
 
 const KEY="nexus-christmas-v1"; const META="nexus-christmas-meta-v1";
 const app=document.querySelector("#app"), toastEl=document.querySelector("#toast"), importer=document.querySelector("#import-file");
@@ -183,6 +185,7 @@ function renderTransition(node){prepareSpecial(node);updateHud();const stage=doc
 function renderNode(){
   const node=activeNode(); if(!node){toast("シナリオ読み込みエラー");title();return}
   if(node.type==="chapter")return renderChapter(node);if(node.type==="transition")return renderTransition(node);
+  if(node.type==="management")return renderManagement(node);
   if(node.type==="feedback")return renderFeedback(node);if(node.type==="report")return renderReport(node);if(node.type==="endingLetters")return renderEndingLetters();
   const playerName=typeof state.playerName==="string"?state.playerName.trim():"";
   const nodeText=resolveNodeText(node).replace(/\{player(Name|Address)\}/g,(_token,kind)=>{
@@ -240,6 +243,37 @@ function choose(node,id){
   state.history.push({eventId:state.eventId,choiceId:choice.id,label:choice.label,result});state.nodeId=next;playSE("select");persist();renderNode();
 }
 
+function renderManagement(node){
+  clearInterval(typing.timer);
+  typing.active=false;
+  const round=beginManagement(state,node.round);
+  const stage=document.querySelector("#stage");
+  stage.classList.remove("shake");
+  stage.onclick=null;
+  stage.innerHTML='<section class="management-panel" aria-labelledby="management-title"></section>';
+  const panel=stage.querySelector(".management-panel");
+  const refresh=({focus,keepScroll=false,anger=false}={})=>{
+    const scroll=keepScroll?panel.scrollTop:0;
+    panel.innerHTML=managementHTML(state,round,assets);
+    panel.scrollTop=scroll;
+    if(focus)panel.querySelector(focus)?.focus({preventScroll:true});
+    if(anger){
+      playSE("explosion");
+      if(!settings.reducedMotion){
+        stage.classList.add("shake");
+        setTimeout(()=>stage.classList.remove("shake"),600);
+      }
+    }
+    updateHud();
+  };
+  wireManagement(panel,state,round,{
+    refresh,save:()=>persist(),
+    continueStory:()=>{state.nodeId=node.next;renderNode()}
+  });
+  refresh();
+  persist();
+}
+
 function renderFeedback(node){
   const pages=feedbackFor(state).flatMap(line=>line.split("。").filter(Boolean).map(sentence=>sentence+"。"));
   const index=Number.isInteger(state.feedbackPage)
@@ -276,6 +310,7 @@ function renderReport(node){
   const {grades,overall}=normalizedGrades(state),lines=feedbackFor(state),stage=document.querySelector("#stage");
   const completion=Math.max(1,Math.round(state.progress));
   stage.innerHTML=`<div class="modal-layer"><article class="modal report"><p class="eyebrow" style="color:#8b3040;text-align:center">NEXUS幼稚園</p><h2>職場体験評価表</h2><div class="report-grid">${Object.entries(grades).map(([k,v])=>`<span>${k}</span><b class="stars">${"★".repeat(v)}${"☆".repeat(5-v)}</b>`).join("")}<span>総合評価</span><b>${overall} / 5</b><span>クリスマス会の完成度</span><b>${completion}%</b></div><div class="comment">${lines.join("。")}。</div><button class="btn primary" id="report-next">手紙を読む</button></article></div>`;
+  stage.querySelector(".report-grid").insertAdjacentHTML("afterend",managementSummaryHTML(state));
   document.querySelector("#report-next").onclick=()=>{state.nodeId=node.next;renderNode()};persist();
 }
 function renderEndingLetters(){letterIndex=0;showLetter()}

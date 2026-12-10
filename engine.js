@@ -47,16 +47,17 @@ export function applyEffects(state, effects={}) {
   if (effects.period) state.period=effects.period;
   if (effects.eventId) state.eventId=effects.eventId;
   if (effects.problem) for (const [k,v] of Object.entries(effects.problem)) state.problem[k]=Math.max(0,Math.min(100,state.problem[k]+v));
-  if (effects.burden) for (const [k,v] of Object.entries(effects.burden)) state.burden[k]=Math.max(0,state.burden[k]+v);
+  if (effects.burden) for (const [k,v] of Object.entries(effects.burden)) state.burden[k]=Math.max(0,(state.burden[k]??0)+v);
   if (effects.flags) Object.assign(state.flags,effects.flags);
   if (effects.unlock) Object.assign(state.unlocked,effects.unlock);
 }
 
-export function addEvaluation(state,{eventId,target,choiceId,action,appropriate=true,points={},tags=[],result=null}) {
+export function addEvaluation(state,{eventId,target,choiceId,action,appropriate=true,points={},tags=[],result=null,gradedKeys=EVAL_KEYS}) {
   const uniqueKey=`${eventId}:${choiceId}`;
   if (state.records.some(r=>r.uniqueKey===uniqueKey)) return;
   const awarded={};
   for (const key of EVAL_KEYS) {
+    if(!gradedKeys.includes(key))continue;
     const amount=appropriate?(points[key]||0):0;
     state.evaluation[key]+=amount; state.maxEvaluation[key]+=Math.max(amount,1); awarded[key]=amount;
   }
