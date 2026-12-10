@@ -30,6 +30,7 @@ export const ROUTE_OVERRIDES={
   fight_08:"santa_words_01",nishida_04:"chapter_final",ending_takao:"older_final_01",
   c1_arrival_08:"c1_breaker_voice",interlude_05:"interlude_takao_intro",
   c3_before_23:"craft_obenjo_paper_01",c8_before_05:"cake_obenjo_taste_01",final_before_14:"final_obenjo_crunch",
+  c1_classroom_14:"c1_okuba_miso_snap",c7_before_07:"sports_okuba_score_snap",c8_cake_after_09:"cake_okuba_excavation_snap",
   letters_good:"c5_after_01",letters_stop:"c5_after_01",letters_change:"c5_after_01"
 };
 
@@ -119,6 +120,7 @@ export const EXPANDED_SCENES={
 
   c1_breaker_voice:n("breaker","あ、最後にひとつ。前は声優やってました！","c1_breaker_voice_reaction"),
   c1_breaker_voice_reaction:n("player","だからこんなにいい声なんだ。おはようだけでよく通るもんな。","c1_arrival_09",{thought:true}),
+  c1_okuba_miso_snap:n("okuba","味噌と勝負してねえよ！ ぼるでちゃんまで話を長くするな！","c1_classroom_15"),
 
   ...sequence("c1_classroom",[
     line("narrator","教室には、名簿に載っていた年中組の八人がそろっていた。"),
@@ -601,6 +603,8 @@ export const EXPANDED_SCENES={
     line("narrator","明るい音楽と一緒に、園児たちが大きく腕を回した。")
   ],"sports_01",{bg:"園庭または体育館",chars:["children","breaker"],bgm:"sports",ambient:"gym"}),
 
+  sports_okuba_score_snap:n("okuba","つけるな！ 勝った顔ってなんだよ！ 普通に立ってるだけだろ！","c7_before_08"),
+
   ...sequence("c7_after",[
     line("narrator","競技が終わると、全員が床へ座り込んだ。"),
     line("teaver","最後のパス、見た？ 三人つながったよ！"),
@@ -659,6 +663,8 @@ export const EXPANDED_SCENES={
     line("hustler","冷却時間は十分。LEDの最終テストへ戻る。"),
     line("akane","ぼくも、プレゼントを取りに行ってくる。")
   ],"gift_01",{bg:"ケーキ作りの調理スペース",chars:["okuba","obenjo","volde"],bgm:"christmas_preparation",ambient:"kitchen"}),
+
+  cake_okuba_excavation_snap:n("okuba","発掘じゃねえよ！ 一切れずつ入るように並べたんだって！","c8_cake_after_10"),
 
   ...sequence("c8_after",[
     line("narrator","あかねくんは赤い箱を両手で抱え、会場の裏口へ向かった。"),

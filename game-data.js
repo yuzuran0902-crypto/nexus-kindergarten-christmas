@@ -45,7 +45,8 @@ export const SCENES={
   craft_01b:n("yamaken","好きなものから作ってみよう。わからないときは呼んでね。","craft_02"),
   craft_02:n("okuba","星の角がそろわない……。もう一回やる。","craft_03"),
   craft_03:n("volde","おっ、星の角が左に全員集合〜！","craft_03b"),
-  craft_03b:n("volde","写真撮っていい？ 直したらこの変な形もう見られないじゃん！","craft_04"),
+  craft_03b:n("volde","写真撮っていい？ 直したらこの変な形もう見られないじゃん！","craft_okuba_photo_snap"),
+  craft_okuba_photo_snap:n("okuba","撮るな！ まだ完成してないって見たらわかるだろ！","craft_04"),
   craft_04:n("teaver","星ってサッカーボールにもついてるよね、それで昨日の試合がね、それから恋バナなんだけど——","craft_choice",{chars:["teaver","katana","obenjo"]}),
   craft_choice:c("player","みんなの作業が少しずつ止まっている。どうしよう。",[
     {id:"craft_listen",label:"奥歯くんの気持ちを聞いて、作業を小さく分ける",next:"craft_okuba",effects:{problem:{okuba:-12},progress:8},evaluate:{target:"okuba",points:{"個別対応力":3,"共感力":3,"忍耐力":2},tags:["okuba_listened"]}},
