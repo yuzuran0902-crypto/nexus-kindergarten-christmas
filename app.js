@@ -58,7 +58,19 @@ function title(){
   app.onclick=e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;if(a==="new")openNewGame(has);if(a==="continue")loadAuto();if(a==="saves")openSaves(true);if(a==="settings")openSettings();if(a==="history")openHistory();if(a==="album")openAlbum()};
 }
 
-function showGame(){app.innerHTML=`<section class="screen game"><header class="hud"><strong>DAY <span id="day"></span>・<span id="period"></span></strong><span id="event"></span><div class="spacer"></div><div class="progress-wrap"><span>準備</span><div class="bar"><i id="progress-bar"></i></div><b id="progress"></b></div><button class="icon-btn" id="menu">メニュー</button></header><div class="stage" id="stage"></div><footer></footer></section>`;document.querySelector("#menu").onclick=openGameMenu;renderNode()}
+function showGame(){
+  app.innerHTML=`<section class="screen game"><header class="hud">
+    <strong>DAY <span id="day"></span>・<span id="period"></span></strong><span id="event"></span><div class="spacer"></div>
+    <div class="progress-wrap"><span>準備</span><div class="bar"><i id="progress-bar"></i></div><b id="progress"></b></div>
+    <div class="game-controls">
+      <button class="icon-btn" id="review-dialogue" disabled>前のセリフ</button>
+      <button class="icon-btn" id="menu">メニュー</button>
+    </div>
+  </header><div class="stage" id="stage"></div><footer></footer></section>`;
+  document.querySelector("#review-dialogue").onclick=openDialogueReview;
+  document.querySelector("#menu").onclick=openGameMenu;
+  renderNode();
+}
 function activeNode(){let node=SCENARIO[state.nodeId];while(node?.condition&&!state.flags[node.condition]){state.nodeId=node.next;node=SCENARIO[state.nodeId]}return node}
 function resolveNodeText(node){
   if(!node.variants)return node.text||"";
@@ -67,7 +79,75 @@ function resolveNodeText(node){
   return variant?.text??node.text??"";
 }
 function prepareSpecial(node){state.applied||=[];const first=!state.applied.includes(state.nodeId);if(first&&node.meta)applyEffects(state,node.meta);if(first&&node.effects)applyEffects(state,node.effects);if(first)state.applied.push(state.nodeId);setSceneAudio(node);return first}
-function updateHud(){document.querySelector("#day").textContent=state.day;document.querySelector("#period").textContent=state.period;document.querySelector("#event").textContent=EVENTS[state.eventId]||"";document.querySelector("#progress").textContent=`${state.progress}%`;document.querySelector("#progress-bar").style.width=`${state.progress}%`}
+function previousDialogue(){
+  const currentId=state.nodeId==="ending_feedback"
+    ? `${state.nodeId}:${state.feedbackPage??0}`
+    : state.nodeId;
+  const lines=(state.backlog??[]).filter(entry=>entry.text?.trim()&&!SCENARIO[entry.nodeId]?.choices);
+  if(lines.at(-1)?.nodeId===currentId)lines.pop();
+  return lines;
+}
+function updateHud(){
+  document.querySelector("#day").textContent=state.day;
+  document.querySelector("#period").textContent=state.period;
+  document.querySelector("#event").textContent=EVENTS[state.eventId]||"";
+  document.querySelector("#progress").textContent=`${state.progress}%`;
+  document.querySelector("#progress-bar").style.width=`${state.progress}%`;
+  document.querySelector("#review-dialogue").disabled=previousDialogue().length===0;
+}
+function openDialogueReview(){
+  const lines=previousDialogue();
+  if(!lines.length||document.querySelector("#dialogue-review"))return;
+  let index=lines.length-1;
+  app.insertAdjacentHTML("beforeend",`<dialog class="modal dialogue-review" id="dialogue-review" aria-labelledby="review-heading">
+    <h2 id="review-heading">前のセリフ</h2>
+    <div class="review-card" aria-live="polite">
+      <p class="review-position"></p>
+      <strong class="review-speaker"></strong>
+      <p class="review-text"></p>
+    </div>
+    <div class="modal-actions review-actions">
+      <button class="btn" id="review-previous">← 前へ</button>
+      <button class="btn" id="review-next">次へ →</button>
+      <button class="btn primary" id="review-close" autofocus>会話に戻る</button>
+    </div>
+  </dialog>`);
+  const dialog=document.querySelector("#dialogue-review");
+  const previous=dialog.querySelector("#review-previous");
+  const next=dialog.querySelector("#review-next");
+  const close=dialog.querySelector("#review-close");
+  const showLine=()=>{
+    const {speaker,text}=lines[index];
+    dialog.querySelector(".review-position").textContent=`${lines.length-index}つ前`;
+    dialog.querySelector(".review-speaker").textContent=speaker||"";
+    dialog.querySelector(".review-text").textContent=text;
+    previous.disabled=index===0;
+    next.disabled=index===lines.length-1;
+  };
+  const move=offset=>{
+    const target=index+offset;
+    if(target<0||target>=lines.length)return;
+    index=target;
+    showLine();
+    if(document.activeElement===previous&&previous.disabled)(next.disabled?close:next).focus();
+    if(document.activeElement===next&&next.disabled)(previous.disabled?close:previous).focus();
+  };
+  previous.onclick=()=>move(-1);
+  next.onclick=()=>move(1);
+  close.onclick=()=>dialog.close();
+  dialog.addEventListener("keydown",event=>{
+    if(event.key==="ArrowLeft"||event.key==="ArrowRight"){
+      event.preventDefault();
+      move(event.key==="ArrowLeft"?-1:1);
+    }
+  });
+  dialog.addEventListener("close",()=>{
+    dialog.remove();
+    document.querySelector("#review-dialogue")?.focus();
+  },{once:true});
+  showLine();
+  dialog.showModal();
+}
 function episodeProgressHTML(completed){
   const total=EPISODES.length;
   const days=[...new Set(EPISODES.map(([,episode])=>episode.day))];
@@ -162,6 +242,7 @@ function renderFeedback(node){
     state.backlog.push({speaker:speaker.name,text:pages[index],nodeId:pageId});
     if(state.backlog.length>500)state.backlog.shift();
   }
+  updateHud();
   stage.innerHTML=`${backgroundHTML("夕焼けの喫煙所")}
     <div class="character-layer">${characterHTML("breaker")}${characterHTML("takao")}</div>
     ${dialogueHTML(speaker,node)}`;
@@ -215,7 +296,12 @@ function renderAssetDev(){
 function exportData(){const blob=new Blob([JSON.stringify({format:"nexus-christmas-save",version:1,store:readStore(),meta:meta()},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`nexus-save-${Date.now()}.json`;a.click();URL.revokeObjectURL(a.href)}
 importer.onchange=async()=>{try{const data=JSON.parse(await importer.files[0].text());if(data.format!=="nexus-christmas-save"||data.version!==1||!data.store)throw Error();localStorage.setItem(KEY,JSON.stringify(data.store));if(data.meta)saveMeta(data.meta);toast("バックアップを復元しました");title()}catch{alert("このファイルは有効なNEXUSセーブデータではありません。") }finally{importer.value=""}};
 function playSE(type){if(settings.mute||!settings.se)return;try{audioCtx??=new AudioContext();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);const heavy=type==="explosion";o.type=heavy?"sawtooth":"sine";o.frequency.setValueAtTime(heavy?85:type==="burst"?170:420,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(heavy?28:220,audioCtx.currentTime+(heavy ? .7 : .18));g.gain.setValueAtTime(settings.se*(heavy ? .45 : .14),audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(heavy ? .75 : .2));o.start();o.stop(audioCtx.currentTime+(heavy ? .8 : .22))}catch{}}
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!document.querySelector("#modal")&&state&&document.querySelector(".dialogue")){document.querySelector("#stage")?.click()}if(/^[1-4]$/.test(e.key)){document.querySelectorAll(".choice")[+e.key-1]?.click()}});
+document.addEventListener("keydown",e=>{
+  if(document.querySelector("#modal, #dialogue-review[open]")||e.defaultPrevented)return;
+  if(e.target.closest("button,input,select,textarea,[contenteditable]"))return;
+  if(e.key==="Enter"&&state&&document.querySelector(".dialogue"))document.querySelector("#stage")?.click();
+  if(/^[1-4]$/.test(e.key))document.querySelectorAll(".choice")[+e.key-1]?.click();
+});
 
 try{settings={...settings,...JSON.parse(localStorage.getItem("nexus-settings"))}}catch{}
 await loadAssets(); if(new URLSearchParams(location.search).has("assets"))renderAssetDev();else title();

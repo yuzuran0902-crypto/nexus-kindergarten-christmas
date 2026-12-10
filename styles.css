@@ -87,3 +87,20 @@ button,input,select{font:inherit} button{cursor:pointer} button:focus-visible,in
   overflow: auto;
 }
 .letter-controls { position: static; }
+
+.game-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.game-controls .icon-btn { padding-inline: 10px; font-size: .82rem; white-space: nowrap; }
+.game-controls .icon-btn:disabled { opacity: .52; cursor: default; }
+.dialogue-review { color: var(--ink); border: 0; }
+.dialogue-review::backdrop { background: #071d19d9; }
+.review-card {
+  padding: 14px 18px;
+  border: 2px solid #d9cfb4;
+  border-radius: 16px;
+  background: #fffdf5;
+}
+.review-position { color: #435e53; margin: 0 0 6px; font-size: .85rem; }
+.review-speaker { color: var(--berry); }
+.review-speaker:empty { display: none; }
+.review-text { margin: 8px 0 0; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
+.review-actions { gap: 8px; }
