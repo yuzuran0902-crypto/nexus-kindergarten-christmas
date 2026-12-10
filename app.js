@@ -119,7 +119,7 @@ function renderNode(){
   updateHud();setSceneAudio(node);
   const stage=document.querySelector("#stage");stage.classList.toggle("shake",!!node.shake&&!settings.reducedMotion);if(node.shake)setTimeout(()=>stage.classList.remove("shake"),600);if(node.se)playSE(node.se);
   const bg=node.bg||state.currentBg||"年中組教室";state.currentBg=bg;const chars=node.chars||state.currentChars||[];state.currentChars=chars;
-  stage.innerHTML=`${backgroundHTML(bg)}<div class="character-layer">${chars.map(characterHTML).join("")}</div>${problemHTML()}${node.choices?choicesHTML(node):dialogueHTML(speaker,node)}`;
+  stage.innerHTML=`${backgroundHTML(bg)}<div class="character-layer">${chars.map(characterHTML).join("")}</div>${node.hideProblemPanel?"":problemHTML()}${node.choices?choicesHTML(node):dialogueHTML(speaker,node)}`;
   stage.onclick=e=>{if(e.target.closest(".problem-panel"))return;const choice=e.target.closest(".choice");if(choice)return choose(node,choice.dataset.id);if(!node.choices)advance(node)};
   if(!node.choices)startTyping(nodeText);
   persist();

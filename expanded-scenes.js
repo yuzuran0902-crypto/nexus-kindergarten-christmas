@@ -142,7 +142,7 @@ export const EXPANDED_SCENES={
     line("obenjo","好きな味噌は〜？",{anonymousSpeaker:true}),
     line("player","えっと、どっちから答えたらいい？"),
     line("narrator","二人は顔を見合わせて笑うと、先に教室へ駆けていった。",{chars:[]})
-  ],"tr_to_classroom",{bg:"幼稚園の廊下",chars:[{id:"volde",anonymous:true},{id:"obenjo",anonymous:true}]}),
+  ],"tr_to_classroom",{bg:"幼稚園の廊下",chars:[{id:"volde",anonymous:true},{id:"obenjo",anonymous:true}],hideProblemPanel:true}),
   c1_okuba_miso_snap:n("okuba","味噌と勝負してねえよ！ ぼるでちゃんまで話を長くするな！","c1_classroom_15"),
 
   ...sequence("c1_classroom",[
