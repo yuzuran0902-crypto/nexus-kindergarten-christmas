@@ -41,12 +41,12 @@ export const SCENES={
   cake_plan_correct:n("player","保護者から了承の返信が届いた。明日の持ち物も、もう一度確認してくれるそうだ。","craft_01",{thought:true,effects:{progress:5}}),
   cake_plan_wrong:n("player","保護者から、確認しておきますと返信が届いた。","craft_01",{thought:true,effects:{progress:2}}),
 
-  craft_01:n("yamaken","折り紙、モール、紙の星。","craft_01b",{bg:"工作中の教室",chars:["yamaken","okuba","volde"],meta:{eventId:"craft",period:"午前"}}),
+  craft_01:n("yamaken","折り紙、モール、紙の星。","craft_01b",{bg:"工作中の教室",chars:["yamaken","okuba","obenjo"],meta:{eventId:"craft",period:"午前"}}),
   craft_01b:n("yamaken","好きなものから作ってみよう。わからないときは呼んでね。","craft_02"),
   craft_02:n("okuba","星の角がそろわない……。もう一回やる。","craft_03"),
-  craft_03:n("volde","おっ、星の角が左に全員集合〜！","craft_03b"),
-  craft_03b:n("volde","写真撮っていい？ 直したらこの変な形もう見られないじゃん！","craft_okuba_photo_snap"),
-  craft_okuba_photo_snap:n("okuba","撮るな！ まだ完成してないって見たらわかるだろ！","craft_04"),
+  craft_03:n("obenjo","奥歯くんの星、角がぜんぶ左向いてるね〜！","craft_03b"),
+  craft_03b:n("obenjo","目をつけてもいい？ みんなで左見てるみたいにしたい！","craft_okuba_photo_snap"),
+  craft_okuba_photo_snap:n("okuba","目は描くな！ まだ完成してないって見たらわかるだろ！","craft_04"),
   craft_04:n("teaver","星ってサッカーボールにもついてるよね、それで昨日の試合がね、それから恋バナなんだけど——","craft_choice",{chars:["teaver","katana","obenjo"]}),
   craft_choice:c("player","みんなの作業が少しずつ止まっている。どうしよう。",[
     {id:"craft_listen",label:"奥歯くんの気持ちを聞いて、作業を小さく分ける",next:"craft_okuba",effects:{problem:{okuba:-12},progress:8},evaluate:{target:"okuba",points:{"個別対応力":3,"共感力":3,"忍耐力":2},tags:["okuba_listened"]}},

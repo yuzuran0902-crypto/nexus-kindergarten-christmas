@@ -150,7 +150,7 @@ export const EXPANDED_SCENES={
     line("breaker","ほら、みんな挨拶してー。"),
     line("teaver","ティーバーです！ サッカーが好き！"),
     line("teaver","あと恋バナも好き！ どっちの話から聞く？"),
-    line("volde","はい出た！ ティーバーちゃんの自己紹介、今日中に終わるかな〜？"),
+    line("obenjo","ティーバーちゃん、どっちも話したらお昼になっちゃうよ〜！"),
     line("okuba","奥歯。お菓子が好き。"),
     line("obenjo","奥歯くん、怒るの早いけど棚が壊れたらすぐ直してくれるよ〜。"),
     line("okuba","怒ってない。今のは補足が長いって思っただけ。"),
@@ -159,11 +159,11 @@ export const EXPANDED_SCENES={
     line("obenjo","おべんじょです〜。好きな味噌は赤味噌です〜。"),
     line("okuba","名前だけでいいって。"),
     line("obenjo","じゃあ、味噌が好きなおべんじょです〜。"),
-    line("volde","あはは！ 奥歯くんの注意、味噌に負けた〜！"),
+    line("obenjo","名前も味噌も言えた！ 味噌の勝ちだね〜！"),
     line("katana","カタナです。"),
     line("breaker","好きな遊びも言える？"),
     line("katana","刀は持ってないよ。"),
-    line("volde","遊びの話。聞いてた？"),
+    line("obenjo","遊びの話だよ〜。刀じゃなくてもいいんだよ。"),
     line("katana","聞いてたけど、刀の話かと思った。まあいいや。"),
     line("ham","ハムです。よろしくお願いします。"),
     line("teaver","ハムくん、宮城県から毎日歩いてくるんだよ！"),
@@ -180,7 +180,7 @@ export const EXPANDED_SCENES={
     line("hustler","ハスラー。プログラムならだいたい作れる。"),
     line("akane","工作も得意？"),
     line("hustler","同じ紙を何枚も切るのは興味ない。"),
-    line("volde","いいね〜！ 紙一枚切るところから自動化するお金持ち！"),
+    line("obenjo","紙切る機械も作れるの？ じゃあ私のぶんも切って〜！"),
     line("hustler","必要なら機械を作る。そっちの方が速い。"),
     line("akane","あかねです。今日は椅子と名札を準備しました。"),
     line("breaker","行事の順番も、あかねくんが一緒に確認してくれたよ。"),
@@ -189,7 +189,7 @@ export const EXPANDED_SCENES={
     line("player","この歳でも、役割みたいなのってあるんだなぁ。",{thought:true}),
     line("breaker","質問はあとでね。まず教室を案内してもらおう。"),
     line("okuba","ぼくがやる。工作の棚は触る前に声かけて。崩れるから。"),
-    line("volde","棚の先生だ〜！ 昨日ここ崩した人の説明は説得力あるねぇ！"),
+    line("obenjo","奥歯くん、昨日ここ崩してたもんね〜！ どこが危ないか一番くわしいよね！"),
     line("okuba","ぼくが直したんだぞ！ 崩したとこだけ覚えてんな！"),
     line("ham","重い箱は下に置いたよ。落ちたら危ないから。"),
     line("player","ハムくん、運ぶのを手伝おうか？"),
@@ -329,7 +329,7 @@ export const EXPANDED_SCENES={
     line("hustler","要件が明確なら、分担表を作る。"),
     line("akane","分担表ができたら、輪飾りもお願い。"),
     line("hustler","同じ輪をつなぐだけなら、誰かに任せたい。"),
-    line("volde","あはは！ 輪飾りって言った瞬間に電源切れたじゃん！"),
+    line("obenjo","あれ〜？ 輪飾りって言ったらハスラーくん止まっちゃった！"),
     line("hustler","LEDを動かすならやる。単純作業とは別。"),
     line("toshi","去年、僕たちは折り目を先に全部つけてから切ったよ。"),
     line("maeda","前田くんの折り目は、なぜか全部ギャグの顔になったけどね。"),
@@ -368,7 +368,7 @@ export const EXPANDED_SCENES={
     line("akane","うん。道具もここに置いておくね。")
   ],"craft_01",{chars:["hustler","akane","okuba"]}),
 
-  craft_volde_windup:n("volde","はい注目〜！ 奥歯くんの星だけ何回折り直すか、数えてる人いる？","craft_explosion",{chars:["volde","okuba","children"]}),
+  craft_volde_windup:n("obenjo","奥歯くん、星は何回折り直したの〜？ 私の味噌の家はもう完成したよ！","craft_explosion",{chars:["obenjo","okuba","children"]}),
 
   ...sequence("c3_after",[
     line("narrator","大きな音のあと、教室の手が一斉に止まった。"),
@@ -440,7 +440,7 @@ export const EXPANDED_SCENES={
   ...sequence("c4_lunch",[
     line("narrator","店を出たあと、ハスラーくんは伝票の数字を何度も見直していた。"),
     line("hustler","見間違えた原因は、桁区切りを最後まで確認しなかったこと。"),
-    line("volde","あはは！ 次は値段を読み上げる機械から作ろうね〜！"),
+    line("obenjo","ハスラーくん、次は値段をしゃべる機械を作って〜！"),
     line("hustler","一回の読み間違いで、能力全体を評価しないで。"),
     line("player","次に同じことを防ぐなら、どうする？"),
     line("hustler","注文前に声に出して読む。高額なら先生にも確認する。"),
@@ -582,10 +582,10 @@ export const EXPANDED_SCENES={
   ],"decorate_01"),
 
   ...sequence("decorate_tension",[
-    line("narrator","奥歯くんが並べた星を、ぼるでちゃんが端から貼り直し始めた。",{chars:["okuba","volde","katana","chigero","maeda"]}),
+    line("narrator","奥歯くんが並べた星を、ぼるでちゃんが端から貼り直し始めた。",{chars:["okuba","volde","obenjo","katana","chigero"]}),
     line("okuba","待って！ そこは入口から見えるように並べたんだよ！"),
-    line("volde","赤ばっかり！ 奥歯くんのツリーは信号ずーっと赤だね！"),
-    line("okuba","信号じゃねえよ！ 笑いながら勝手にはがすな！！",{se:"explosion",shake:true}),
+    line("obenjo","赤ばっかり！ 奥歯くんのツリーは信号ずーっと赤だね〜！"),
+    line("okuba","信号じゃねえよ！ ぼるでちゃんも勝手にはがすな！！",{se:"explosion",shake:true}),
     line("katana","その星、こっちのリボンにつけるんだっけ？"),
     line("player","待って、まだ貼らないで。えっと……どこまで貼ったっけ？"),
     line("narrator","{playerName}ははがれた星を両手で受け止めた。誰に声をかけるか決めないと。")
@@ -635,7 +635,7 @@ export const EXPANDED_SCENES={
     line("ham","強く投げすぎないようにする。"),
     line("katana","ボールが来たら、先に向かっていけばいい？"),
     line("akane","うん。でも周りを一回見てからね。"),
-    line("volde","奥歯くん、走る前からもう勝った顔してる！ 得点表に先に丸つけとく？"),
+    line("obenjo","奥歯くん、もう勝ったみたいな顔してるね〜！ 得点表に丸つけとく？"),
     line("player","ぼるでちゃんは不安そうに、靴の先を見ている。",{thought:true}),
     line("player","得意じゃなくても、声や作戦で参加できるよ。"),
     line("volde","じゃあ相手の配置見る。空いてる場所ならわかるし。"),
@@ -644,7 +644,8 @@ export const EXPANDED_SCENES={
     line("narrator","明るい音楽と一緒に、園児たちが大きく腕を回した。")
   ],"sports_01",{bg:"園庭または体育館",chars:["children","takao"],bgm:"sports",ambient:"gym"}),
 
-  sports_okuba_score_snap:n("okuba","つけるな！ 勝った顔ってなんだよ！ 普通に立ってるだけだろ！","c7_before_08"),
+  sports_okuba_score_snap:n("okuba","つけるな！ 勝った顔ってなんだよ！ 普通に立ってるだけだろ！","sports_volde_nerves"),
+  sports_volde_nerves:n("volde","そもそも、走るのが速い人だけで決まらないよね？","c7_before_08"),
 
   ...sequence("sports_akane_load",[
     line("katana","あかねくん、こっちの列で合ってる？"),
