@@ -218,7 +218,7 @@ export const SCENES={
   party_03:n("player","この煙草の匂いはブレーカー先生だ。声だけじゃ絶対わからなかった。","party_04",{thought:true}),
   party_04:n("akane","サンタさん、これプレゼント！","party_05",{chars:["akane","santa"]}),
   party_05:n("narrator","箱の中にはアイコスが入っていた。サンタさんは心からうれしそうに笑った。","party_akane_realization"),
-  party_akane_realization:n("player","よく考えたら、園児の中であかねくんだけ最初から先生だって気づいてたのか。","party_06",{thought:true}),
+  party_akane_realization:n("narrator","あかねくんは何も言わず、みんなの列に戻った。","party_06",{chars:["children","santa"]}),
   party_06:n("santa","では、ケーキをいただこう。","party_07"),
   party_07:n("narrator","サンタさんは笑顔で一口食べた。\n\nしばらく動かない。\n\n笑顔が消えた。","party_08"),
   party_08:n("santa","……っ、げほっ！","fight_01",{se:"cough",meta:{eventId:"fight"}}),
