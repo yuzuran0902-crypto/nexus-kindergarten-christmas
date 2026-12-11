@@ -1296,6 +1296,20 @@ export function buildScenario(baseScenes){
   for(const [bg,ids] of Object.entries(sceneLocations)){
     for(const id of ids)merged[id]={...merged[id],bg};
   }
+  const momoExpressions={
+    normal:["work_craft_intro_02","work_snack_03"],
+    happy:["start_intro_05","c1_arrival_09","c6_morning_04","work_decor_morning_01","final_before_17","final_before_18"],
+    surprised:["calpis_cloth"],
+    thinking:["c8_before_03","work_party_intro_01"],
+    troubled:["work_calpis_rescue","work_fight_safety"]
+  };
+  for(const [expression,ids] of Object.entries(momoExpressions)){
+    for(const id of ids)merged[id]={...merged[id],expression};
+  }
+  merged.calpis_03={...merged.calpis_03,chars:[{id:"momo",expression:"troubled"},"obenjo","okuba"]};
+  merged.work_fight_drama={...merged.work_fight_drama,
+    chars:["teaver","volde",{id:"momo",expression:"surprised"}]};
+  merged.work_final_return={...merged.work_final_return,chars:["breaker",{id:"momo",expression:"happy"}]};
   const takaoExpressions={
     happy:["smoking1_02","work_hats_reply","work_interlude_05","interlude_08","c8_after_06","ending_takao"],
     surprised:["c6_after_04"],
@@ -1345,6 +1359,11 @@ export function buildScenario(baseScenes){
     chars:[{id:"yamaken",expression:"surprised"},"obenjo"]};
   merged.work_craft_intro_05={...merged.work_craft_intro_05,
     chars:[{id:"yamaken",expression:"troubled"},"obenjo"]};
+  for(const [id,expression] of [
+    ["work_craft_intro_03","normal"],["work_craft_intro_04","surprised"],["work_craft_intro_05","troubled"]
+  ]){
+    merged[id]={...merged[id],chars:[...merged[id].chars,{id:"momo",expression}]};
+  }
   merged.c3_after_01={...merged.c3_after_01,
     chars:[{id:"yamaken",expression:"surprised"}]};
   const maedaExpressions={

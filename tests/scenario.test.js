@@ -434,3 +434,12 @@ test("たかお先生の表情は初対面、放課後の冗談、照明の調�
   assert.equal(scenario.fight_led_takao.expression,"thinking");
   assert.deepEqual(scenario.fight_led_player.chars[1],{id:"takao",expression:"thinking"});
 });
+
+test("ももさんは工作とカルピス事件の前後で表情を切り替える",()=>{
+  assert.equal(scenario.start_intro_05.expression,"happy");
+  assert.deepEqual(scenario.work_craft_intro_04.chars.at(-1),{id:"momo",expression:"surprised"});
+  assert.equal(scenario.calpis_cloth.expression,"surprised");
+  assert.deepEqual(scenario.calpis_03.chars[0],{id:"momo",expression:"troubled"});
+  assert.equal(scenario.work_party_intro_01.expression,"thinking");
+  assert.equal(scenario.final_before_17.expression,"happy");
+});
