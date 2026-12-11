@@ -476,3 +476,17 @@ test("血反吐ちゃんは状況確認と仲裁で表情を変え、支援の�
     assert.equal(shift.rolls["senior:wall"].adjustedRate,.85);
   }
 });
+
+test("としくんの表情は支援の結果に応じて変わり、基本成功率の補正は従来どおり",()=>{
+  for(const success of [true,false]){
+    const state=createState(42),shift=openShift(state,"decorate");
+    shift.available=2;
+    assign(shift,{wall:"okuba",hang:"ham"});
+    assert.ok(startShift(state,shift));
+    shift.rolls["senior:wall"]={success,specificSuccess:true,adjustedRate:.85};
+    assert.ok(advanceShift(state,shift,"senior:toshi:wall"));
+    assert.ok(shift.log.some(line=>line.speaker==="toshi"&&line.expression==="confident"));
+    assert.equal(shift.log.find(line=>line.portrait?.id==="toshi").portrait.expression,success?"happy":"surprised");
+    assert.equal(shift.rolls["senior:wall"].adjustedRate,.85);
+  }
+});

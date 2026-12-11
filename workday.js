@@ -491,7 +491,7 @@ export function advanceShift(state,shift,key){
     const specific=relevant.map(([,i])=>i.id).find(id=>id==="obenjo"||id==="katana");
     effective=rand(shift,"senior:"+b,{baseRate:.45,support:a,specific}).success;
     const [,request,success,fail]=seniorWork[b][a];
-    let expression="normal";
+    let expression=a==="toshi"?"confident":"normal";
     if(a==="chigero"){
       const arguing=relevant.some(([,incident])=>incident.kind==="tease"||incident.kind==="pair");
       expression=b==="hang"?"confident":arguing?"scolding":"thinking";
@@ -504,7 +504,9 @@ export function advanceShift(state,shift,key){
         say("volde","えっ、としさん今のもう一回言って！","embarrassed")
       );
     }
-    shift.log.push(say(job.owner,effective?success:fail));
+    const outcome=say(job.owner,effective?success:fail);
+    if(a==="toshi")outcome.portrait={id:"toshi",expression:effective?"happy":"surprised"};
+    shift.log.push(outcome);
     if(effective){
       for(const [key] of relevant)delete shift.issues[key];
       job.boost=1;

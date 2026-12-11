@@ -1053,7 +1053,7 @@ function integrateWorkday(scenes){
   Object.assign(scenes,WORKDAY_SCENES);
   const next={
     tr_day1_morning:"start_intro_01",tr_to_classroom:"start_class_01",
-    older_recess_23:"older_recess_28",older_free_07:"older_free_18",older_free_22:"older_free_24",
+    older_recess_23:"older_recess_28",older_free_10:"older_free_18",older_free_22:"older_free_24",
     tr_cake_plan:"work_cake_plan_01",tr_craft:"work_craft_intro_01",
     tr_snack:"work_snack_01",calpis_02:"calpis_cloth",calpis_together:"work_restaurant_intro",
     calpis_self:"work_restaurant_intro",calpis_ham:"work_restaurant_intro",calpis_scold_04:"work_restaurant_intro",
@@ -1272,6 +1272,14 @@ export function buildScenario(baseScenes){
     awkward:["older_recess_23"]
   };
   for(const [expression,ids] of Object.entries(chigeroExpressions)){
+    for(const id of ids)merged[id]={...merged[id],expression};
+  }
+  const toshiExpressions={
+    thinking:["older_free_08","c6_arrival_06"],
+    confident:["older_free_10","older_toshi_result"],
+    kind:["older_free_22","older_farewell_02","older_toshi_result_03"]
+  };
+  for(const [expression,ids] of Object.entries(toshiExpressions)){
     for(const id of ids)merged[id]={...merged[id],expression};
   }
   const hamExpressions={

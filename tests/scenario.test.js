@@ -341,3 +341,13 @@ test("血反吐ちゃんは普段の交流、自分の失敗談、年中組へ�
   assert.equal(support.check.support,"chigero");
   assert.equal(support.check.baseRate,.5);
 });
+
+test("としくんの相談、助言、励ましの表情が実際の進行に置かれる",()=>{
+  assert.equal(scenario.older_free_07.next,"older_free_08");
+  assert.equal(scenario.older_free_09.speaker,"player");
+  assert.equal(scenario.older_free_10.next,"older_free_18");
+  for(const [id,expression] of [["older_free_08","thinking"],["older_free_10","confident"],["older_free_22","kind"]]){
+    assert.equal(scenario[id].speaker,"toshi",id);
+    assert.equal(scenario[id].expression,expression,id);
+  }
+});
