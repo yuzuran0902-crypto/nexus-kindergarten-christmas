@@ -4,7 +4,7 @@ import {createState, CHILDREN} from "../engine.js";
 import {SCENES} from "../game-data.js";
 import {buildScenario} from "../expanded-scenes.js";
 import {contactFamilies,openShift,setJob,startShift,shiftOptions,advanceShift,openMatch,playMatch,handlePants,
-  ROSTER,SHIFT,FINAL_CHOICES,openFinalResponse,respondFinal,dialoguePages,staffConversation,matchField,matchPlayLabel} from "../workday.js";
+  ROSTER,SHIFT,finalOptions,openFinalResponse,respondFinal,dialoguePages,staffConversation,matchField,matchPlayLabel} from "../workday.js";
 
 const game=buildScenario(SCENES);
 const progress=(shift,id)=>shift.jobs.find(job=>job.id===id).count;
@@ -118,7 +118,7 @@ test("名簿で分かる得意分野を使うと輪飾りの停止を避けら�
   const state=createState(2),shift=openShift(state,"craft");
   assign(shift,{stars:"katana",rings:"teaver",stage:"volde",boxes:"ham"});
   startShift(state,shift);
-  assert.ok(shift.log.some(line=>line.speaker==="teaver"&&line.text.includes("社長")));
+  assert.ok(shift.log.some(line=>line.speaker==="teaver"&&line.text.includes("靴下")));
   assert.ok(progress(shift,"rings")>0);
   const other=createState(2),bored=openShift(other,"craft");
   assign(bored,{stars:"katana",rings:"hustler",stage:"volde",boxes:"ham"});
@@ -172,27 +172,38 @@ test("巨大な星を選んだ場合だけ翌日の加工と本番の発光へ�
   assert.equal(game.work_star_flash.condition,"starMount");
 });
 
-test("最後の対応は全120通りの順序で三回で終わり、途中ロードでも選択と評価が残る",()=>{
+test("最後の対応は表示される全経路で三手で終わり、途中ロードでも選択と評価が残る",()=>{
   let paths=0;
-  const keys=Object.keys(FINAL_CHOICES);
-  for(const a of keys)for(const b of keys.filter(key=>key!==a))for(const c of keys.filter(key=>key!==a&&key!==b)){
-    const state=createState(8),round=openFinalResponse(state);
-    respondFinal(state,round,a);
-    const restored=JSON.parse(JSON.stringify(state)),resumed=openFinalResponse(restored);
-    assert.deepEqual(resumed,round);
-    respondFinal(restored,resumed,b);respondFinal(restored,resumed,c);
-    assert.equal(resumed.left,0);
-    assert.equal(restored.records.length,3);
-    assert.equal(respondFinal(restored,resumed,a),false);
-    assert.match(resumed.log.at(-1).text,/サンタさんが椅子から立ち上がった/);
-    paths++;
+  function walk(state){
+    const round=openFinalResponse(state);
+    if(!round.left){
+      assert.equal(state.records.length,3);
+      assert.match(round.log.at(-1).text,/サンタさんが椅子から立ち上がった/);
+      paths++;
+      return;
+    }
+    assert.ok(finalOptions(round).length>0);
+    for(const [choice] of finalOptions(round)){
+      const saved=JSON.parse(JSON.stringify(state));
+      const resumed=openFinalResponse(saved);
+      assert.deepEqual(resumed,round);
+      assert.ok(respondFinal(saved,resumed,choice));
+      walk(saved);
+    }
   }
-  assert.equal(paths,120);
+  walk(createState(8));
+  assert.ok(paths>60);
+  const state=createState(8),round=openFinalResponse(state);
+  assert.ok(respondFinal(state,round,"okuba"));
+  assert.equal(finalOptions(round).find(([id])=>id==="volde")[1],"ぼるでちゃんにも話を聞く");
   assert.equal(game.work_final_response.next,"fight_santa_stands");
 });
 
 test("ページ分割は意味のある区切りで二つの句読点に収め、作者指定の強調表記を保つ",()=>{
   assert.deepEqual(dialoguePages("ここ、棚だよ。そこは、机。覚えといて。"),["ここ、棚だよ。","そこは、机。","覚えといて。"]);
+  assert.deepEqual(dialoguePages("ハムです。箱、ここ置いとくね。"),["ハムです。","箱、ここ置いとくね。"]);
+  assert.deepEqual(dialoguePages("冷えるまで、扉は開けないでよ。"),["冷えるまで、扉は開けないでよ。"]);
+  assert.deepEqual(dialoguePages("「赤、赤、赤！」って言ってた。次は白。"),["「赤、赤、赤！」って言ってた。","次は白。"]);
   assert.deepEqual(dialoguePages("浸透圧もわかんないわけ！？！？"),["浸透圧もわかんないわけ！？！？"]);
   assert.ok(staffConversation(createState(4)).every(line=>["breaker","takao"].includes(line.speaker)));
 });
@@ -268,6 +279,7 @@ test("作業時間の変更は旧版の途中セーブにも一度だけ足さ�
   assert.equal(craft.left*SHIFT.craft.stepMinutes,60);
   assert.equal(openShift(state,"decorate").left*SHIFT.decorate.stepMinutes,60);
   assert.equal(openShift(state,"party").left,4);
+  assert.equal(openShift(state,"party").left*SHIFT.party.stepMinutes,40);
   delete craft.turnLimit;
   Object.assign(craft,{turn:3,left:2,phase:"work"});
   assert.equal(openShift(state,"craft").left,3);
@@ -295,7 +307,7 @@ test("奥歯くんとぼるでちゃんを組ませると、係や担当・補�
     decorate:{wall:"akane",hang:"ham"},
     party:{show:"teaver"}
   };
-  for(const [id,jobIds] of Object.entries({craft:["stars","rings","stage","boxes"],decorate:["wall","hang"],party:["kitchen"]})){
+  for(const [id,jobIds] of Object.entries({craft:["stars","rings","stage","boxes"],decorate:["wall","hang"]})){
     for(const jobId of jobIds)for(const lead of id==="party"?["okuba"]:["okuba","volde"]){
       const state=createState(42),shift=openShift(state,id);
       assign(shift,id==="party"?plans.party:{...plans[id],[jobId]:lead});
@@ -330,4 +342,52 @@ test("ズボン事件は試合中に一度だけ起き、取った対応が着�
     assert.equal(match.log.some(line=>line.text.includes("試合後")),action==="after");
     assert.equal(Boolean(state.flags.akaneWork),action==="akane");
   }
+});
+
+test("工作の七組に固有の掛け合いがあり、保存しても同じ係では繰り返さない",()=>{
+  const cases=[
+    ["stage","okuba","obenjo","切れ端"],
+    ["rings","okuba","katana","押さえてて"],
+    ["stage","obenjo","volde","その色"],
+    ["rings","katana","volde","どこまで"],
+    ["rings","teaver","volde","寝たふり"],
+    ["stage","hustler","obenjo","紙がもうない"],
+    ["boxes","ham","akane","箱の名前"]
+  ];
+  for(const [job,lead,helper,text] of cases){
+    let seen=false;
+    for(let seed=1;seed<50&&!seen;seed++){
+      const state=createState(seed),shift=openShift(state,"craft");
+      const owners=CHILDREN.filter(child=>child!==lead&&child!==helper);
+      for(const task of shift.jobs)setJob(shift,task.id,"owner",task.id===job?lead:owners.shift());
+      assert.ok(setJob(shift,job,"helper",helper));
+      assert.ok(startShift(state,shift));
+      for(let turn=0;turn<6;turn++){
+        if(shift.log.some(line=>line.text.includes(text))){
+          const saved=JSON.parse(JSON.stringify(state)),resumed=openShift(saved,"craft");
+          if(resumed.phase==="work"){
+            advanceShift(saved,resumed,"wait");
+            assert.ok(!resumed.log.some(line=>line.text.includes(text)));
+          }
+          seen=true;
+          break;
+        }
+        if(shift.phase!=="work")break;
+        const issue=Object.keys(shift.issues).find(id=>id.endsWith(":"+job));
+        advanceShift(state,shift,issue?"fix:"+issue:"wait");
+      }
+    }
+    assert.ok(seen,lead+"/"+helper);
+  }
+});
+
+test("準備が遅れても開演へ進める。先生へ預けた作業は完了扱いにしない",()=>{
+  const state=createState(4),shift=openShift(state,"party");
+  assert.ok(startShift(state,shift));
+  assert.equal(shift.left,4);
+  assert.ok(advanceShift(state,shift,"delegate:gift"));
+  while(shift.phase==="work")advanceShift(state,shift,"wait");
+  assert.ok(shift.result.handoff.includes("プレゼント台と客席を準備"));
+  assert.notEqual(progress(shift,"gift"),3);
+  assert.equal(state.flags.starFinished,undefined);
 });

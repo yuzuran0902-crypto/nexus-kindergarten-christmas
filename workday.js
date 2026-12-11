@@ -13,8 +13,8 @@ export const SHIFT={
     task("wall","入口に星と輪飾りをつける",8,"make"),task("lights","LEDの試験点灯",3,"tech","hustler"),
     task("hang","舞台と客席に飾りを運ぶ",3,"carry")
   ]},
-  party:{title:"開演までの最終準備",minutes:4,stepMinutes:1,jobs:[
-    task("kitchen","調理台とボウルを用意",3,"cook","okuba"),
+  party:{title:"開演までの最終準備",minutes:40,stepMinutes:10,jobs:[
+    task("kitchen","ケーキを仕込む",3,"cook","okuba"),
     task("lights","たかお先生とLEDを最終確認",4,"tech","hustler"),
     task("gift","プレゼント台と客席を準備",3,"plan","akane"),
     task("show","出し物の立ち位置と道具を準備",3,"welcome")
@@ -73,6 +73,7 @@ export function openShift(state,id){
   const decor=shifts.decorate;
   const planReady=state.flags.performance?1:0;
   const carry=id==="party"?{
+    kitchen:3,
     lights:decor?.result?byId(decor,"lights").count+(byId(decor,"lights").count===3&&!state.flags.starMount?1:0):0,
     show:planReady+(decor?.result&&byId(decor,"hang").count===3?1:0)
   }:id==="decorate"&&state.flags.starStencil?{wall:Math.min(1,available)}:{};
@@ -126,6 +127,23 @@ const PAIR_LINES={
   hang:["その箱ごと舞台に出すの？ 余興は引っ越しでーす！","置く場所を探してる途中だ！ 出すわけないだろ！"],
   kitchen:["そのボウルの場所、奥歯シェフの指定席ですか〜？","その場所じゃないと手が届かないんだよ。そこ戻して！"]
 };
+const WORK_PAIRS=[
+  {kids:["okuba","obenjo"],jobs:["stars","rings","stage"],lines:[
+    ["obenjo","切れ端も貼っていい？ こっち、まだ何もないよ。"],["okuba","表に貼る分は揃えたい。裏は好きにしていいよ。"]]},
+  {kids:["okuba","katana"],jobs:["stars","rings"],lines:[
+    ["katana","押さえててって、こっち？"],["okuba","そう。そこ押さえてくれたらきれいに切れる。"]],boost:1},
+  {kids:["obenjo","volde"],jobs:["stars","rings","stage"],lines:[
+    ["volde","その色いいじゃん。私が選んだって言ってもいい？"],["obenjo","いいよ〜！ ぼるでちゃんが貼るなら！"]]},
+  {kids:["katana","volde"],jobs:["stars","rings","wall"],lines:[
+    ["volde","カタナちゃん、どこまでできた？"],["katana","あと一個。今聞かれたから何個目だったか忘れた。"],["volde","じゃあ数えるのは私ね。手は止めないで。"]],boost:1},
+  {kids:["teaver","volde"],jobs:["stars","rings","stage","wall"],lines:[
+    ["teaver","ドラマでさ、寝たふりしたままお腹が鳴ったの！"],["volde","続き教えて！ ……いま私、何枚切った？"]],boost:-1},
+  {kids:["hustler","obenjo"],jobs:["rings","stage"],lines:[
+    ["obenjo","紙がもうないよ〜！"],["hustler","半分に折ってから切ろう。一回で二枚できる。"],["obenjo","じゃあ色違いで二枚にしよ！"]],boost:1},
+  {kids:["ham","akane"],jobs:["boxes","hang","gift"],lines:[
+    ["akane","箱の名前はぼくが見る。ハムくんは一つずつ持ってきて。"],["ham","じゃあ戻るたびに聞くね。二人なら間違えなさそう。"]],boost:1}
+];
+
 function stepJob(state,shift,job){
   if(job.released||job.count>=job.target)return;
   if(shift.id==="party"&&job.id==="lights"&&state.flags.starMount&&shift.priority!=="lights")return;
@@ -148,7 +166,8 @@ function stepJob(state,shift,job){
     if(job.id==="boxes"&&team(job).includes("ham"))issue(shift,job,"ham","load","これも運ぶの？ うん。ぼくの箱はそのあとで。");
     if(team(job).includes("teaver")&&job.id!=="stage"){
       const activity={stars:"星の角は折ったよ！",rings:"輪飾りの端は押さえてるよ！",boxes:"こっちの箱は運んだよ！"};
-      shift.log.push(say("teaver","それでね、実は社長の娘だったの！ ……あ、"+activity[job.id]));
+      const chat={stars:"帰り道で白い猫見たよ。",rings:"今日の靴下、左右で柄が違った！",boxes:"お昼、何出るかな。"};
+      if(!team(job).includes("volde"))shift.log.push(say("teaver",chat[job.id]+" "+activity[job.id]));
       shift.used.teaverChat=true;
     }
   }
@@ -164,6 +183,13 @@ function stepJob(state,shift,job){
     state.flags.workJoke=true;
   }
   if(Object.values(shift.issues).some(i=>i.job===job.id))return;
+  const pair=WORK_PAIRS.find(entry=>entry.jobs.includes(job.id)&&entry.kids.every(id=>team(job).includes(id)));
+  if(pair&&!shift.used["team:"+job.id]){
+    shift.used["team:"+job.id]=true;
+    shift.log.push(...pair.lines.map(([speaker,text])=>say(speaker,text)));
+    job.boost=(job.boost??0)+(pair.boost??0);
+    if(pair.kids.includes("teaver"))state.flags.dramaDuo=true;
+  }
   if(job.id==="stage"&&shift.turn===1&&shift.priority!=="stage")return;
   const fit=team(job).filter(id=>id!==shift.resting).reduce((rating,id)=>
     rating+STRENGTHS[id][job.skill]*(job.owner===id?1:.5),0);
@@ -182,11 +208,11 @@ function tick(state,shift){
   shift.turn++;shift.left--;
   if(shift.id==="craft"&&shift.turn===2&&shift.used.teaverChat){
     const neighbor=shift.jobs.find(job=>job.count<job.target&&!team(job).includes("teaver")&&!Object.values(shift.issues).some(i=>i.job===job.id));
-    if(neighbor){
+    if(neighbor&&team(neighbor).includes("volde")){
       neighbor.boost=(neighbor.boost??0)-1;
       shift.log.push(say("narrator","隣の係までティーバーちゃんの話を聞き始めて、手が遅くなった。"));
       if(team(neighbor).includes("volde")){
-        shift.log.push(say("volde","で、社長の娘って最初の彼女とどういう関係？"),say("teaver","あ、それは先週の回！ あっちに置く分もやっとくね。"));
+        shift.log.push(say("volde","さっき話してたの、何のドラマ？"),say("teaver","帰りに教える！ 今はそこ押さえてて。"));
         state.flags.dramaDuo=true;
       }
     }
@@ -194,7 +220,7 @@ function tick(state,shift){
   if(shift.turn===2&&shift.id!=="party"){
     const ham=shift.jobs.find(j=>team(j).includes("ham")&&j.count<j.target);
     const akane=shift.jobs.find(j=>team(j).includes("akane")&&j.count<j.target);
-    if(ham&&akane&&!shift.resting){
+    if(ham&&akane&&ham!==akane&&!shift.resting){
       ham.boost=(ham.boost??0)-1;
       akane.boost=(akane.boost??0)-1;
       burden(state,"ham",7);burden(state,"akane",7);
@@ -256,6 +282,7 @@ export function startShift(state,shift){
     shift.log.push(say("volde","カタナちゃん、背が低いね〜〜。"),say("volde","あれ、カタナちゃんどこいった〜？ 見えな〜い。"),say("katana","ここにいるよ。下のリボンはこっちから届くし。"));
     shift.log.push(say("narrator",shift.layout==="集める"?"担当の子が入口の真ん中に飾りを集め始めた。":"担当の子が入口の左右に飾りを分け始めた。"));
     if(state.flags.starReuse)shift.log.push(say("narrator","昨日の巨大な星が舞台袖につかえた。横にしても先っぽが出る。"));
+    if(shift.rings>0&&!state.flags.starReuse)shift.log.push(say("akane","昨日の輪飾り、残ってたんだ。入口から見えるといいね。"));
     if(state.flags.starStencil)shift.log.push(say("obenjo","型で切った分、もう一枚貼っていい？ 窓に入る大きさだよ！"));
     if(state.flags.yamakenStars)shift.log.push(say("yamaken","昨日預かったのは折りかけの箱にあるよ。入口には、先にできている星を持っていこう。"));
   }
@@ -266,67 +293,58 @@ export function startShift(state,shift){
   if(shift.id!=="party")tick(state,shift);
   else shift.log.push(say("momo","前に済んだ準備はそのままで大丈夫。残ってるところから頼むね。"));
   const mismatches=shift.jobs.filter(j=>j.skill==="make"&&j.owner==="okuba"||j.skill==="make"&&j.owner==="hustler").length;
-  record(state,"shift-"+shift.id,"assignment","担当を割り振る",{"観察力":mismatches?1:2,"協調性":2});
+  if(shift.id!=="party")record(state,"shift-"+shift.id,"assignment","担当を割り振る",{"観察力":mismatches?1:2,"協調性":2});
   return true;
 }
 
 const responses={
-  giant:["一枚は一個と伝えて、窓用に八枚頼む","窓は一枚ずつ違う場所に貼るんだ。小さいのを八枚にして！","そっか、大きさじゃなくて貼る場所が八個なのね！"],
+  giant:["小さい星を作り直す","窓は一枚ずつ違う場所に貼るんだ。小さいのを八枚にして！","そっか、大きさじゃなくて貼る場所が八個なのね！"],
   wrong:["置き場所を見せる","こっちに一つだけ置いてみて。","あ、ここね。"],
-  fold:["紙を押さえる。はさみは奥歯くんのまま","角は押さえるから、切るところは任せた！","そこ、ずらさないでね。切るのはぼくがやる。"],
+  fold:["奥歯くんの紙を押さえる","角は押さえるから、切るところは任せた！","そこ、ずらさないでね。切るのはぼくがやる。"],
   bored:["作り方の仕組みを任せる","一気に貼れる方法、考えられる？","それなら、紙を先に端まで並べよう。"],
   load:["荷物を分けて休ませる","いったん箱置こう。残りは一箱ずつ運ぼうよ。","じゃあ、その前に水飲んでくる。"],
   chat:["次の合図を頼む","その話の続き、あとで聞くから合図お願い！","はーい！ 次の机、のり空いたよー！"],
   tease:["色の並びを決めてもらう","どこなら赤が見えやすい？ 指さしてくれる？","入口から右。ほら、そこに白が空いてる。"]
 };
 const PAIR_REPLIES={
-  stars:["奥歯くんが切って、ぼるでちゃんが型紙だけ出す","奥歯くんははさみ。ぼるでちゃんは次の型紙を渡すところまで。","了解。星の講評は後でね。"],
-  rings:["輪をつなぐ人と紙を切る人に分ける","奥歯くんがつなぐ。ぼるでちゃんは次の紙を切って。","じゃあ同じ幅に切っとく。小さい輪はあとで見せてね〜。"],
-  stage:["客席から見る係をぼるでちゃんに任せる","奥歯くんは今の位置で切って。ぼるでちゃんは客席から見て。","こっちなら全部見える。そこはもう動かさなくていいよ。"],
-  boxes:["奥歯くんが箱を持ち、ぼるでちゃんが空いた机を探す","箱は奥歯くん。次に空いた机を先に探してくれる？","窓側が空いてる！ 下は私も押さえようか？"],
-  hang:["運ぶ人と置き場所を見つける人に分ける","箱は奥歯くん。ぼるでちゃんは先に通れる場所を見て。","椅子の横、空いてる。こっちから行って。"],
+  stars:["切る係と型紙係に分ける","奥歯くんははさみ。ぼるでちゃんは次の型紙を渡すところまで。","了解。星の講評は後でね。"],
+  rings:["二人の作業を分ける","奥歯くんがつなぐ。ぼるでちゃんは次の紙を切って。","じゃあ同じ幅に切っとく。小さい輪はあとで見せてね〜。"],
+  stage:["ぼるでちゃんを客席へ回す","奥歯くんは今の位置で切って。ぼるでちゃんは客席から見て。","こっちなら全部見える。そこはもう動かさなくていいよ。"],
+  boxes:["ぼるでちゃんを案内役にする","箱は奥歯くん。次に空いた机を先に探してくれる？","窓側が空いてる！ 下は私も押さえようか？"],
+  hang:["二人の作業を分ける","箱は奥歯くん。ぼるでちゃんは先に通れる場所を見て。","椅子の横、空いてる。こっちから行って。"],
   kitchen:["奥歯くんの調理台から、ぼるでちゃんに案内札だけ回収してもらう","ボウルの場所は奥歯くんに任せよう。案内札だけ向こうへ。","札だけ持ってく。ボウルの指定席はそのままね。"]
 };
 
 const waiting={
-  craft:["今の担当のまま、工作を10分進める","のりのふたが閉まる音の隣で、はさみの音だけが続いている。"],
-  decorate:["貼り始めた場所から、飾り付けを10分進める","時計の針が進むあいだ、脚立のそばで子どもたちの声がした。"],
-  party:["今の順番で開演まで一分進める","時計が一目盛り進んだ。会場の扉の向こうで人の声がする。"]
+  craft:["そのまま続ける","のりのふたが閉まる音の隣で、はさみの音だけが続いている。"],
+  decorate:["飾り付けを続ける","時計の針が進むあいだ、脚立のそばで子どもたちの声がした。"],
+  party:["全体をそのまま進める","時計が一目盛り進んだ。会場の扉の向こうで人の声がする。"]
 };
 const priorities={
-  stars:["窓の八か所に一枚ずつ。星を優先","窓の数が先！ 角がそろったものから置こう。","じゃあ、八枚そろったら呼ぶね。"],
-  rings:["一本を長くする手を止め、左右の二本を確保","左と右に一本ずつ。長さはそこまででいいよ。","残った紙は次の一本に回すね。"],
-  stage:["客席の後ろから見える飾りを先につくる","一度、客席から見てみよう。後ろから見える大きさが先ね。","この大きさなら、前の子の頭で隠れない！"],
-  boxes:["のりが届いていない机へ、材料箱を先に回す","そっちの机まだのりがない！ 材料箱を先に回そう。","じゃあ紙より先に、のり持ってくね。"],
-  wall:["開く戸だけ避けて、入口の壁から飾る","戸が開くところを避けて、入口から見える方を先に。","取っ手は空けた。次、この壁ね。"],
-  lights:["客席を待たせてでも、点灯と合図を合わせる","一回、拍手と同時に点けてみよう。今は照明を先に。","じゃあ合図出して。こっちで色を変える。"],
-  hang:["箱を舞台袖へまとめて、客席への通路を空ける","後ろを通れるように、箱を袖にまとめよう。","箱の反対側、持って！"],
+  stars:["窓の星を優先","窓の数が先！ 角がそろったものから置こう。","じゃあ、八枚そろったら呼ぶね。"],
+  rings:["輪飾りを優先","左と右に一本ずつ。長さはそこまででいいよ。","残った紙は次の一本に回すね。"],
+  stage:["舞台の飾りを優先","一度、客席から見てみよう。後ろから見える大きさが先ね。","この大きさなら、前の子の頭で隠れない！"],
+  boxes:["材料配りを優先","そっちの机まだのりがない！ 材料箱を先に回そう。","じゃあ紙より先に、のり持ってくね。"],
+  wall:["入口の飾りを優先","戸が開くところを避けて、入口から見える方を先に。","取っ手は空けた。次、この壁ね。"],
+  lights:["照明を優先","一回、拍手と同時に点けてみよう。今は照明を先に。","じゃあ合図出して。こっちで色を変える。"],
+  hang:["舞台の飾りを優先","後ろを通れるように、箱を袖にまとめよう。","箱の反対側、持って！"],
   kitchen:["開演より先に、ボウル一個分の調理台を空ける","奥歯くんのボウルが置ける場所から空けよう。","真ん中だけ空けてくれれば、ぼくが使うよ。"],
-  gift:["サンタの通り道を先に取って、贈り物の台を動かす","箱を持った人が通れるように、台を椅子一脚分ずらそう。","じゃあ案内札は端に置くね。"],
-  show:["客席を使って、前田くんの出番を先に合わせる","前田くんが出たとき後ろから見えるか、先に見ておこう。","ぼくの立つところに目印を置くね。"]
+  gift:["贈り物の準備を優先","箱を持った人が通れるように、台を椅子一脚分ずらそう。","じゃあ案内札は端に置くね。"],
+  show:["出し物の練習を優先","前田くんが出たとき後ろから見えるか、先に見ておこう。","ぼくの立つところに目印を置くね。"]
 };
 const seniorWork={
   wall:{
-    toshi:["としくんに飾りの高さを一つだけ決めてもらう","この星を目印にして、隣も同じ高さにしよう。","次の星をそろえられそう。","高さは合ったけど、まだ貼る場所で揉めてる。"],
-    chigero:["血反吐ちゃんに入口の言い合いを仕切ってもらう","取った星は台へ。並べる人と貼る人を分けよう。","並べる方なら、ぼくができる。","貼りたい場所がまだ決まってないよ。"],
-    maeda:["前田くんをお客さん役にして入口から見てもらう","お客さん第一号でーす。戸を開けたら見えるかな？","後ろでも見えた！ その場所にしよう。","そこ、前田くんの頭で見えない！"]
+    toshi:["としくんに助言を頼む","この星を目印にして、隣も同じ高さにしよう。","次の星をそろえられそう。","高さは合ったけど、まだ貼る場所で揉めてる。"],
+    chigero:["血反吐ちゃんに仲裁を頼む","取った星は台へ。並べる人と貼る人を分けよう。","並べる方なら、ぼくができる。","貼りたい場所がまだ決まってないよ。"],
+    maeda:["前田くんに客席を任せる","お客さん第一号でーす。戸を開けたら見えるかな？","後ろでも見えた！ その場所にしよう。","そこ、前田くんの頭で見えない！"]
   },
   hang:{
-    chigero:["血反吐ちゃんと箱を舞台袖まで二人で運ぶ","大きい箱だけ二人で。持ち手、こっちね。","これなら椅子にぶつからない。","この角、まだ引っかかってる！"],
-    maeda:["前田くんに箱が通るあいだだけ客席を案内してもらう","お通りでーす。椅子はそのまま、足だけ引いてね。","通れた！ 残りも同じ道で。","みんな前田くんの方に寄ってきた！"]
+    chigero:["血反吐ちゃんと運ぶ","大きい箱だけ二人で。持ち手、こっちね。","これなら椅子にぶつからない。","この角、まだ引っかかってる！"],
+    maeda:["前田くんに客席の案内を頼む","お通りでーす。椅子はそのまま、足だけ引いてね。","通れた！ 残りも同じ道で。","みんな前田くんの方に寄ってきた！"]
   }
 };
 const readyJob=job=>!job.released&&job.count<job.target;
 const spareChildren=shift=>CHILDREN.filter(id=>!shift.jobs.some(j=>team(j).includes(id)));
-const swapDescriptions={
-  stars:"に見本の星を渡し、窓用の残りを切ってもらう",
-  rings:"に同じ幅の紙を渡し、二本目をつないでもらう",
-  boxes:"に空いている机の順で、材料箱を回してもらう",
-  wall:"に入口の見取り図を渡し、取っ手の外へ貼り直してもらう",
-  hang:"に客席までの通り道を見せ、残りの箱を任せる",
-  gift:"に客席の札を渡し、通路を空けて並べ直してもらう"
-};
-
 export function shiftOptions(state,shift){
   if(shift.phase!=="work")return [];
   const options=[{key:"wait",label:waiting[shift.id][0]}];
@@ -334,26 +352,29 @@ export function shiftOptions(state,shift){
     const job=byId(shift,i.job);
     const response=i.kind==="wrong"?TASK_GUIDES[i.job]?.[i.id]??responses.wrong:
       i.kind==="pair"?PAIR_REPLIES[i.job]:responses[i.kind];
-    options.push({key:"fix:"+key,child:i.id,label:kidName(i.id)+"に「"+response[0]+"」"});
+    options.push({key:"fix:"+key,child:i.id,label:response[0]});
     if(i.kind==="giant"){
-      if(readyJob(byId(shift,"stage")))options.push({key:"reuse:"+key,child:i.id,label:"窓にはデカい。巨大な星を舞台の主役にする"});
-      options.push({key:"stencil:"+key,child:i.id,label:"八個分なら、型紙にして窓の星を切り出す"});
+      if(readyJob(byId(shift,"stage")))options.push({key:"reuse:"+key,child:i.id,label:"巨大な星を舞台に使う"});
+      options.push({key:"stencil:"+key,child:i.id,label:"巨大な星を型紙にする"});
     }
     const volde=shift.jobs.find(j=>team(j).includes("volde"));
     if(i.kind==="fold"){
-      if(!shift.used.praise&&volde)options.push({key:"praise:"+key,child:i.id,label:"ぼるでちゃんに「煽り抜きで一個だけ褒めて」と頼む"});
-      if(spareChildren(shift).includes("volde"))options.push({key:"replace:"+key+":volde",child:i.id,label:"奥歯くんは寸法係。残りは手の早いぼるでちゃんへ"});
-      if(shift.left<=2)options.push({key:"handoff:"+key,child:i.id,label:"折り直しはやまけん園長へ。続きは明日の飾り付けで"});
+      if(!shift.used.praise&&volde)options.push({key:"praise:"+key,child:i.id,label:"ぼるでちゃんに褒めてもらう"});
+      if(spareChildren(shift).includes("volde"))options.push({key:"replace:"+key+":volde",child:i.id,label:"奥歯くんを監督役にする"});
+      if(shift.left<=2)options.push({key:"handoff:"+key,child:i.id,label:"折り直しを園長に任せる"});
     }else if(!job.lead||job.helper===i.id){
       const candidates=spareChildren(shift).filter(id=>id!=="obenjo"&&id!=="katana");
       const replacement=candidates.sort((a,b)=>STRENGTHS[b][job.skill]-STRENGTHS[a][job.skill])[0];
       if(replacement&&i.kind!=="tease"&&i.kind!=="pair")options.push({key:"replace:"+key+":"+replacement,child:i.id,
-        label:kidName(replacement)+swapDescriptions[job.id]});
+        label:kidName(replacement)+"に交代"});
     }
   }
   if(shift.id==="decorate"&&byId(shift,"wall").count<byId(shift,"wall").target&&shift.available<8){
-    options.push({key:"make",label:"残り時間で星を二つ作り足す"});
-    if(shift.layout!=="集める")options.push({key:"layout",label:"星を入口に集めて空白は輪飾りで埋める"});
+    options.push({key:"make",label:"星を作り足す"});
+    if(shift.layout!=="集める")options.push({key:"layout",label:"星を集めて輪飾りで補う"});
+  }
+  if(shift.id==="party"&&byId(shift,"gift").count<3&&!byId(shift,"gift").released){
+    options.push({key:"delegate:gift",label:"贈り物の準備をももさんに頼む"});
   }
   if(shift.id==="decorate"&&!shift.senior)for(const job of shift.jobs.filter(readyJob)){
     for(const [id,[label]] of Object.entries(seniorWork[job.id]??{})){
@@ -361,16 +382,16 @@ export function shiftOptions(state,shift){
     }
   }
   if(shift.id==="decorate"&&state.flags.starReuse&&!state.flags.starMount&&!shift.used.starFloor){
-    options.push({key:"star:led",label:"巨大な星をハスラーくんとたかお先生に預ける"});
-    options.push({key:"star:floor",label:"巨大な星を舞台脇に立てかける"});
+    options.push({key:"star:led",label:"巨大な星を光らせる"});
+    options.push({key:"star:floor",label:"巨大な星を舞台脇に置く"});
   }
   for(const job of shift.jobs.filter(job=>readyJob(job)&&!Object.values(shift.issues).some(i=>i.job===job.id))){
     options.push({key:"assist:"+job.id,child:job.owner,label:priorities[job.id][0]});
     if(shift.id==="party"&&shift.left<=2&&["lights","show"].includes(job.id))options.push({key:"cut:"+job.id,child:job.owner,
-      label:job.id==="lights"?"色替えを諦めて白一色で開演する":"立ち位置の練習を切り上げ、前田くんに袖から回してもらう"});
+      label:job.id==="lights"?"照明を白一色にする":"出し物の練習を切り上げる"});
   }
   for(const id of ["ham","akane"].filter(id=>(state.burden[id]??0)>=10&&shift.jobs.some(j=>team(j).includes(id)))){
-    options.push({key:"rest:"+id,child:id,label:id==="ham"?"箱を台車へ。ハムくんには次の往復を休んでもらう":"呼び出しメモを預かって、あかねくんを自分の係へ戻す"});
+    options.push({key:"rest:"+id,child:id,label:id==="ham"?"ハムくんを休ませる":"あかねくんの仕事を引き取る"});
   }
   return options;
 }
@@ -460,7 +481,7 @@ export function advanceShift(state,shift,key){
     effective=rand(shift,"senior:"+b,{baseRate:.45,support:a,specific}).success;
     const [,request,success,fail]=seniorWork[b][a];
     shift.log.push(say(a,request));
-    if(a==="toshi")shift.log.push(say("volde","としさ〜〜〜ん！！ そこは私が押さえる！"));
+    if(a==="toshi"&&team(job).includes("volde"))shift.log.push(say("volde","としさ〜〜ん！！ ここ、もう貼れたよ！"));
     shift.log.push(say(job.owner,effective?success:fail));
     if(effective){
       for(const [key] of relevant)delete shift.issues[key];
@@ -472,6 +493,11 @@ export function advanceShift(state,shift,key){
     shift.priority=a;job.boost=1;
     const [,request,reply]=priorities[a];
     shift.log.push(say("player",request),say(job.owner,reply));
+  }else if(action==="delegate"){
+    const job=byId(shift,a);
+    job.released="staff";
+    burden(state,"akane",-8);
+    shift.log.push(say("momo","こっちは私が引き受けるよ。あかねくんは出し物の方に行っておいで。"),say("akane","じゃあサンタさんが来たら呼んでね！"));
   }else if(action==="cut"){
     const job=byId(shift,a);
     job.released="cut";
@@ -497,7 +523,7 @@ export function advanceShift(state,shift,key){
     if(a==="ham")shift.log.push(say("player","箱は台車で一回にしよう。ハムくんは次の往復なしで。"),say("ham","台車あったんだ。じゃあ持ち手だけ空けとくね。"));
     else shift.log.push(say("player","次に呼ばれたら私がメモするよ。あかねくんは今の係に戻って。"),say("akane","じゃあ自分の札から書くね。メモは上の紙。"));
   }else shift.log.push(say("narrator",waiting[shift.id][1]));
-  if(action!=="wait")record(state,"shift-"+shift.id,"turn-"+shift.turn,option.label,{"観察力":1,"個別対応力":1},action!=="praise",tags);
+  if(action!=="wait")record(state,"shift-"+shift.id,key,option.label,{"観察力":1,"個別対応力":1},effective,tags);
   tick(state,shift);
   return true;
 }
@@ -514,17 +540,17 @@ const FIELD=[
 ];
 export function matchField(match){return FIELD[Math.min(match.turn,FIELD.length-1)];}
 export function matchPlayLabel(match,child){
-  const attack={
-    teaver:["足元で引きつけてから、ティーバーちゃんの横パスで逃がす","ティーバーちゃんから空いた右へ、走る子の一歩前に通す","ティーバーちゃんに奪い返してもらい、その足で運ぶ","ティーバーちゃんの速い横パスで中央を空ける"],
-    katana:["カタナちゃんを前へ出して、追いつくまで待つ","右の白線へ。カタナちゃんの足が届く方へ先に蹴る","カタナちゃんに全速力で自分のゴールへ戻ってもらう","中央は避けて、カタナちゃんを外側へ走らせる"],
-    ham:["ハムくんの背中でボールを守り、味方が開くのを待つ","ハムくんを右へ走らせ、こぼれた球を拾ってもらう","ハムくんにゴール前を塞いでもらい、はね返りを拾う","ハムくんを中央に立たせ、混んだところを押し返す"],
-    volde:["ぼるでちゃんに相手が詰めていない側を指さしてもらう","ぼるでちゃんに空いた右から自分で決めてもらう","ぼるでちゃんに戻る方向を決めてもらい、守備を立て直す","ぼるでちゃんに空いた側を読んでもらい、そこへ蹴る"],
-    akane:["あかねくんに笛を預けさせ、中央のつなぎに入ってもらう","あかねくんに戻る赤線と逆側のスペースへ走ってもらう","あかねくんに赤線まで戻る合図を出してもらう","あかねくんに外の走り出しをそろえてもらう"]
+  const calls={
+    teaver:["横パスでかわす","右へスルーパス","奪い返して運ぶ","逆サイドへパス"],
+    katana:["前へ抜け出す","右の裏へ走る","全速力で戻る","外へ飛び出す"],
+    ham:["背中でキープ","こぼれ球を拾う","ゴール前をふさぐ","中央で受ける"],
+    volde:["空いている側を読む","右から自分で攻める","戻る方向を指示","味方を外へ動かす"],
+    akane:["中央でつなぐ","右の空きへ走る","赤線まで戻す","走り出しをそろえる"],
+    okuba:["こぼれ球を待つ","右でシュート","先に回り込む","ゴール前に残る"],
+    obenjo:["横につなぐ","右でシュート","前へ蹴り出す","横からシュート"],
+    hustler:["位置を読んで受ける","右で待つ","一歩出て止める","中央から外へ出す"]
   };
-  const personal={okuba:"奥歯くんに、こぼれそうな一歩先で待ってもらう",
-    obenjo:"おべんじょちゃんに「パスはあと。いまはシュート」と頼む",
-    hustler:"ハスラーくんに足を出す位置だけ決めてもらう"};
-  return attack[child]?.[match.turn]??personal[child];
+  return kidName(child)+"： "+calls[child][match.turn];
 }
 export function playMatch(state,match,call){
   if(match.phase!=="play"||!match.team.includes(call)||(call==="ham"&&match.pants==="after"))return false;
@@ -540,15 +566,19 @@ export function playMatch(state,match,call){
     hustler:"ハスラーくんが一歩だけ横へずれ、真正面から来たボールを止めた。",
     akane:"笛を預けたあかねくんは、笑いながらゴール前へ駆け込んだ。"
   };
+  const defending=match.turn===2;
   const fit=matchField(match).best.includes(call);
-  const rate=ability[call]+(fit ? .12 : -.19)-(match.last===call ? .17 : 0);
+  const rate=ability[call]+(fit ? .12 : -.19)-(match.last===call ? .17 : 0)-(match.turn===2&&match.pants==="akane"&&match.team.includes("akane")?.12:0);
   const result=rand(match,"kick:"+match.turn,{baseRate:rate,specific:["katana","obenjo"].includes(call)?call:null});
   const success=result.success;
   if(call==="katana"&&!result.specificSuccess)match.log.push(say("katana","前ってこっちだよね！"),say("narrator","猛スピードで駆けた先は、相手のゴールの裏だった。"));
   else if(call==="obenjo"&&!result.specificSuccess)match.log.push(say("obenjo","みんなに回したほうが楽しいよね！"),say("narrator","シュートを打たずに横へ回した。"));
+  else if(call==="teaver"&&match.turn===1)match.log.push(say("narrator","ティーバーちゃんが右へ走り出した味方の一歩先にパスを通した。相手が追いつく前に、味方の足元へ届く。"));
+  else if(call==="ham"&&!defending)match.log.push(say("narrator","ハムくんが肩を入れた。相手が回り込む前に、ボールを味方へ転がした。"));
   else match.log.push(say("narrator",lines[call]));
   record(state,"match","call-"+match.turn,"試合中の指示",{"観察力":fit?2:1});
-  if(success){match.score[0]++;match.log.push(say("children","入ったー！"));}
+  if(success&&defending)match.log.push(say("narrator","ゴール前で止めた。相手に得点は入らない。"));
+  else if(success){match.score[0]++;match.log.push(say("children","入ったー！"));}
   else if(rand(match,"counter:"+match.turn,{baseRate:.68}).success){
     match.score[1]++;match.log.push(say("narrator","相手がこぼれ球を拾い、逆のゴールに入れた。"));
   }else match.log.push(say("narrator","ボールがラインを割った。得点は動かない。"));
@@ -574,26 +604,39 @@ export function openFinalResponse(state){
     original:Boolean(original),ham:(state.burden.ham??0)>=14,akane:(state.burden.akane??0)>=12};
 }
 export const FINAL_CHOICES={
-  okuba:"ケーキは触らず、奥歯くんに断面で何をしたかったか聞く",
-  volde:"ぼるでちゃんに生ハムのバラを紙ナプキンで作ってもらう",
-  ham:"お皿は配膳台へ。ハムくんは水だけサンタさんに渡す",
-  akane:"あかねくんを客席へ戻し、前田くんにマイクで席を案内してもらう",
-  senior:"血反吐ちゃんに頼んで、ケーキ台と歌舞伎揚げの袋を離す",
-  quiet:"配膳を止めて、ケーキの前を一度空ける"
+  okuba:"奥歯くんの話を聞く",
+  volde:"ぼるでちゃんの案を聞く",
+  ham:"ハムくんを休ませる",
+  akane:"前田くんに進行を引き継ぐ",
+  senior:"血反吐ちゃんに仲裁を頼む",
+  quiet:"全員を一度座らせる"
 };
+export function finalOptions(round){
+  const labels={...FINAL_CHOICES};
+  if(round.used.includes("okuba"))labels.volde="ぼるでちゃんにも話を聞く";
+  if(round.used.includes("volde"))labels.okuba="バラを見て奥歯くんの話を聞く";
+  if(round.used.includes("quiet"))labels.senior="座った二人の話を聞いてもらう";
+  return Object.entries(labels).filter(([id])=>!round.used.includes(id)&&
+    (id!=="ham"||round.ham||round.heat>=3)&&(id!=="akane"||round.akane||round.heat>=3));
+}
 export function respondFinal(state,round,choice){
-  if(!round.left||round.used.includes(choice)||!Object.hasOwn(FINAL_CHOICES,choice))return false;
+  if(!round.left||round.used.includes(choice)||!finalOptions(round).some(([id])=>id===choice))return false;
+  const heardOkuba=round.used.includes("okuba");
+  const sawRose=round.used.includes("volde");
   round.used.push(choice);
   round.left--;
   const dialogue={
-    okuba:[say("player","奥歯くん、この断面どうなるつもりだったの？ ケーキはそのままでいいから。"),say("okuba","一口ずつ、みんなの持ってきたもんが入るようにしたんだよ。")],
-    volde:[say("player","いったんケーキじゃなくて、紙でバラの見本作れる？"),say("volde","折れるよ。ここくるってして、いちごの隣！ あっ、中には入れませーん。")],
-    ham:[say("player","お皿は台に置こう。ハムくんはサンタさんの水だけお願い。"),say("ham","コップ一個ならすぐ持てる。お皿の方はもう下ろすね。")],
+    okuba:[say("player","奥歯くんは、どんなケーキにしたかった？"),say("okuba","一口ずつ、みんなの持ってきたもんが入るようにしたんだよ。")],
+    volde:[say("player","どう飾るつもりだった？ 紙で見せてくれる？"),say("volde","折れるよ。ここくるってして、いちごの隣！ あっ、中には入れませーん。")],
+    ham:[say("player","ハムくん、ここは私が見るから座ってて。"),say("ham","うん。じゃあ水、ぼくも一杯もらっていい？")],
     akane:[say("player","前田くん、マイクある？ 席はまとめて案内して。"),say("maeda","お席はこちらです。ケーキ台の後ろは立ち見席じゃありませーん。"),say("akane","じゃあぼくの席、まだ空いてる？")],
-    senior:[say("player","血反吐ちゃん。袋を開ける台とケーキ台、離せる？"),say("chigero","おべんじょちゃんはこっち。そっちでざくざく試すとケーキにかかるからね。")],
-    quiet:[say("player","みんな、喧嘩はやめてー！ お皿は配らないで、台の前を空けて！"),say("teaver","お皿止める！ ……あっ、手に持ってないの私だけ？")]
+    senior:[say("player","血反吐ちゃん、二人の話を聞いてくれる？"),say("chigero","おべんじょちゃんはこっちで聞こう。ケーキは一回お休み！")],
+    quiet:[say("player","いったん全員、席に戻って！"),say("teaver","それ最初の席？ あっ、そこ私の席！")]
   };
   round.log=dialogue[choice];
+  if(choice==="okuba"&&sawRose)round.log.push(say("okuba","……その形なら、上に置けばよかったか。"));
+  if(choice==="okuba"&&!sawRose)round.log.push(say("volde","私が載せようとした形も、先に見てよ！"));
+  if(choice==="volde"&&heardOkuba)round.log.push(say("okuba","上に一枚だけね。それなら分かった。"));
   if(choice==="volde")state.flags.finalRose=true;
   if(choice==="ham")burden(state,"ham",-15);
   if(choice==="akane")burden(state,"akane",-15);
@@ -604,7 +647,7 @@ export function respondFinal(state,round,choice){
   else if(choice==="volde"){
     round.log.push(say("okuba","最後の一言いらない！ バラだけ見せればいいだろ！"));
     round.heat=Math.min(5,round.heat+1);
-  }else round.log.push(say("narrator","通り道は少し空いたが、ケーキの方では言い合いが続いた。"));
+  }else round.log.push(say("narrator","こちらの声は届いたが、ケーキを囲んだ子たちはまだ言い合っていた。"));
   if(!round.left)round.log.push(say("narrator",round.heat>2?"まだ声が重なっている。サンタさんが椅子から立ち上がった。":"少し静かになったところで、サンタさんが椅子から立ち上がった。"));
   const tags={okuba:["okuba_listened"],volde:["volde_listened"],ham:["ham_noticed"],akane:["akane_noticed"],senior:["used_support"]};
   record(state,"final-fight",choice,FINAL_CHOICES[choice],{"共感力":effective?2:1,"個別対応力":1},true,tags[choice]??[]);
@@ -613,43 +656,41 @@ export function respondFinal(state,round,choice){
 
 export function dialoguePages(text){
   if(!text)return [""];
-  const lines=[];
-  let page="",punctuation=0;
-  for(const part of text.match(/[^、。！？!?]+|[！？!?]+|[、。]/gu)??[]){
-    const mark=/^[、。！？!?]/u.test(part);
-    if(!mark&&punctuation>=2){lines.push(page.trim());page="";punctuation=0;}
-    page+=part;
-    if(mark)punctuation++;
+  const pages=[];
+  const openers="「『（【〈《〔([{";
+  const closers="」』）】〉》〕)]}";
+  const stack=[];
+  const isEnd=character=>/[。！？!?]/u.test(character??"");
+  let page="";
+  const push=()=>{if(page.trim())pages.push(page.trim());page="";};
+  for(const [index,character] of Array.from(text).entries()){
+    const last=page.at(-1);
+    if(!stack.length&&isEnd(last)&&!isEnd(character)&&!closers.includes(character))push();
+    page+=character;
+    if(openers.includes(character))stack.push(closers[openers.indexOf(character)]);
+    if(stack.at(-1)===character)stack.pop();
+    if(!stack.length&&character==="\n"&&text[index-1]==="\n")push();
   }
-  if(page.trim())lines.push(page.trim());
-  return lines.length?lines:[""];
+  push();
+  return pages.length?pages:[""];
 }
 
 export function staffConversation(state){
   const picked=id=>state.history.some(item=>item.choiceId===id);
-  let lines;
-  if(state.flags.starReuse){
-    lines=[say("breaker","あの大きな星、舞台に回したんだって？ 窓に貼ってたら外が見えなかったな。"),
-      say("takao",state.flags.starFinished?"光らせたのはワイとハスラーくんだよ。予定より時間使っちゃったけどねえ。"
-        :state.flags.starMount?"ワイとハスラーくんで光らせようとしたんだけどねえ。配線に時間かけすぎちゃった。"
-        :state.flags.starFloor?"横向きで舞台に置く手もあったんだねえ。":"舞台袖から先っぽが出てたねえ。"),
-      say("breaker","ああいう予定外のやつ、俺もつい触りたくなるんですよね。")];
-  }else if((state.burden.ham??0)>=14||picked("calpis_ham")||picked("belong_ham")){
-    lines=[say("breaker","ハムくん、こっちが頼むと全部持ってっちゃうんだよな。俺もよく頼むけど。"),
-      say("takao","そういえばブレーカーくんの荷物も持ってたねえ。明日はどうするんだい？"),
-      say("breaker","見てたんですか？ ……明日は自分で持ちます。")];
-  }else if(state.finalResponse?.used.includes("okuba")){
-    lines=[say("breaker","ケーキのとき、奥歯くんが作りたかったものを聞いてたよね。あれ、俺も聞きたかった。"),
-      say("takao","それで、味はどうだったの〜？"),say("breaker","今それ聞きます？ 水、もう一杯もらってもいいですか？")];
-  }else if(picked("calpis_together")){
-    lines=[say("breaker","カルピス、一緒に拭いてくれたね。俺も雑巾どこだっけって探してた。"),
-      say("takao","ももさんが持ってきたやつかい？"),say("breaker","そうです。二人とも俺より先でした。")];
-  }else{
-    lines=[say("breaker","たかお先生、ケーキのあと俺が固まってたの、見てました？"),
-      say("takao","どうしたんだい？ ワイはハスラーくんと照明を見てたからねえ。"),
-      say("breaker","そっちはそっちで楽しんでたんですね。鈴が遠くに聞こえるくらい、味にびっくりしましたよ。")];
-  }
-  return [...lines,say("breaker","あれだけ騒がしい中で、最後までいてくれて助かったよ。")];
+  const used=state.finalResponse?.used??[];
+  const topics=[];
+  if(picked("calpis_together"))topics.push(say("breaker","カルピス、一緒に拭いてくれたね。俺も雑巾どこだっけって探してた。"));
+  else if(picked("calpis_ham")||picked("belong_ham"))topics.push(say("breaker","俺もついハムくんに頼んじゃうんだよな。明日は自分で持つか。"));
+  if(used.includes("okuba"))topics.push(say("breaker","ケーキのとき、奥歯くんが何を作りたかったか聞いてたね。食べる前に俺も聞けばよかったな。"));
+  else if(used.includes("volde"))topics.push(say("breaker","ナプキンのバラ、あれなら口に入れる前に気づいたんだけどな。"));
+  else if(used.includes("ham"))topics.push(say("breaker","ハムくん、水もらってやっと座れたね。俺もコップ持ってきてもらったけど。"));
+  if(state.flags.starFinished)topics.push(say("takao","大きい星、ちゃんと光ったね。ちょうどブレーカーくんがむせた時だったけど。"));
+  else if(state.flags.lightsWhite)topics.push(say("takao","照明を白にしてくれて助かったよ。ワイとハスラーくんだけだったら、まだ青と紫で迷ってたね。"));
+  else if(state.match?.pants==="teacher")topics.push(say("takao","ハムくんのズボン、呼ばれたときに替えが見つかってよかったよ。次は大きいのも用意しとくね。"));
+  else if(state.flags.seniorChigero||state.flags.seniorToshi||state.flags.seniorMaeda)topics.push(say("takao","飾り付けのときうちの年長さんに声をかけてくれたんだね。帰りにもその話してたよ。"));
+  if(topics.length<2)topics.push(say("takao","ワイ、照明の色で迷ってたら開演の拍手が聞こえてさ。あれは時間見てなかったね。"));
+  if(topics.length<2)topics.push(say("breaker","何色にするか聞いてから、三回くらい答え変わってましたよ。"));
+  return [...topics.slice(0,3),say("breaker","あれだけ騒がしい中で、最後までいてくれて助かったよ。")];
 }
 export function handlePants(state,match,action){
   if(match.phase!=="pants"||!["teacher","akane","after"].includes(action))return false;
@@ -658,7 +699,9 @@ export function handlePants(state,match,action){
   match.log=[action==="after"?say("ham","じゃあ終わるまでここ座ってるね。"):
     say(id,action==="teacher"?"替えがあったよ〜。教室で着替えておいで。":"替えがあったよ！ 教室で着替えておいで。")];
   if(match.changed)match.log.push(say("narrator","ハムくんはズボンをはき替えて戻ってきた。"));
-  if(action==="akane"){burden(state,"akane",10);state.flags.akaneWork="ハムくんの替えのズボン探し";}
+  if(action==="akane"){
+    match.log.push(say("narrator",match.team.includes("akane")?"探していたあかねくんが戻るまで、味方の守備に一人分の穴ができた。":"あかねくんは笛を前田くんに預けた。前田くんが笛を吹くと、まだ休憩なのに全員が走り出した。"));
+    burden(state,"akane",10);state.flags.akaneWork="ハムくんの替えのズボン探し";}
   record(state,"match","pants",action==="after"?"試合後に着替える":"替えのズボンを探す",{"個別対応力":1},match.changed);
   return true;
 }

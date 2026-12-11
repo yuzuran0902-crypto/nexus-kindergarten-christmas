@@ -3,7 +3,7 @@ import {createState,saveChapterStart,chapterStart,progressStore,applyEffects,res
 import {buildScenario} from "./expanded-scenes.js";
 import {managementHTML,wireManagement,managementSummaryHTML} from "./management-ui.js";
 import {beginManagement,managementStoryBeat} from "./management.js";
-import {SHIFT,PERFORMANCES,ROSTER,ROSTER_FOOT,openShift,setJob,startShift,shiftOptions,advanceShift,contactFamilies,openMatch,matchField,matchPlayLabel,playMatch,handlePants,openFinalResponse,respondFinal,FINAL_CHOICES,dialoguePages,staffConversation} from "./workday.js";
+import {SHIFT,PERFORMANCES,ROSTER,ROSTER_FOOT,openShift,setJob,startShift,shiftOptions,advanceShift,contactFamilies,openMatch,matchField,matchPlayLabel,playMatch,handlePants,openFinalResponse,respondFinal,finalOptions,dialoguePages,staffConversation} from "./workday.js";
 
 const KEY="nexus-christmas-v1"; const META="nexus-christmas-meta-v1";
 const app=document.querySelector("#app"), toastEl=document.querySelector("#toast"), importer=document.querySelector("#import-file");
@@ -149,8 +149,18 @@ function openRoster(selected){
 function activeNode(){
   while(SCENARIO[state.nodeId]){
     const node=SCENARIO[state.nodeId];
+    if(state.nodeId==="work_party_ready"&&!state.applied?.includes("work_cake_finish_01")){
+      state.nodeId="cake_01";
+      continue;
+    }
+    if(state.nodeId==="work_party_intro_01"&&state.shifts?.party?.phase==="result"){
+      state.nodeId="work_party_ready";
+      continue;
+    }
     const contacted=state.flags.contacted??(state.flags.contactCorrect?["obenjo","volde"]:[]);
-    if(!node.redirect&&(!node.condition||state.flags[node.condition])&&
+    if(!node.redirect&&(!node.condition||state.flags[node.condition]||
+      (node.condition==="showQuiz"&&state.flags.performance==="quiz")||
+      (node.condition==="showSong"&&state.flags.performance==="song"))&&
       (!node.contact||contacted.includes(node.contact))&&
       (!node.anyContact||contacted.some(id=>["obenjo","volde"].includes(id)))){
       if(!node.managementBeat)return node;
@@ -182,15 +192,15 @@ function resolveNodeText(node){
       return "前田くんが片手を上げると、客席のおしゃべりがぴたりと止まった。";
     }
     if(node.dynamic==="performance"){
-      if(state.flags.performance==="pose")return "前田くんが変なポーズをすると、カタナちゃんは見本と逆の足を上げた。客席で奥歯くんが吹き出した。";
-      if(state.flags.performance==="quiz")return "前田くんがクリスマスクイズを出した。正解より先に、おべんじょちゃんの「おにぎり！」が響いた。";
-      return "前田くんが合図すると、みんなで歌が始まった。ティーバーちゃんだけ二番まで歌い切った。";
+      if(state.flags.performance==="pose")return "前田くんが片足を上げると、カタナちゃんは逆の足を上げて前田くんに寄りかかった。";
+      if(state.flags.performance==="quiz")return "前田くんが客席に向かって手を上げた。";
+      return "全員で歌い終わり、前田くんがマイクを下ろした。ティーバーちゃんのところだけ二番が始まった。";
     }
-    if(node.dynamic==="ham"&&state.flags.hamWork&&state.burden.ham>=14)return `「${state.flags.hamWork}」のときも、次々に頼まれて自分の分が残ったんだ。`;
-    if(node.dynamic==="akane"&&state.flags.akaneWork&&state.burden.akane>=12)return `「${state.flags.akaneWork}」をしてたら、自分の番が終わりそうだったんだ。`;
+    if(node.dynamic==="ham"&&state.flags.hamWork&&state.burden.ham>=14)return `「${state.flags.hamWork}」のときから、ずっと何か持ってるよ。`;
+    if(node.dynamic==="akane"&&state.flags.akaneWork&&state.burden.akane>=12)return `「${state.flags.akaneWork}」もぼくがやったよ。今くらい座って見ていい？`;
     if(node.dynamic==="dispute"){
       const pending=state.shifts?.decorate?.result?.pending.some(i=>i.kind==="tease");
-      return pending?"星のときも勝手に並びを変えたじゃんか！ 今度はケーキまで変えるのかよ！":"聞いてよ！ 台ごと動かしたら、床の皿まで踏むぞ！";
+      return pending?"星のときも勝手に並びを変えたじゃんか！ 今度はケーキまで変えるのかよ！":"聞いてよ！ ぼく抜きで直そうとしないで！";
     }
     if(node.dynamic==="letter"){
       return state.flags.letterGrudge?"手紙のときも、言わないでって言ったよね！ 今は私の番！":"そのお皿こっち貸して！ ざくざくなら私がのせる！";
@@ -344,7 +354,7 @@ function renderNode(){
   }
   persist();
 }
-function backgroundHTML(name){const entry=Object.values(assets.backgrounds||{}).find(x=>x.label===name);return `<div class="bg-placeholder"><div><div class="bg-label">${esc(name)}</div><div class="bg-id">BACKGROUND PLACEHOLDER</div></div>${entry?.path?`<img src="${esc(entry.path)}" alt="${esc(name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">`:""}</div>`}
+function backgroundHTML(name){const entry=Object.values(assets.backgrounds||{}).find(x=>x.label===name);return `<div class="bg-placeholder"><div><div class="bg-label">${esc(name)}</div></div>${entry?.path?`<img src="${esc(entry.path)}" alt="${esc(name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">`:""}</div>`}
 function characterHTML(character){
   const descriptor=typeof character==="string"?{id:character}:character;
   const {id,expression="normal",anonymous=false}=descriptor;
@@ -459,7 +469,7 @@ function renderWorkday(node){
       <p>${finalRound.original?"飾り付けのときの言い合いが蒸し返されています。":""}
       ${finalRound.ham&&!finalRound.used.includes("ham")?"ハムくんに頼み事が集中。":""}${finalRound.akane&&!finalRound.used.includes("akane")?"あかねくんはまだ持ち場に戻れていません。":""}</p>
       <section aria-live="polite">${list(finalRound.log)}</section>`;
-      body+=finalRound.left?`<div class="workday-controls">${Object.entries(FINAL_CHOICES).filter(([id])=>!finalRound.used.includes(id)).map(([id,label])=>button(label,"final:"+id)).join("")}</div>`:button("サンタさんに任せる","next");
+      body+=finalRound.left?`<div class="workday-controls">${finalOptions(finalRound).map(([id,label])=>button(label,"final:"+id)).join("")}</div>`:button("サンタさんに任せる","next");
     }else if(shift){
       const {title,minutes,stepMinutes}=SHIFT[shift.id];
       heading=title;
@@ -471,7 +481,7 @@ function renderWorkday(node){
       body+=`<p>${shift.id==="craft"?"窓と舞台に使う飾りを用意。時間切れか全作業の完了で終了。":shift.id==="decorate"?"昨日の飾りを取り付け、LEDを確認。時間切れか全作業の完了で終了。":"開演までに残った準備を処理。時間切れか全作業の完了で終了。"}</p>`;
       if(shift.setback)body+=`<p>持ち越し　${esc(shift.setback)}</p>`;
       if(shift.id==="party"&&state.flags.starMount&&shift.jobs.find(j=>j.id==="lights").count<4)body+="<p>持ち越し　巨大な星の照明。配線を増やしたため、照明を優先して合図を合わせる必要があります。</p>";
-      if(shift.phase==="assign"){
+      if(shift.phase==="assign"&&shift.id!=="party"){
         body+=stepMinutes>1
           ?`<p>担当を決めている間は時間が進みません。作業開始で最初の ${stepMinutes} 分が進みます。</p>`
           :"<p>担当を決めている間は時間が進みません。</p>";
@@ -481,10 +491,12 @@ function renderWorkday(node){
       }
       body+=`<div class="management-jobs">${shift.jobs.map(job=>`<fieldset class="management-task"><legend>${esc(job.title)}</legend>
         <p>${job.count} / ${job.target}　${job.released?"切り上げ":job.count>=job.target?"完了":""}</p><progress aria-label="${esc(job.title)}の進捗" value="${job.count}" max="${job.target}"></progress>
-        <div class="management-roles">${shift.phase==="assign"?(job.lead?`<p>担当は${name(job.lead)}で固定</p>`:roster("owner",job))+roster("helper",job):esc([job.owner,job.helper].filter(Boolean).map(name).join(" ＋ "))}</div>
+        <div class="management-roles">${shift.phase==="assign"&&shift.id!=="party"?(job.lead?`<p>担当は${name(job.lead)}で固定</p>`:roster("owner",job))+roster("helper",job):esc([job.owner,job.helper].filter(Boolean).map(name).join(" ＋ "))}</div>
         ${job.owner?button(name(job.owner)+"の名簿","roster:"+job.owner):""}
         ${Object.values(shift.issues).filter(i=>i.job===job.id).map(i=>`<p>${name(i.id)}が作業を止めています。</p>`).join("")}</fieldset>`).join("")}</div>`;
-      if(shift.phase==="assign"){
+      if(shift.phase==="assign"&&shift.id==="party"){
+        body+=button("残りの準備を見る","start");
+      }else if(shift.phase==="assign"){
         body+=`<p><label>最初に優先する作業 <select data-priority>${shift.jobs.map(j=>`<option value="${j.id}" ${j.id===shift.priority?"selected":""}>${esc(j.title)}</option>`).join("")}</select></label></p>`+
           (shift.id==="decorate"?`<p><label>入口の飾り方 <select data-layout><option value="広げる" ${shift.layout==="広げる"?"selected":""}>星を左右に広げる</option><option value="集める" ${shift.layout==="集める"?"selected":""}>星を中央に集め、両側は輪飾りにする</option></select></label></p>`:"")+
           button(shift.id==="party"?"残りの準備を確認する":"作業を始める","start",shift.jobs.some(j=>!j.owner));
@@ -550,6 +562,8 @@ function renderWorkday(node){
       if(action.startsWith("show:")){
         state.flags.performance=part;
         state.flags.showPose=part==="pose";
+        state.flags.showQuiz=part==="quiz";
+        state.flags.showSong=part==="song";
       }
       stage.onchange=null;
       state.nodeId=node.next;

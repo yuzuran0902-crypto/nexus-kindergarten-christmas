@@ -60,7 +60,7 @@ test("サンタの演説のあとに静かな間を取り、戸が開いてか�
 test("二人が気持ちを伝えた後も口論が続き、主人公の制止を経てサンタが話す",()=>{
   const expected=[
     "fight_06","fight_06b","fight_07","fight_07b","fight_again_pause","fight_again_obenjo",
-    "fight_again_okuba","fight_again_volde","fight_again_table","fight_cake_player",
+    "fight_again_okuba","fight_again_volde","fight_again_table","fight_cake_player","fight_08",
     "fight_again_unheard","fight_again_volde_reply","work_fight_katana","work_fight_teaver","fight_again_noise",
     "work_fight_drama","work_fight_safety","work_final_response","fight_santa_stands","santa_words_01"
   ];
@@ -151,7 +151,7 @@ test("サンタへの手紙はおべんじょちゃん以外ひらがなで、�
   }
   assert.match(ENDING_LETTERS[0].text,/あした けーきを つくります。/);
   assert.match(ENDING_LETTERS[0].text,/たのしみに していて ください。/);
-  assert.equal(ENDING_LETTERS.at(-1).text,"サンタさんへ\nサンタさんはなんでサンタを選んだの？\n\nおばあちゃんが笑いながら言ってたよ。\n\nサンタさんは社畜人間だって。");
+  assert.equal(ENDING_LETTERS.at(-1).text,"サンタさんへ\nサンタさんはなんでサンタを選んだの？\n\nおばあちゃんが笑いながら言ってたよ\n\nサンタさんは社畜人間だって");
 });
 
 test("会話本文は一画面あたり句読点三個以内",()=>{
@@ -224,9 +224,26 @@ test("クリスマス会の後、園児たちは片付けの途中で仲直り�
     id=scenario[id].next;
   }
   assert.equal(id,"work_final_tidy");
-  for(const speaker of ["okuba","volde","obenjo"]){
-    assert.ok(scene.some(line=>line.speaker===speaker&&line.text.includes("ごめん")));
-  }
-  assert.ok(scene.some(line=>line.speaker==="narrator"&&line.text.includes("奥歯くんも、つられて笑った")));
+  assert.ok(scene.some(line=>line.speaker==="okuba"&&line.text.includes("悪かった")));
+  assert.ok(scene.some(line=>line.speaker==="volde"&&line.text.includes("次は生ハム")));
+  assert.ok(scene.some(line=>line.speaker==="narrator"&&line.text.includes("皿を一枚渡す")));
 });
 
+
+test("材料相談の翌日は選んだ相手にだけ一人ずつ質問し、調理と冷却の後に開演準備へつながる",()=>{
+  for(const contacts of [[],["obenjo"],["volde"],["obenjo","volde"]]){
+    let id="cake_contact";
+    const lines=[];
+    while(id!=="cake_03"){
+      const node=scenario[id];
+      if(!node.contact||contacts.includes(node.contact))lines.push([node.contact,node.speaker]);
+      id=node.next;
+    }
+    assert.deepEqual(lines,contacts.flatMap(child=>[[child,"player"],[child,child]]));
+  }
+  assert.equal(scenario.tr_kitchen.next,"cake_01");
+  assert.equal(scenario.cake_03.next,"work_cake_finish_01");
+  assert.equal(scenario.work_cake_finish_05.next,"work_party_intro_01");
+  assert.equal(scenario.work_party.next,"work_party_ready");
+  assert.equal(scenario.work_party_ready.next,"chapter_9");
+});
