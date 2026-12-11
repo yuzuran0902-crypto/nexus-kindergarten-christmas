@@ -3,6 +3,7 @@ import {createState,applyEffects,resolveCheck,addEvaluation,normalizedGrades,fee
 import {buildScenario} from "./expanded-scenes.js";
 import {managementHTML,wireManagement,managementSummaryHTML} from "./management-ui.js";
 import {beginManagement,managementStoryBeat} from "./management.js";
+import {SHIFT,PERFORMANCES,openShift,setJob,startShift,shiftOptions,advanceShift,contactFamilies,openMatch,playMatch,handlePants} from "./workday.js";
 
 const KEY="nexus-christmas-v1"; const META="nexus-christmas-meta-v1";
 const app=document.querySelector("#app"), toastEl=document.querySelector("#toast"), importer=document.querySelector("#import-file");
@@ -76,7 +77,10 @@ function showGame(){
 function activeNode(){
   while(SCENARIO[state.nodeId]){
     const node=SCENARIO[state.nodeId];
-    if(!node.condition||state.flags[node.condition]){
+    const contacted=state.flags.contacted??(state.flags.contactCorrect?["obenjo","volde"]:[]);
+    if((!node.condition||state.flags[node.condition])&&
+      (!node.contact||contacted.includes(node.contact))&&
+      (!node.anyContact||contacted.some(id=>["obenjo","volde"].includes(id)))){
       if(!node.managementBeat)return node;
       const beat=managementStoryBeat(state,node.managementBeat);
       if(beat)return {...node,...beat};
@@ -85,9 +89,44 @@ function activeNode(){
   }
 }
 function resolveNodeText(node){
+  if(node.dynamic){
+    const shift=state.shifts?.[node.dynamic];
+    if(node.dynamic==="craft"){
+      const count=shift?.jobs.find(j=>j.id==="stars")?.count;
+      return count===undefined?"工作の箱を開けると、窓に貼る星が入っていた。":`きのう作った窓の星は${count}個。輪飾りは${shift.jobs.find(j=>j.id==="rings").count}本あった。`;
+    }
+    if(node.dynamic==="opening"){
+      const decor=state.shifts?.decorate;
+      const wall=decor?.jobs.find(j=>j.id==="wall");
+      const lights=state.shifts?.party?.jobs.find(j=>j.id==="lights");
+      const entrance=wall&&wall.count<wall.target?"入口には飾りのない場所があった。"
+        :decor?.layout==="集める"?"入口の真ん中に星が集まり、左右を輪飾りが囲んでいた。":"入口に広げた星が客席からも見えた。";
+      return entrance+(lights&&lights.count<lights.target?"LEDは最後の何色かが点かないままだ。":"LEDが順番に光った。");
+    }
+    if(node.dynamic==="show"){
+      if((state.shifts?.party?.jobs.find(j=>j.id==="show")?.count??3)<3)return "ももさんが舞台の箱を動かした。前田くんが手を振り、ようやく幕が開いた。";
+      return "前田くんが片手を上げると、客席のおしゃべりがぴたりと止まった。";
+    }
+    if(node.dynamic==="performance"){
+      if(state.flags.performance==="pose")return "前田くんが変なポーズをすると、カタナちゃんは見本と逆の足を上げた。客席で奥歯くんが吹き出した。";
+      if(state.flags.performance==="quiz")return "前田くんがクリスマスクイズを出した。正解より先に、おべんじょちゃんの「おにぎり！」が響いた。";
+      return "前田くんが合図すると、みんなで歌が始まった。ティーバーちゃんだけ二番まで歌い切った。";
+    }
+    if(node.dynamic==="ham"&&state.flags.hamWork&&state.burden.ham>=14)return `「${state.flags.hamWork}」のときも、次々に頼まれて自分の分が残ったんだ。`;
+    if(node.dynamic==="akane"&&state.flags.akaneWork&&state.burden.akane>=12)return `「${state.flags.akaneWork}」をしてたら、自分の番が終わりそうだったんだ。`;
+    if(node.dynamic==="dispute"){
+      const pending=state.shifts?.decorate?.result?.pending.some(i=>i.kind==="tease");
+      return pending?"星のときも勝手に並びを変えたじゃんか！ 今度はケーキまで変えるのかよ！":"聞いてよ！ 台ごと動かしたら、床の皿まで踏むぞ！";
+    }
+    if(node.dynamic==="letter"){
+      return state.flags.letterGrudge?"手紙のときも、言わないでって言ったよね！ 今は私の番！":"そのお皿こっち貸して！ ざくざくなら私がのせる！";
+    }
+  }
   if(!node.variants)return node.text||"";
   const selected=new Set(state.history.map(x=>x.choiceId));
-  const variant=node.variants.find(v=>(!v.choice||selected.has(v.choice))&&(!v.flag||state.flags[v.flag])&&(!v.minBurden||state.burden[v.minBurden.id]>=v.minBurden.value));
+  const contacted=state.flags.contacted??(state.flags.contactCorrect?["obenjo","volde"]:[]);
+  const variant=node.variants.find(v=>(!v.choice||selected.has(v.choice))&&(!v.flag||state.flags[v.flag])&&
+    (!v.contact||contacted.includes(v.contact))&&(!v.minBurden||state.burden[v.minBurden.id]>=v.minBurden.value));
   return variant?.text??node.text??"";
 }
 function prepareSpecial(node){state.applied||=[];const first=!state.applied.includes(state.nodeId);if(first&&node.meta)applyEffects(state,node.meta);if(first&&node.effects)applyEffects(state,node.effects);if(first)state.applied.push(state.nodeId);setSceneAudio(node);return first}
@@ -196,6 +235,7 @@ function renderNode(){
   const node=activeNode(); if(!node){toast("シナリオ読み込みエラー");title();return}
   if(node.type==="chapter")return renderChapter(node);if(node.type==="transition")return renderTransition(node);
   if(node.type==="management")return renderManagement(node);
+  if(["briefing","contacts","shift","match","performance"].includes(node.type))return renderWorkday(node);
   if(node.type==="feedback")return renderFeedback(node);if(node.type==="report")return renderReport(node);if(node.type==="endingLetters")return renderEndingLetters();
   const playerName=typeof state.playerName==="string"?state.playerName.trim():"";
   const nodeText=resolveNodeText(node).replace(/\{player(Name|Address)\}/g,(_token,kind)=>{
@@ -284,6 +324,152 @@ function renderManagement(node){
   persist();
 }
 
+function renderWorkday(node){
+  prepareSpecial(node);
+  clearInterval(typing.timer);
+  typing.active=false;
+  const stage=document.querySelector("#stage");
+  stage.onclick=null;
+  stage.classList.remove("shake");
+  const children=Object.keys(state.problem);
+  const name=id=>CHARACTERS[id]?.name??id;
+  const button=(label,action,disabled=false)=>`<button type="button" class="btn" data-act="${esc(action)}" ${disabled?"disabled":""}>${esc(label)}</button>`;
+  const list=log=>log.map(line=>`<p class="workday-line" data-expression="${line.anger?"angry":line.expression??"normal"}">${line.speaker!=="narrator"?`<strong>${esc(name(line.speaker))}</strong>　`:""}${esc(line.text)}</p>`).join("");
+  const shift=node.type==="shift"?openShift(state,node.round):null;
+  const match=node.type==="match"?openMatch(state):null;
+  const selection=state.contactsDraft??=[];
+  const skillHint={
+    okuba:"料理と段取りが得意。星を折る作業では手が止まりやすい。",
+    obenjo:"自由な工作は得意。数や形を指定すると違うものを作ることがある。",
+    katana:"手を動かすのは早い。指示と違う場所で作業することがある。",
+    teaver:"声がよく通る。合図係やパスが得意。",
+    ham:"箱運びが得意。頼みが重なると自分の仕事が後回しになる。",
+    volde:"色や置く場所にすぐ気づく。奥歯くんとは言い合いになることも。",
+    hustler:"機械や照明は得意。同じ作業にはすぐ飽きる。",
+    akane:"段取りを覚えるのが得意。自分の出番も欲しい。"
+  };
+  function render(){
+    const scroll=stage.querySelector(".management-panel")?.scrollTop??0;
+    let heading,body;
+    if(node.type==="briefing"){
+      heading="職場体験の進め方";
+      body="<p>園児の得意なことを見て担当を決めます。作業が始まると、困りごとが起きることがあります。</p><p>一回対応すると時間が進み、ほかの作業も動きます。手が回らなかった問題は、次の場面に残ることがあります。</p><p>会の完成度と、職場体験の評価は別々に記録します。</p>"+button("教室へ向かう","next");
+    }else if(node.type==="contacts"){
+      heading="保護者へ連絡する二人を選ぶ";
+      body=`<p>ケーキの材料を持ってくる七人から二人（${selection.length} / 2）</p>`+
+        `<div class="workday-controls">${children.filter(id=>id!=="akane").map(id=>`<label><input type="checkbox" data-child="${id}" ${selection.includes(id)?"checked":""} ${selection.length===2&&!selection.includes(id)?"disabled":""}> ${name(id)}</label>`).join("")}</div>`+
+        button("この二人の保護者へ連絡する","contact",selection.length!==2);
+    }else if(node.type==="performance"){
+      heading="クリスマス会の出し物";
+      body="<p>前田くんが司会。どれをやることにする？</p>"+Object.entries(PERFORMANCES).map(([id,label])=>button(label,"show:"+id)).join("");
+    }else if(shift){
+      heading=SHIFT[shift.id].title;
+      const roster=(role,job)=>`<label>${role==="owner"?"担当":"補助"} <select data-job="${job.id}" data-role="${role}">
+        <option value="">${role==="owner"?"園児を選ぶ":"なし"}</option>
+        ${children.map(id=>`<option value="${id}" ${job[role]===id?"selected":""} ${job[role]!==id&&shift.jobs.some(j=>j.owner===id||j.helper===id)?"disabled":""}>${name(id)}</option>`).join("")}</select></label>`;
+      body=`<p><strong>残り ${shift.left} 分</strong>　${shift.jobs.filter(j=>j.count>=j.target).length} / ${shift.jobs.length} 作業完了</p>`;
+      if(shift.id==="decorate")body+=`<p>使える星 ${shift.available} 個 ／ 輪飾り ${shift.rings} 本</p>`;
+      if(shift.phase==="assign"){
+        body+="<p>得意な園児を担当に。作業開始から時計が進みます。</p>";
+        if(shift.id==="craft")body+="<p>星は形をそろえる作業。輪飾りは同じ手順の繰り返し。舞台の飾りは自由に作れます。</p>";
+        if(shift.id==="decorate")body+="<p>LED担当はハスラーくんとたかお先生。最初に優先する作業を選べます。</p>";
+        body+=`<details><summary>園児たちの得意なこと</summary><ul>${children.map(id=>`<li><strong>${name(id)}</strong>　${skillHint[id]}</li>`).join("")}</ul></details>`;
+      }
+      body+=`<div class="management-jobs">${shift.jobs.map(job=>`<fieldset class="management-task"><legend>${esc(job.title)}</legend>
+        <p>${job.count} / ${job.target}　${job.count>=job.target?"完了":""}</p><progress aria-label="${esc(job.title)}の進捗" value="${job.count}" max="${job.target}"></progress>
+        <div class="management-roles">${shift.phase==="assign"?(job.lead?`<p>担当は${name(job.lead)}で固定</p>`:roster("owner",job))+roster("helper",job):esc([job.owner,job.helper].filter(Boolean).map(name).join(" ＋ "))}</div>
+        ${Object.values(shift.issues).filter(i=>i.job===job.id).map(i=>`<p>${name(i.id)}が作業を止めています。</p>`).join("")}</fieldset>`).join("")}</div>`;
+      if(shift.phase==="assign"){
+        body+=`<p><label>最初に優先する作業 <select data-priority>${shift.jobs.map(j=>`<option value="${j.id}" ${j.id===shift.priority?"selected":""}>${esc(j.title)}</option>`).join("")}</select></label></p>`+
+          (shift.id==="decorate"?`<p><label>入口の飾り方 <select data-layout><option value="広げる" ${shift.layout==="広げる"?"selected":""}>星を左右に広げる</option><option value="集める" ${shift.layout==="集める"?"selected":""}>星を中央に集め、両側は輪飾りにする</option></select></label></p>`:"")+
+          button("作業を始める","start",shift.jobs.some(j=>!j.owner));
+      }else{
+        body+=`<section aria-label="今回の会話" aria-live="polite">${list(shift.log)}</section>`;
+        if(shift.phase==="result"){
+          body+=`<p>先生への引き継ぎ　${esc(shift.result.handoff.join("、")||"なし")}</p>
+            <p>残った困りごと　${esc(shift.result.pending.map(i=>name(i.id)).join("、")||"なし")}</p>
+            <p>主な事件　${esc(shift.incidents.join(" ／ ")||"なし")}</p>`+button("物語を進める","next");
+        }else{
+          body+="<p>一回対応すると全員の作業が進みます。</p>";
+          if(shift.id==="decorate"&&!shift.senior)body+="<p>年長組へのお願いは一度だけ。助けてもらっても、指示の受け取り方までは変わりません。</p>";
+          const options=shiftOptions(state,shift);
+          const targets=[...new Set(options.map(o=>o.child).filter(Boolean))];
+          const target=targets.includes(shift.focus)?shift.focus:"";
+          body+=`<p><label>様子を見る園児 <select data-focus-child><option value="">全員</option>
+            ${targets.map(id=>`<option value="${id}" ${id===target?"selected":""}>${name(id)}</option>`).join("")}</select></label></p>
+            <div class="workday-controls">${options.filter(o=>!target||!o.child||o.child===target).map(o=>button(o.label,"work:"+o.key)).join("")}</div>`;
+        }
+      }
+    }else{
+      heading="年中組ミニサッカー";
+      body=`<p>スコア ${match.score.join(" − ")} ／ 残り ${4-match.turn} プレー</p>`+list(match.log);
+      if(match.phase==="team"){
+        body+="<p>同じ子への指示が続くと、相手に次の動きを読まれます。</p><div class=workday-controls>"+
+          children.map(id=>`<label><input type="checkbox" data-team="${id}" ${match.team.includes(id)?"checked":""} ${match.team.length===4&&!match.team.includes(id)?"disabled":""}> ${name(id)}</label>`).join("")+"</div>"+
+          button("四人でキックオフ","kickoff",match.team.length!==4);
+      }else if(match.phase==="play"){
+        body+=match.team.filter(id=>id!=="ham"||match.pants!=="after").map(id=>button(
+          ({teaver:"ティーバーちゃんのパスを起点に",katana:"カタナちゃんに前へ走ってもらう",ham:"ハムくんにゴール前を任せる",volde:"ぼるでちゃんに空いた所を見てもらう"})[id]??name(id)+"にボールを集める","play:"+id)).join("");
+      }else if(match.phase==="pants"){
+        body+=button("たかお先生と替えを探す","pants:teacher")+button("あかねくんに替えを探してもらう","pants:akane")+button("試合後に着替えてもらう","pants:after");
+      }else{
+        body+=`<p><strong>${match.score[0]===match.score[1]?"引き分け":match.score[0]>match.score[1]?"勝ち":"負け"}</strong></p>`+button("試合を終える","next");
+      }
+    }
+    stage.innerHTML=`<section class="management-panel" aria-label="${esc(heading)}"><div class="management-inner"><h2>${esc(heading)}</h2>${body}</div></section>`;
+    stage.querySelector(".management-panel").scrollTop=scroll;
+    updateHud();
+    persist();
+  }
+  stage.onchange=e=>{
+    const {job,role,child,team,priority,layout,focusChild}=e.target.dataset;
+    if(job)setJob(shift,job,role,e.target.value);
+    if(priority!==undefined)shift.priority=e.target.value;
+    if(layout!==undefined)shift.layout=e.target.value;
+    if(focusChild!==undefined)shift.focus=e.target.value;
+    if(child){const index=selection.indexOf(child);if(index<0&&selection.length<2)selection.push(child);else if(index>=0)selection.splice(index,1);}
+    if(team){const index=match.team.indexOf(team);if(index<0&&match.team.length<4)match.team.push(team);else if(index>=0)match.team.splice(index,1);}
+    render();
+  };
+  stage.onclick=e=>{
+    const action=e.target.closest("[data-act]")?.dataset.act;
+    if(!action)return;
+    const part=action.slice(action.indexOf(":")+1);
+    if(action==="next"||(action==="contact"&&contactFamilies(state,selection))||action.startsWith("show:")){
+      if(action.startsWith("show:")){
+        state.flags.performance=part;
+        state.flags.showPose=part==="pose";
+      }
+      stage.onchange=null;
+      state.nodeId=node.next;
+      renderNode();
+      return;
+    }
+    let changed=false;
+    if(action==="start")changed=startShift(state,shift);
+    if(action.startsWith("work:"))changed=advanceShift(state,shift,part);
+    if(action==="kickoff"&&match.team.length===4){
+      match.phase="play";
+      match.log=[{speaker:"akane",text:"四回プレーしたら終了！ 点が多いほうの勝ちね。"}];
+      changed=true;
+    }
+    if(action.startsWith("play:"))changed=playMatch(state,match,part);
+    if(action.startsWith("pants:"))changed=handlePants(state,match,part);
+    const currentLog=changed?(shift?.log??match?.log??[]):[];
+    for(const line of currentLog)state.backlog.push({speaker:name(line.speaker),text:line.text,nodeId:state.nodeId});
+    if(state.backlog.length>500)state.backlog.splice(0,state.backlog.length-500);
+    render();
+    for(const cue of currentLog){
+      if(cue.se)playSE(cue.se);
+      if(cue.anger){
+        playSE("explosion");
+        if(!settings.reducedMotion){stage.classList.add("shake");setTimeout(()=>stage.classList.remove("shake"),600);}
+      }
+    }
+  };
+  render();
+}
+
 function renderFeedback(node){
   const pages=feedbackFor(state).flatMap(line=>line.split("。").filter(Boolean).map(sentence=>sentence+"。"));
   const index=Number.isInteger(state.feedbackPage)
@@ -321,6 +507,9 @@ function renderReport(node){
   const completion=Math.max(1,Math.round(state.progress));
   stage.innerHTML=`<div class="modal-layer"><article class="modal report"><p class="eyebrow" style="color:#8b3040;text-align:center">NEXUS幼稚園</p><h2>職場体験評価表</h2><div class="report-grid">${Object.entries(grades).map(([k,v])=>`<span>${k}</span><b class="stars">${"★".repeat(v)}${"☆".repeat(5-v)}</b>`).join("")}<span>総合評価</span><b>${overall} / 5</b><span>クリスマス会の完成度</span><b>${completion}%</b></div><div class="comment">${lines.join("。")}。</div><button class="btn primary" id="report-next">手紙を読む</button></article></div>`;
   stage.querySelector(".report-grid").insertAdjacentHTML("afterend",managementSummaryHTML(state));
+  const shifts=Object.values(state.shifts??{}).filter(shift=>shift.result);
+  if(shifts.length)stage.querySelector(".report-grid").insertAdjacentHTML("afterend",
+    `<section class="management-summary"><h3>作業の記録</h3><ul>${shifts.map(shift=>`<li>${esc(SHIFT[shift.id].title)}　${shift.result.done} / ${shift.jobs.length} 完了</li>`).join("")}</ul></section>`);
   document.querySelector("#report-next").onclick=()=>{state.nodeId=node.next;renderNode()};persist();
 }
 function renderEndingLetters(){letterIndex=0;showLetter()}

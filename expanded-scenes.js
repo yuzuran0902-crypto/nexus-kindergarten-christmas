@@ -851,6 +851,224 @@ export const EXPANDED_SCENES={
   ],next:"ending_breaker",bg:"年中組教室",chars:["maeda"]}
 };
 
+const WORKDAY_SCENES={
+  ...sequence("start_intro",[
+    line("player","楽しみだな〜二日間の職場体験〜〜",{thought:true}),
+    line("breaker","おはよう！ 年中組のブレーカーです。好きな食べ物はIQOSです。"),
+    line("breaker","あ、最後にひとつ。前は声優やってました！"),
+    line("player","いい声だな。思ってたより若いし、華やかなタバコの匂いがする。",{thought:true}),
+    line("momo","ももです。上履きの袋はここに置いてね。",{chars:["momo","breaker"]}),
+    line("breaker","これ、年中組八人の名簿。名前の横に顔が載ってるよ。"),
+    line("breaker","明日はクリスマス会なんだ。今日は年中組のみんなと準備してもらいたい。"),
+    line("breaker","俺も別の仕事があるから、手が止まってる子がいたら見てあげてね。"),
+    line("breaker","全員を一緒に見るのは難しいかも。よろしく！")
+  ],"work_briefing",{bg:"幼稚園外観",chars:["breaker"],bgm:"bright_kindergarten"}),
+  work_briefing:{type:"briefing",next:"tr_intro_hall"},
+  ...sequence("start_class",[
+    line("breaker","ほら、みんな挨拶してー"),
+    line("teaver","ティーバー！ サッカーも好きだし、あのね、今日の話まだ誰にもしてないんだけど——"),
+    line("okuba","先に名前だけ言わせて。奥歯。お菓子が好き。"),
+    line("obenjo","お菓子食べすぎて奥歯ないよ〜！ おべんじょです。赤味噌が好き。"),
+    line("okuba","人の歯より棚！ そこ引っ張ると崩れるから、下から開けて。"),
+    line("katana","カタナです。下の棚から自己紹介するの？ まあいっか。"),
+    line("ham","ハムです。箱、ここ置いとくね。"),
+    line("teaver","ハムくん、宮城から歩いて来るんだよ。雨の日の話していい？"),
+    line("ham","雨の日は長靴。あ、その箱は持たなくて大丈夫だよ。"),
+    line("volde","ぼるで。ティーバーちゃんの自己紹介まだ続いてる！"),
+    line("teaver","ぼるでちゃんこそ、高知の帰りに徳島でバス替えたとき、スーツケースをバスに置いてきたよね！"),
+    line("volde","後から届いたし！ それ私の自己紹介じゃないから！"),
+    line("hustler","ハスラー。うちのプリンターなら名札は三秒。手書きはパス。"),
+    line("akane","あかねです。名札は机の上。職場体験の人の席もあります。"),
+    line("player","みんな良い子だな〜。",{thought:true}),
+    line("player","この歳でも、役割みたいなのってあるんだなぁ。",{thought:true}),
+    line("teaver","先生の名札は？ ハゲって書いとく？"),
+    line("breaker","そこはブレーカー。なんでそっちが先に出るの。")
+  ],"tr_recess_day1",{bg:"年中組教室",chars:["children","breaker"],bgm:"bright_kindergarten"}),
+  ...sequence("work_cake_plan",[
+    line("breaker","明日はサンタさんにケーキを作ろう。好きな材料を一人一つ持ってきて。"),
+    line("okuba","ケーキはぼくが作る。袋に名前だけ書いといて。"),
+    line("akane","ぼくはサンタさんへのプレゼントを考えてもいい？"),
+    line("breaker","あかねくん、こういうの得意そうだね。お願いしていい？"),
+    line("volde","何持ってくるかは明日まで内緒ね。おべんじょちゃんも言っちゃだめだよ。"),
+    line("breaker","心配な子がいたら二人まで先にお家へ連絡できるよ。どの子にしようか？")
+  ],"work_contacts",{bg:"年中組教室",chars:["children","breaker"]}),
+  work_contacts:{type:"contacts",next:"work_cake_plan_end"},
+  work_cake_plan_end:n("narrator","先生が連絡を入れた。奥歯くんは持ち帰るメモに『あした ケーキ』と書いた。","chapter_3"),
+  ...sequence("work_craft_intro",[
+    line("yamaken","窓に並べる星が八個。輪飾りが二本。舞台に置く大きい飾りが一つ。"),
+    line("momo","折り紙とのりは箱に入れておいたよ。机まで運んで使ってね。",{chars:["yamaken","momo","children"]}),
+    line("yamaken","壁はあした。今日は、お昼までにできた分を箱に入れよう。"),
+    line("obenjo","もう折っていい？ ハスラーくん、そっちの紙も全部使う？"),
+    line("player","待って。紙は一回置いて！ どの係をやるか決めよう。")
+  ],"work_craft",{bg:"工作中の教室",chars:["yamaken","children"],ambient:"paper_scissors",meta:{eventId:"craft",period:"午前"}}),
+  work_craft:{type:"shift",round:"craft",next:"chapter_4"},
+  ...sequence("work_snack",[
+    line("breaker","レストランにみんなで予約してあるよ。出かける前に飲み物ね。"),
+    line("teaver","今日はカルピス？ 昨日は麦茶だったよね。その前は……"),
+    line("momo","コップこっちに置くね。")
+  ],"calpis_01",{bg:"水分休憩",chars:["breaker","momo","teaver"]}),
+  calpis_cloth:n("momo","雑巾持ってきたよ。ここ置いておくね。","calpis_03",{chars:["momo","obenjo","okuba"]}),
+  calpis_visitor:n("narrator","明日の会に使う紙コップを届けに来た保護者が、置いてあった雑巾で床を拭いた。","calpis_later"),
+  work_restaurant_intro:n("breaker","靴を履いたら行こう。今日は厨房を使うから、お昼だけ近くのレストランにしてあるよ。","tr_restaurant"),
+  work_bill:n("breaker","お店には俺が話すよ。保護者にも連絡するから、みんなは先に玄関で待ってて。","work_back_01"),
+  ...sequence("work_back",[
+    line("narrator","会計の話はブレーカー先生が引き継いだ。園児たちは先生と園へ戻った。"),
+    line("teaver","40万円あったらボール何個？"),
+    line("hustler","今日は数字の話、もういい。")
+  ],"tr_free_time_day1",{bg:"幼稚園外観",chars:["teaver","hustler","breaker"]}),
+  ...sequence("work_belong",[
+    line("teaver","ぼるでちゃん、かばん持った？"),
+    line("volde","持ってるけど？"),
+    line("teaver","スーツケースも？"),
+    line("volde","今日スーツケース持ってきてないから！")
+  ],"belong_choice",{bg:"年中組教室",chars:["teaver","volde"],meta:{eventId:"belongings",period:"夕方"}}),
+  work_belong_pair:n("narrator","二人組で名前を読み合わせると、ティーバーちゃんの手袋が椅子の下から出てきた。","chapter_5"),
+  work_belong_self:n("narrator","自分で全員分を確かめた。手袋が見つかるころには、園児たちは先に机へ集まっていた。","chapter_5"),
+  work_belong_ham:n("narrator","ハムくんは全員分のかばんを見た。自分の上着は、最後まで椅子の背に残っていた。","chapter_5"),
+  ...sequence("work_letters",[
+    line("breaker","サンタさんへの手紙を書こう。封筒は机に置いてあるよ。"),
+    writtenLetterLine("okuba",0),
+    writtenLetterLine("akane",0),
+    line("katana","あかねくん、こっちが封筒の表？"),
+    line("obenjo","黄色の鉛筆も探してほしい〜！"),
+    line("narrator","あかねくんは自分の鉛筆を置いた。封筒をひっくり返している。"),
+    line("volde","手紙って好きな人の話も書いていいのかな。私はとしさんのこと書けるよ！"),
+    line("teaver","え、サンタさんに恋バナ読まれるの？ どこまで書くの？"),
+    line("volde","おべんじょちゃんの話とか？"),
+    line("obenjo","それは言わないで。")
+  ],"letters_reveal",{bg:"手紙を書く教室",chars:["children","breaker"],bgm:"gentle_letter"}),
+  ...sequence("work_letters_end",[
+    line("obenjo","書いたけど、私のはまだ見ないでね〜。"),
+    line("narrator","おべんじょちゃんは便箋を折ると、封筒にしまった。"),
+    line("breaker","手紙は赤い箱へ。あした渡すね。")
+  ],"interlude"),
+  ...sequence("work_interlude",[
+    line("narrator","お迎えが終わるころ、コードを肩にかけた先生が教室へ入ってきた。"),
+    line("takao","はじめまして。年長組のたかおです。明日は照明のほうにいるよ。"),
+    line("player","よろしくお願いします。"),
+    line("breaker","たかお先生、外行く？ 五分だけ。")
+  ],"smoking1_01",{bg:"年中組教室",chars:["breaker","takao"],bgm:"sunset"}),
+  ...sequence("work_decor_morning",[
+    line("momo","おはよう！ 昨日どうだった？ 帰ってちゃんと寝た？"),
+    line("player","帰ったらすぐ寝ちゃいました。おはようございます。"),
+    line("narrator","年中組が八人そろった。ティーバーちゃんは廊下をのぞいた。"),
+    line("teaver","なんで今日ブレーカー先生いないの？"),
+    line("takao","昨日みんなにハゲって言われて、へこんだんだよ。今日は俺が見るね。"),
+    line("volde","としさ〜〜ん！！ 今日はこっちで一緒にやろ！",{chars:["toshi","volde","children"]}),
+    line("toshi","おはよう。まず箱を開けようか。"),
+    line("narrator","",{dynamic:"craft"}),
+    line("takao","ハスラーは俺とLED。あとの係を決めてくれる？")
+  ],"work_decorate",{bg:"飾り付け前のクリスマス会場",chars:["momo","takao","children"],meta:{eventId:"decorate",period:"午前"}}),
+  work_decorate:{type:"shift",round:"decorate",next:"work_decor_end"},
+  work_decor_end:n("maeda","次は出し物決めよう！ 司会はぼくね。","work_performance",{chars:["maeda","children"]}),
+  work_performance:{type:"performance",next:"chapter_7"},
+  ...sequence("work_sports_intro",[
+    line("akane","ミニサッカーやるよ。四人で組んで、ゴールに入れたら一点。"),
+    line("akane","四回プレーしたら終わり。点が多いほうが勝ち！"),
+    line("teaver","今日はちゃんとパス見るから、空いたところ走って！"),
+    line("volde","走る場所なら読めるし。あれ、なんで思った方向に飛ばないの？")
+  ],"work_match",{bg:"園庭または体育館",chars:["akane","teaver","volde"],meta:{eventId:"sports",period:"昼"}}),
+  work_match:{type:"match",next:"work_sports_end"},
+  work_sports_end:n("volde","もう一球だけ！ 今のは足じゃなくて地面のせいだから！","chapter_8",{chars:["volde","teaver","ham"]}),
+  ...sequence("work_party_intro",[
+    line("momo","開演までもう少し。お皿とスプーンだけ先に出しておくね。"),
+    line("okuba","ケーキはぼくが作る。まず台を空けてほしい。"),
+    line("akane","プレゼント台もいるよ。あっちの椅子どけたら置けそう。"),
+    line("takao","俺とハスラーは照明を見るから、最後にどこを急ぐか決めてもらえる？")
+  ],"work_party",{bg:"ケーキ作りの調理スペース",chars:["momo","okuba","akane","takao"]}),
+  work_party:{type:"shift",round:"party",next:"cake_01"},
+  ...sequence("work_cake_finish",[
+    line("narrator","奥歯くんは持ち寄った材料を全部使った。生ハムもクリームの間へ敷いた。"),
+    line("narrator","最後にクリームで覆って、いちごを並べた。見えるのは白いクリームといちごだけだ。"),
+    line("okuba","できた。冷えるまで、扉は開けないでよ。"),
+    line("narrator","奥歯くんが調理している間、残りの園児は会場で配膳と出し物の支度をしていた。",{bg:"飾り付け後のクリスマス会場",chars:["momo","akane","maeda"]}),
+    line("akane","プレゼント、サンタさんが入ってきたら渡すね。開けるとこ見たいな。")
+  ],"chapter_9"),
+  ...sequence("work_opening",[
+    line("narrator","",{dynamic:"opening"}),
+    line("narrator","",{dynamic:"show"}),
+    line("narrator","",{dynamic:"performance"}),
+    line("narrator","舞台の拍手が止むと、重たい扉の向こうから鈴が近づいてきた。",{se:"santa"})
+  ],"party_02",{bg:"LEDで装飾されたクリスマス会場",chars:["maeda","children"],bgm:"christmas_party",meta:{eventId:"party",period:"クリスマス会"}}),
+  work_fight_katana:n("katana","落ちた皿、こっち集めるの？ まだ踏みそうだけど。","work_fight_teaver",{chars:["katana","teaver","okuba","volde"]}),
+  work_fight_teaver:n("teaver","待って！ いまお皿の話とケーキの話が同時に聞こえる！","fight_again_noise"),
+  work_final_tidy:n("narrator","廊下へ戻る椅子が一つずつ減っていく。ブレーカー先生がいつもの服で顔を出した。","final_before_16")
+};
+
+function integrateWorkday(scenes){
+  Object.assign(scenes,WORKDAY_SCENES);
+  const next={
+    tr_day1_morning:"start_intro_01",tr_to_classroom:"start_class_01",
+    older_recess_23:"older_recess_28",older_free_07:"older_free_18",older_free_22:"older_free_24",
+    tr_cake_plan:"work_cake_plan_01",tr_craft:"work_craft_intro_01",
+    tr_snack:"work_snack_01",calpis_02:"calpis_cloth",calpis_together:"work_restaurant_intro",
+    calpis_self:"work_restaurant_intro",calpis_ham:"work_restaurant_intro",calpis_scold_04:"work_restaurant_intro",
+    steak_01:"steak_04",steak_report:"work_bill",steak_alone:"work_bill",
+    tr_letters:"work_letters_01",letters_good:"work_letters_end_01",letters_stop:"work_letters_end_01",letters_change:"work_letters_end_01",
+    tr_after_school:"work_interlude_01",smoking1_02:"smoking1_03",tr_day2:"work_decor_morning_01",
+    tr_sports:"work_sports_intro_01",tr_kitchen:"work_party_intro_01",cake_03:"work_cake_finish_01",
+    tr_party:"work_opening_01",fight_again_volde_reply:"work_fight_katana",tr_final:"work_final_tidy"
+  };
+  for(const [id,target] of Object.entries(next))if(scenes[id])scenes[id]={...scenes[id],next:target};
+  const update=(id,extra)=>Object.assign(scenes[id],extra);
+  update("older_recess_06",{text:"としです。段ボールの角、そっちに飛ぶよ。"});
+  update("older_recess_23",{text:"あのあと先生が焦って探しにきたよ。門の横にいたのに。"});
+  update("older_free_01",{text:"レストランから園に戻ると、廊下の長机に年長組が集まっていた。"});
+  const free=Object.keys(scenes).filter(id=>/^older_free_\d+$/.test(id)).at(-1);
+  update(free,{next:"work_belong_01"});
+  update("calpis_choice",{choices:scenes.calpis_choice.choices.map(c=>c.id==="calpis_later"?{...c,next:"calpis_visitor"}:c)});
+  update("calpis_later",{text:"こぼしたのを怒ってるんじゃないよ。どうして届け物に来た人に拭かせたの？"});
+  update("calpis_self",{text:"あ、床もう乾いてる。雑巾は洗い場ね。"});
+  update("steak_09",{ambient:null,bgm:null});
+  update("steak_react_03",{text:"もう一回見せて。……ゼロ、二つ多くない？"});
+  update("steak_alone",{text:"……一人じゃ話せない。先生、来て。"});
+  update("belong_choice",{choices:scenes.belong_choice.choices.map(c=>({...c,next:"work_"+c.id,
+    effects:c.id==="belong_ham"?{burden:{ham:15},flags:{hamWork:"全員の持ち物確認"}}:c.effects}))});
+  update("letters_choice",{choices:scenes.letters_choice.choices.map(c=>c.id==="letter_change"?{
+    ...c,label:"口を挟まず、自分の机に戻る",effects:{problem:{obenjo:4},flags:{letterGrudge:true}},evaluate:null
+  }:c)});
+  update("letters_change",{speaker:"narrator",text:"おべんじょちゃんは便箋を裏返した。ぼるでちゃんは、まだ隣の子に何か話している。"});
+  update("letters_good",{text:"わかった。ここではもう言わない。"});
+  update("smoking1_02",{text:"また？ 明日の帽子、深くかぶれば？"});
+  update("cake_contact",{variants:[
+    {contact:"obenjo",text:"おべんじょちゃん、お家で何か言われなかった？"},
+    {contact:"volde",text:"ぼるでちゃん、お家でケーキの話した？"}
+  ],anyContact:true,condition:null,next:"cake_contact_2"});
+  update("cake_contact_2",{condition:null,contact:"obenjo",text:"言われたよ〜！ でも自分で持ってくるもの決めたかったんだもん。"});
+  update("cake_contact_3",{condition:null,contact:"volde",text:"ケーキに合うものって言われたから、生ハムにしたの！"});
+  update("cake_03",{text:"アポロは……一個だけ味見してから入れる。"});
+  update("party_03",{text:"華やかなタバコの匂い。あのよく響く声も覚えてる。ブレーカー先生だ。"});
+  update("party_05",{text:"箱の中はIQOSだった。サンタさんはぱっと目を見開き、箱を両手で抱えた。"});
+  update("party_07",{text:"サンタさんは笑顔で一口食べた。笑顔が消えた。",next:"party_tasting_pause",bgm:null});
+  scenes.party_tasting_pause=n("narrator","…………。","party_08");
+  update("fight_03",{text:"いちごとチーズにハム合わせて食べるの流行ってるし、甘いの飽きそうだから！"});
+  update("fight_03b",{text:"上にバラみたいに載せるつもりだったのー！！"});
+  update("fight_05",{text:"浸透圧もわかんないわけ！？！？",shake:false,se:null});
+  update("fight_again_okuba",{shake:false,se:null});
+  update("fight_06b",{dynamic:"ham",text:"お皿と台と袋、いっぺんに頼まれたら両手じゃ足りないよ。"});
+  update("fight_07",{text:"ぼくも！ 今『椅子どけて』って、後ろから二人に言われたよ。"});
+  update("fight_07b",{dynamic:"akane",text:"その前に、ぼくまだ自分の席にも座ってないよ。"});
+  update("fight_again_obenjo",{dynamic:"letter"});
+  update("fight_again_unheard",{dynamic:"dispute"});
+  update("c1_okuba_miso_snap",{text:"味噌と勝負してねえよ！"});
+  update("day2_01",{text:"一日目の準備を終えた。明日はクリスマス会。"});
+  update("gift_02",{evaluateAuto:null});
+  update("older_final_01",{variants:[
+    {choice:"calpis_together",text:"あのとき一緒に拭いてたね。二人だと雑巾もすぐ洗いに行けてた。"},
+    {flag:"seniorChigero",text:"箱どかすとき声かけてくれて助かった。あそこ、本当に手が足りなかったよ。"},
+    {text:"二日間お疲れ！ 来年も来るなら、先に椅子用意しとくよ。"}
+  ]});
+  update("older_final_02",{variants:[
+    {flag:"seniorToshi",text:"見本を頼んでくれたとき、一個ずつ見せられてよかったよ。"},
+    {text:"きのう園庭で会ったときより、今日のほうがみんな近くに来てたね。"}
+  ]});
+  update("older_final_03",{variants:[
+    {flag:"showPose",text:"ポーズ大会、奥歯くんが笑ったの見た？ あの顔こそ舞台でやればよかったのに。"},
+    {flag:"seniorMaeda",text:"声かけてくれたから、ぼくも飾り付けのとき出番あったよ。"},
+    {text:"出し物の相談、付き合ってくれてありがと。マイクもう返したよ。"}
+  ]});
+}
+
 export function buildScenario(baseScenes){
   const merged={...baseScenes,...EXPANDED_SCENES};
   for(const [id,next] of Object.entries(ROUTE_OVERRIDES)) if(merged[id]) merged[id]={...merged[id],next};
@@ -858,5 +1076,6 @@ export function buildScenario(baseScenes){
   for(const [nodeId,node] of Object.entries(merged)) if(node.choices){
     merged[nodeId]={...node,choices:node.choices.map(choice=>CHOICE_NEXT_OVERRIDES[choice.id]?{...choice,next:CHOICE_NEXT_OVERRIDES[choice.id]}:choice)};
   }
+  integrateWorkday(merged);
   return merged;
 }

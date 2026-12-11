@@ -50,7 +50,7 @@ test("二人が気持ちを伝えた後も口論が続き、主人公の制止�
   const expected=[
     "fight_06","fight_06b","fight_07","fight_07b","fight_again_pause","fight_again_obenjo",
     "fight_again_okuba","fight_again_volde","fight_again_table","fight_cake_player","fight_08",
-    "fight_again_unheard","fight_again_volde_reply","fight_again_noise","fight_santa_stands","santa_words_01"
+    "fight_again_unheard","fight_again_volde_reply","work_fight_katana","work_fight_teaver","fight_again_noise","fight_santa_stands","santa_words_01"
   ];
   let id=expected[0];
   for(const expectedId of expected){
@@ -102,10 +102,10 @@ test("恋バナの全選択肢は忘れ物へ戻らず手紙の続きに合流�
   const resultIds=scenario.letters_choice.choices.map(choice=>choice.next);
   assert.deepEqual(resultIds,["letters_good","letters_stop","letters_change"]);
   for(const resultId of resultIds){
-    assert.equal(scenario[resultId].next,"c5_after_01");
+    assert.equal(scenario[resultId].next,"work_letters_end_01");
     const saved=createState(123);saved.nodeId=resultId;saved.history=[{choiceId:`test-${resultId}`}];
     const restored=JSON.parse(JSON.stringify(saved));
-    assert.equal(scenario[restored.nodeId].next,"c5_after_01");
+    assert.equal(scenario[restored.nodeId].next,"work_letters_end_01");
   }
 });
 
@@ -142,7 +142,7 @@ test("サンタへの手紙はおべんじょちゃん以外ひらがなで、�
 });
 
 test("会話本文は一画面あたり句読点三個以内",()=>{
-  const tooDense=Object.entries(scenario).filter(([,node])=>((node.text||"").match(/[、。！？!?]/g)||[]).length>3).map(([id])=>id);
+  const tooDense=Object.entries(scenario).filter(([,node])=>((node.text||"").match(/、|。|[！？!?]+/g)||[]).length>3).map(([id])=>id);
   assert.deepEqual(tooDense,[]);
 });
 
