@@ -13,6 +13,7 @@ const SCENARIO=buildScenario(SCENES);
 const EPISODES=Object.entries(SCENARIO).filter(([,node])=>node.type==="chapter");
 let assets={backgrounds:{},characters:{},audio:{}}; let audioCtx=null,bgmAudio=null,ambientAudio=null;
 let letterLoop=null;
+const eventSounds=new Map();
 let typing={active:false,fullText:"",timer:null};
 const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{clears:[],unlocked:{}}}catch{return {clears:[],unlocked:{}}}};
 const saveMeta=m=>localStorage.setItem(META,JSON.stringify(m));
@@ -339,6 +340,8 @@ function renderTransition(node){prepareSpecial(node);updateHud();const stage=doc
 function renderNode(){
   const node=activeNode(); if(!node){toast("シナリオ読み込みエラー");title();return}
   const stage=document.querySelector("#stage");
+  const content=stage.querySelector(".scene-content");
+  if(!node.eventCg)content.classList.remove("event-cg-active");
   const background=node.bg||state.currentBg||"年中組教室";
   if(node.type!=="chapter"&&node.round!=="decorate")setStageBackdrop(stage,background);
   if(node.type==="chapter")return renderChapter(node);if(node.type==="transition")return renderTransition(node);
@@ -384,13 +387,37 @@ function renderNode(){
   }
   const choosing=Boolean(node.choices)&&cursor===pages.length-1;
   stage.onchange=null;
-  stage.querySelector(".scene-content").innerHTML=`<div class="character-layer">${visibleChars.map(characterHTML).join("")}</div>${node.hideProblemPanel?"":problemHTML()}${choosing?choicesHTML(node,pages[cursor]):dialogueHTML(speaker,node)}`;
+  const eventCg=choosing?null:assets.events?.[node.eventCg];
+  const previousArt=content.querySelector(".event-cg");
+  content.innerHTML=`<div class="character-layer">${visibleChars.map(characterHTML).join("")}</div>${node.hideProblemPanel?"":problemHTML()}${choosing?choicesHTML(node,pages[cursor]):dialogueHTML(speaker,node)}`;
+  renderEventCg(content,eventCg,previousArt);
   stage.onclick=e=>{if(e.target.closest(".problem-panel"))return;const choice=e.target.closest(".choice");if(choice)return choose(node,choice.dataset.id);if(!choosing)advance(node,cursor,pages.length)};
   if(!choosing){
     stage.querySelector(".dialogue-review-btn").onclick=openDialogueReview;
     startTyping(pages[cursor]);
   }
   persist();
+}
+function renderEventCg(content,event,previousArt){
+  content.classList.toggle("event-cg-active",Boolean(event?.path));
+  if(!event?.path)return;
+  if(previousArt?.dataset.path===event.path){
+    content.prepend(previousArt);
+    return;
+  }
+  const frame=document.createElement("div");
+  frame.className="event-cg";
+  frame.dataset.path=event.path;
+  const image=new Image();
+  image.alt=event.label;
+  image.onerror=()=>{
+    if(!frame.isConnected)return;
+    frame.remove();
+    content.classList.remove("event-cg-active");
+  };
+  frame.append(image);
+  content.prepend(frame);
+  image.src=event.path;
 }
 function setStageBackdrop(stage,location){
   state.currentBg=location;
@@ -808,7 +835,16 @@ function renderAssetDev(){
 }
 function exportData(){const blob=new Blob([JSON.stringify({format:"nexus-christmas-save",version:1,store:readStore(),meta:meta()},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`nexus-save-${Date.now()}.json`;a.click();URL.revokeObjectURL(a.href)}
 importer.onchange=async()=>{try{const data=JSON.parse(await importer.files[0].text());if(data.format!=="nexus-christmas-save"||data.version!==1||!data.store)throw Error();localStorage.setItem(KEY,JSON.stringify(data.store));if(data.meta)saveMeta(data.meta);toast("バックアップを復元しました");title()}catch{alert("このファイルは有効なNEXUSセーブデータではありません。") }finally{importer.value=""}};
-function playSE(type){if(settings.mute||!settings.se)return;try{audioCtx??=new AudioContext();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);const okuba=type==="okuba_anger",heavy=okuba||type==="explosion";o.type=heavy?"sawtooth":"sine";o.frequency.setValueAtTime(heavy?(okuba?67:85):type==="burst"?170:420,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(heavy?28:220,audioCtx.currentTime+(heavy ? .7 : .18));g.gain.setValueAtTime(settings.se*(heavy ? .45 : .14),audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(heavy ? .75 : .2));o.start();o.stop(audioCtx.currentTime+(heavy ? .8 : .22))}catch{}}
+function playSE(type){
+  if(settings.mute||!settings.se)return;
+  const sound=eventSounds.get(type);
+  if(sound){
+    sound.volume=settings.se;
+    sound.currentTime=0;
+    sound.play().catch(()=>{});
+    return;
+  }
+  try{audioCtx??=new AudioContext();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);const okuba=type==="okuba_anger",heavy=okuba||type==="explosion";o.type=heavy?"sawtooth":"sine";o.frequency.setValueAtTime(heavy?(okuba?67:85):type==="burst"?170:420,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(heavy?28:220,audioCtx.currentTime+(heavy ? .7 : .18));g.gain.setValueAtTime(settings.se*(heavy ? .45 : .14),audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(heavy ? .75 : .2));o.start();o.stop(audioCtx.currentTime+(heavy ? .8 : .22))}catch{}}
 document.addEventListener("keydown",e=>{
   if(document.querySelector("#modal, #dialogue-review[open], #roster-dialog[open], #letter")||e.defaultPrevented)return;
   if(e.target.closest("button,input,select,textarea,[contenteditable]"))return;
@@ -817,4 +853,15 @@ document.addEventListener("keydown",e=>{
 });
 
 try{settings={...settings,...JSON.parse(localStorage.getItem("nexus-settings"))}}catch{}
-await loadAssets(); preloadBackgrounds(assets.backgrounds); if(new URLSearchParams(location.search).has("assets"))renderAssetDev();else title();
+await loadAssets();
+preloadBackgrounds({...assets.backgrounds,...assets.events});
+for(const id of Object.keys(assets.audio??{})){
+  const path=audioPath(id);
+  if(id.startsWith("event_")&&path){
+    const sound=new Audio();
+    sound.preload="auto";
+    sound.src=path;
+    eventSounds.set(id,sound);
+  }
+}
+if(new URLSearchParams(location.search).has("assets"))renderAssetDev();else title();

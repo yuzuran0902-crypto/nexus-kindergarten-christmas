@@ -443,3 +443,23 @@ test("ももさんは工作とカルピス事件の前後で表情を切り替�
   assert.equal(scenario.work_party_intro_01.expression,"thinking");
   assert.equal(scenario.final_before_17.expression,"happy");
 });
+
+test("イベントCGは披露と発覚から最初の反応まで表示し、分岐前に閉じる",()=>{
+  assert.equal(scenario.steak_08.eventCg,undefined);
+  assert.equal(scenario.steak_08.bgm,"restaurant_dining");
+  assert.equal(scenario.steak_09.eventCg,"steak_400000");
+  assert.equal(scenario.steak_09.bgm,null);
+  assert.equal(scenario.steak_09.se,"event_impact");
+  assert.equal(scenario.steak_pause.eventCg,"steak_400000");
+  assert.equal(scenario.steak_pause.se,undefined);
+  assert.equal(scenario.steak_react_04.eventCg,undefined);
+  assert.equal(scenario.steak_drama_reply.next,"steak_choice");
+  assert.deepEqual(scenario.steak_choice.choices.map(choice=>choice.id),["steak_report","steak_hustler","steak_hide"]);
+  assert.equal(scenario.calpis_01.eventCg,"spilled_calpis");
+  assert.equal(scenario.calpis_02.eventCg,"spilled_calpis");
+  assert.equal(scenario.calpis_cloth.eventCg,undefined);
+  assert.equal(scenario.calpis_choice.eventCg,undefined);
+  assert.equal(scenario.party_06.eventCg,"christmas_cake");
+  assert.equal(scenario.party_06.se,"event_cake");
+  assert.equal(scenario.party_07.eventCg,undefined);
+});

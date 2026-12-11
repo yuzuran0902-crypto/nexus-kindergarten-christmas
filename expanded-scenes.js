@@ -923,7 +923,7 @@ const WORKDAY_SCENES={
     line("hustler","今日は数字の話、もういい。")
   ],"tr_free_time_day1",{bg:"幼稚園外観",chars:["teaver","hustler","breaker"]}),
   steak_drama:n("teaver","昨日のドラマでも伝票見て止まってた！ そのあと主人公が失踪したけど。","steak_drama_reply"),
-  steak_drama_reply:n("hustler","参考にならんな。","work_bill"),
+  steak_drama_reply:n("hustler","参考にならんな。","steak_choice"),
   ...sequence("work_belong",[
     line("teaver","ぼるでちゃん、かばん持った？"),
     line("volde","持ってるけど？"),
@@ -1104,7 +1104,15 @@ function integrateWorkday(scenes){
       c.id==="calpis_ham"?{...c,label:"ハムくんに手伝ってもらう",effects:{...c.effects,flags:{hamWork:"カルピスを拭く作業"}}}:c)});
   update("calpis_later",{text:"こぼしたのを怒ってるんじゃないよ。どうして届け物に来た人に拭かせたの？"});
   update("calpis_self",{text:"あ、床もう乾いてる。雑巾は洗い場ね。"});
-  update("steak_09",{ambient:null,bgm:null,se:"surprise"});
+  for(const id of ["tr_restaurant","steak_01","steak_02","steak_03","steak_04","steak_05","steak_06","steak_07","steak_08"]){
+    update(id,{bgm:"restaurant_dining"});
+  }
+  update("steak_09",{ambient:null,bgm:null,se:"event_impact",eventCg:"steak_400000"});
+  update("steak_pause",{bgm:null,eventCg:"steak_400000"});
+  update("steak_react_03",{bgm:null,eventCg:"steak_400000"});
+  update("calpis_01",{se:"event_spill",eventCg:"spilled_calpis"});
+  update("calpis_02",{eventCg:"spilled_calpis"});
+  update("party_06",{se:"event_cake",eventCg:"christmas_cake"});
   update("steak_04",{text:"ハスラーくんは値段を見てうなずき、ステーキを一皿注文した。"});
   update("steak_react_04",{text:"……ちょっと待って。ぼくが読んだのと違う。",chars:[{id:"hustler",expression:"surprised"},"breaker"]});
   update("steak_react_03",{text:"もう一回見せて。……ゼロ、二つ多くない？"});
