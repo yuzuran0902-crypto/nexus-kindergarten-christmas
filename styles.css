@@ -427,3 +427,9 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
   display: block;
   object-fit: contain;
 }
+
+
+.audio-preview { padding: clamp(12px, 4vw, 40px); }
+.audio-preview > .modal { margin-inline: auto; max-height: none; }
+.audio-preview .menu-grid { max-width: none; }
+.audio-preview h2 { margin-top: 1.6em; }

@@ -12,10 +12,6 @@
   },
   "events":{"christmas_cake":{"label":"生クリームといちごで飾ったクリスマスケーキ","path":"./assets/events/event_christmas_cake.webp"},"steak_400000":{"label":"ステーキ一皿の伝票。合計40万円","path":"./assets/events/event_steak_400000.webp"},"spilled_calpis":{"label":"教室の床に倒れたコップと、こぼれたカルピス","path":"./assets/events/event_spilled_calpis.webp"}},
   "audio": {
-    "restaurant_dining":{"label":"レストランのピアノ","path":"./assets/audio/restaurant_dining.wav"},
-    "event_cake":{"label":"ケーキ披露のチャイム","path":"./assets/audio/event_cake.wav"},
-    "event_impact":{"label":"伝票の衝撃音","path":"./assets/audio/event_impact.wav"},
-    "event_spill":{"label":"カルピスをこぼした音","path":"./assets/audio/event_spill.wav"},
     "chapter_bells":{"label":"章タイトル・ベル","path":null},
     "bright_kindergarten":{"label":"明るい園内BGM","path":null},
     "christmas_preparation":{"label":"クリスマス準備BGM","path":null},

@@ -29,7 +29,7 @@
 | `assets/events/event_steak_400000.webp` | 金額の判明、沈黙、最初の反応 | ピアノが停止し、金額の判明時に衝撃音 |
 | `assets/events/event_spilled_calpis.webp` | カルピスをこぼした直後と最初の反応 | こぼした瞬間の水音 |
 
-音声素材は `assets/audio/` の `restaurant_dining.wav`、`event_cake.wav`、`event_impact.wav`、`event_spill.wav` です。
+現行のBGMと効果音は `audio-score.js` の譜面と `audio-manager.js` の合成・再生処理で生成します。場面への割り当ては `audio-scenes.js` にあり、開発用の `?audio` から試聴できます。
 
 ## キャラクター（推奨1600×2400、2:3、透過必須）
 

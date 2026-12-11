@@ -5,6 +5,6 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "check": "node --check app.js && node --check game-data.js && node --check expanded-scenes.js && node --check engine.js && node --check management-data.js && node --check management.js && node --check management-ui.js && node --check workday.js && node --check backgrounds.js"
+    "check": "node --check app.js && node --check game-data.js && node --check expanded-scenes.js && node --check engine.js && node --check management-data.js && node --check management.js && node --check management-ui.js && node --check workday.js && node --check backgrounds.js && node --check audio-score.js && node --check audio-manager.js && node --check audio-scenes.js"
   }
 }

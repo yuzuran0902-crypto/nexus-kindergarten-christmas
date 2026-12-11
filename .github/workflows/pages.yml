@@ -24,6 +24,7 @@ jobs:
           mkdir _site
           cp index.html styles.css app.js backgrounds.js engine.js game-data.js expanded-scenes.js asset-manifest.json _site/
           cp management.js management-data.js management-ui.js workday.js _site/
+          cp audio-score.js audio-manager.js audio-scenes.js _site/
           if [ -d assets ]; then
             cp -R assets _site/
           fi

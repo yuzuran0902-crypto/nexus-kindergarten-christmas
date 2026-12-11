@@ -1,3 +1,6 @@
+import {AudioManager} from "./audio-manager.js";
+import {TRACKS,EFFECTS} from "./audio-score.js";
+import {musicFor,entryCue,silentDialogue} from "./audio-scenes.js";
 import {CHARACTERS,EVENTS,SCENES,ENDING_LETTERS,ALBUM,ASSETS} from "./game-data.js";
 import {createState,saveChapterStart,chapterStart,progressStore,applyEffects,resolveCheck,addEvaluation,normalizedGrades} from "./engine.js";
 import {buildScenario} from "./expanded-scenes.js";
@@ -11,9 +14,9 @@ const app=document.querySelector("#app"), toastEl=document.querySelector("#toast
 let state=null,replaying=false,settings={textSpeed:35,bgm:.45,se:.65,mute:false,reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches};
 const SCENARIO=buildScenario(SCENES);
 const EPISODES=Object.entries(SCENARIO).filter(([,node])=>node.type==="chapter");
-let assets={backgrounds:{},characters:{},audio:{}}; let audioCtx=null,bgmAudio=null,ambientAudio=null;
-let letterLoop=null;
-const eventSounds=new Map();
+let assets={backgrounds:{},characters:{}};
+const audio=new AudioManager();
+let previousProblem=null;
 let typing={active:false,fullText:"",timer:null};
 const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{clears:[],unlocked:{}}}catch{return {clears:[],unlocked:{}}}};
 const saveMeta=m=>localStorage.setItem(META,JSON.stringify(m));
@@ -23,15 +26,31 @@ const stamp=()=>new Date().toLocaleString("ja-JP");
 function toast(message){toastEl.textContent=message;toastEl.classList.add("show");setTimeout(()=>toastEl.classList.remove("show"),1600)}
 
 async function loadAssets(){try{assets=await fetch("./asset-manifest.json").then(r=>r.json())}catch{} }
-function audioPath(id){const entry=assets.audio?.[id];return typeof entry==="string"?entry:entry?.path||null}
-function switchLoop(kind,id){
-  const current=kind==="bgm"?bgmAudio:ambientAudio,path=audioPath(id);
-  if(current?.dataset.track===String(id||"")){current.volume=settings.mute?0:(kind==="bgm"?settings.bgm:settings.se*.45);return}
-  current?.pause();if(!path){if(kind==="bgm")bgmAudio=null;else ambientAudio=null;return}
-  const next=new Audio(path);next.loop=true;next.dataset.track=String(id);next.volume=settings.mute?0:(kind==="bgm"?settings.bgm:settings.se*.45);next.play().catch(()=>{});
-  if(kind==="bgm")bgmAudio=next;else ambientAudio=next;
+function setSceneAudio(node,cursor=0){
+  const page=node.audioPages?.[cursor];
+  const cue=page?.bgm!==undefined?{track:page.bgm,hard:page.hard}:musicFor(node,state.nodeId,state);
+  state.musicTrack=cue.track;
+  audio.setTrack(cue.track,{hard:cue.hard});
 }
-function setSceneAudio(node){if("bgm" in node)switchLoop("bgm",node.bgm);if("ambient" in node)switchLoop("ambient",node.ambient)}
+function playOnce(key,cue,options){
+  if(!cue)return;
+  state.heardAudio??=[];
+  if(state.heardAudio.includes(key))return;
+  state.heardAudio.push(key);
+  playSE(cue,options);
+}
+function playSceneCue(node,cursor,first){
+  if(cursor===0&&!first)return;
+  playOnce(`scene:${state.nodeId}:${cursor}`,entryCue(node,state.nodeId,cursor));
+}
+function observeProblem(quiet=false){
+  if(previousProblem&&!quiet){
+    const changes=Object.keys(state.problem).map(id=>state.problem[id]-previousProblem[id]);
+    if(changes.some(value=>value>0))playSE("problem_up");
+    else if(changes.some(value=>value<0))playSE("problem_down");
+  }
+  previousProblem={...state.problem};
+}
 function persist(label="保存済み"){
   if(!state)return; state.playTime=Date.now()-state.startedAt+(state.playTime||0);state.startedAt=Date.now();state.lastSavedAt=new Date().toISOString();
   localStorage.setItem(KEY,JSON.stringify(progressStore(readStore(),state,replaying))); toast(label);
@@ -39,7 +58,7 @@ function persist(label="保存済み"){
 function readStore(){try{return JSON.parse(localStorage.getItem(KEY))||{slots:[]}}catch{return {slots:[]}}}
 function loadProgress(saved,replay=false){
   if(!saved)return false;
-  stopLetterMusic();switchLoop("ambient",null);
+  audio.clearEffects();
   state=saved;replaying=replay;state.startedAt=Date.now();showGame();return true;
 }
 function loadAuto(){return loadProgress(readStore().auto)}
@@ -70,9 +89,8 @@ function screenArtwork(key,fallback){
 
 function title(){
   clearInterval(typing.timer);
-  stopLetterMusic();
-  switchLoop("bgm",null);
-  switchLoop("ambient",null);
+  audio.clearEffects();
+  audio.setTrack("title");
   const m=meta(),store=readStore(),has=!!store.auto,clear=m.clears.length>0;
   app.innerHTML=`<section class="screen title-screen">${screenArtwork("title")}<div class="title-card"><h1>NEXUS幼稚園の<br>クリスマス会</h1>
     <p class="title-sound-notice"><strong>音量にご注意ください。</strong> ゲーム中に音が出ます。「設定」で音量を調整できます。</p>
@@ -117,6 +135,7 @@ function openChapterList(){
 }
 
 function showGame(){
+  previousProblem={...state.problem};
   app.innerHTML=`<section class="screen game"><header class="hud">
     <strong>DAY <span id="day"></span>・<span id="period"></span></strong><span id="event"></span><div class="spacer"></div>
     <div class="progress-wrap"><span>準備</span><div class="bar"><i id="progress-bar"></i></div><b id="progress"></b></div>
@@ -241,7 +260,7 @@ function resolveNodeText(node){
     (!v.contact||contacted.includes(v.contact))&&(!v.minBurden||state.burden[v.minBurden.id]>=v.minBurden.value));
   return variant?.text??node.text??"";
 }
-function prepareSpecial(node){state.applied||=[];const first=!state.applied.includes(state.nodeId);if(first&&node.meta)applyEffects(state,node.meta);if(first&&node.effects)applyEffects(state,node.effects);if(first)state.applied.push(state.nodeId);setSceneAudio(node);return first}
+function prepareSpecial(node){state.applied||=[];const first=!state.applied.includes(state.nodeId);if(first&&node.meta)applyEffects(state,node.meta);if(first&&node.effects)applyEffects(state,node.effects);if(first)state.applied.push(state.nodeId);if(node.type!=="shift")setSceneAudio(node);playSceneCue(node,0,first);return first}
 function previousDialogue(){
   const currentId=state.nodeId==="ending_feedback"
     ? `${state.nodeId}:${state.feedbackPage??0}`
@@ -250,7 +269,8 @@ function previousDialogue(){
   if(lines.at(-1)?.nodeId===currentId)lines.pop();
   return lines;
 }
-function updateHud(){
+function updateHud({quiet=false}={}){
+  observeProblem(quiet);
   document.querySelector("#day").textContent=state.day;
   document.querySelector("#period").textContent=state.period;
   document.querySelector("#event").textContent=EVENTS[state.eventId]||"";
@@ -345,9 +365,15 @@ function renderNode(){
   const background=node.bg||state.currentBg||"年中組教室";
   if(node.type!=="chapter"&&node.round!=="decorate")setStageBackdrop(stage,background);
   if(node.type==="chapter")return renderChapter(node);if(node.type==="transition")return renderTransition(node);
-  if(node.type==="management")return renderManagement(node);
+  if(node.type==="management"){setSceneAudio(node);return renderManagement(node);}
   if(["briefing","contacts","shift","match","performance","finalResponse"].includes(node.type))return renderWorkday(node);
-  if(node.type==="feedback")return renderFeedback(node);if(node.type==="report")return renderReport(node);if(node.type==="endingLetters")return renderEndingLetters();
+  if(node.type==="feedback"){setSceneAudio(node);return renderFeedback(node);}
+  if(node.type==="report"){
+    setSceneAudio(node);
+    playOnce("report",entryCue(node,state.nodeId,0));
+    return renderReport(node);
+  }
+  if(node.type==="endingLetters")return renderEndingLetters();
   const playerName=typeof state.playerName==="string"?state.playerName.trim():"";
   const nodeText=resolveNodeText(node).replace(/\{player(Name|Address)\}/g,(_token,kind)=>{
     if(kind==="Name")return playerName||CHARACTERS.player.name;
@@ -368,8 +394,13 @@ function renderNode(){
     state.backlog.push({speaker:speaker.name,text:pages[cursor],nodeId:pageId});
   }
   if(state.backlog.length>500)state.backlog.shift();
-  updateHud();setSceneAudio(node);
-  stage.classList.toggle("shake",firstVisit&&!!node.shake&&!settings.reducedMotion);if(firstVisit&&node.shake)setTimeout(()=>stage.classList.remove("shake"),600);if(firstVisit&&node.se)playSE(node.se);
+  if(firstVisit&&state.nodeId==="steak_09")audio.clearEffects();
+  setSceneAudio(node,cursor);
+  if(firstVisit&&state.nodeId==="fight_05")audio.duck();
+  updateHud({quiet:silentDialogue(state.nodeId)||Boolean(firstVisit&&entryCue(node,state.nodeId,cursor))});
+  stage.classList.toggle("shake",firstVisit&&!!node.shake&&!settings.reducedMotion);
+  if(firstVisit&&node.shake)setTimeout(()=>stage.classList.remove("shake"),600);
+  playSceneCue(node,cursor,firstVisit);
   const cast=node.chars||state.currentChars||[];
   state.currentChars=cast;
   const idOf=character=>typeof character==="string"?character:character.id;
@@ -457,8 +488,13 @@ function startTyping(text){clearInterval(typing.timer);typing={active:false,full
 function finishTyping(){clearInterval(typing.timer);typing.active=false;const el=document.querySelector(".dialogue-text");if(el)el.textContent=typing.fullText}
 function advance(node,cursor=0,count=1){
   if(typing.active){finishTyping();return;}
-  if(cursor+1<count){state.pageCursor={id:state.nodeId,index:cursor+1};renderNode();return;}
+  if(cursor+1<count){
+    if(!silentDialogue(state.nodeId)&&!entryCue(node,state.nodeId,cursor+1))playSE("advance");
+    state.pageCursor={id:state.nodeId,index:cursor+1};renderNode();return;
+  }
   if(!node.next)return;
+  const next=SCENARIO[node.next];
+  if(!silentDialogue(state.nodeId)&&!silentDialogue(node.next)&&!entryCue(next??{},node.next,0))playSE("advance");
   delete state.pageCursor;
   state.nodeId=node.next;
   renderNode();
@@ -469,7 +505,10 @@ function choose(node,id){
   if(choice.check){result=resolveCheck({state,key:choice.check.key,baseRate:choice.check.baseRate,support:choice.check.support,specific:choice.check.specific});next=result.success?choice.check.success:choice.check.fail}
   if(choice.effects)applyEffects(state,choice.effects);
   if(choice.evaluate)addEvaluation(state,{eventId:state.eventId,target:choice.evaluate.target,choiceId:choice.id,action:choice.label,result,...choice.evaluate});
-  state.history.push({eventId:state.eventId,choiceId:choice.id,label:choice.label,result});state.nodeId=next;playSE("select");persist();renderNode();
+  state.history.push({eventId:state.eventId,choiceId:choice.id,label:choice.label,result});state.nodeId=next;
+  if(result){observeProblem(true);playSE(result.success?"success":"failure");}
+  else playSE("select");
+  persist();renderNode();
 }
 
 function renderManagement(node){
@@ -493,7 +532,7 @@ function renderManagement(node){
         setTimeout(()=>stage.classList.remove("shake"),600);
       }
     }
-    updateHud();
+    updateHud({quiet:anger});
   };
   wireManagement(panel,state,round,{
     refresh,save:()=>persist(),
@@ -537,7 +576,12 @@ function renderWorkday(node){
     hustler:"機械や照明は得意。同じ作業にはすぐ飽きる。",
     akane:"段取りを覚えるのが得意。自分の出番も欲しい。"
   };
-  function render(){
+  function render({quiet=false}={}){
+    if(shift){
+      state.musicTrack=shift.phase==="work"&&Object.keys(shift.issues??{}).length
+        ?"trouble":shift.id==="decorate"?"seniors":"daily";
+      audio.setTrack(state.musicTrack);
+    }
     if(shift?.id==="decorate"){
       setStageBackdrop(stage,shift.result?"飾り付け後のクリスマス会場":"飾り付け前のクリスマス会場");
     }
@@ -628,7 +672,7 @@ function renderWorkday(node){
     }
     stage.querySelector(".scene-content").innerHTML=`<section class="management-panel workday-scene" data-mode="${node.type}" aria-label="${esc(heading)}"><div class="management-inner"><h2>${esc(heading)}</h2>${body}</div></section>`;
     stage.querySelector(".management-panel").scrollTop=scroll;
-    updateHud();
+    updateHud({quiet});
     persist();
   }
   stage.onchange=e=>{
@@ -656,6 +700,7 @@ function renderWorkday(node){
         state.flags.showQuiz=part==="quiz";
         state.flags.showSong=part==="song";
       }
+      playSE("select");
       stage.onchange=null;
       state.nodeId=node.next;
       renderNode();
@@ -675,7 +720,10 @@ function renderWorkday(node){
     const currentLog=changed?(shift?.log??match?.log??finalRound?.log??[]):[];
     for(const line of currentLog)state.backlog.push({speaker:name(line.speaker),text:line.text,nodeId:state.nodeId});
     if(state.backlog.length>500)state.backlog.splice(0,state.backlog.length-500);
-    render();
+    const hasCue=currentLog.some(cue=>cue.se||cue.anger);
+    const matchResult=action.startsWith("play:")&&changed?match.rolls?.["kick:"+(match.turn-1)]:null;
+    render({quiet:hasCue||Boolean(matchResult)});
+    if(changed&&!hasCue)playSE(matchResult?(matchResult.success?"success":"failure"):"select");
     for(const cue of currentLog){
       if(cue.se)playSE(cue.se);
       if(cue.anger){
@@ -707,6 +755,7 @@ function renderFeedback(node){
   stage.querySelector(".dialogue-review-btn").onclick=openDialogueReview;
   stage.onclick=()=>{
     if(typing.active){finishTyping();return}
+    playSE("advance");
     if(index+1<pages.length){
       state.feedbackPage=index+1;
     }else{
@@ -729,14 +778,18 @@ function renderReport(node){
   document.querySelector("#report-next").onclick=()=>{state.nodeId=node.next;renderNode()};persist();
 }
 function renderEndingLetters(){
-  if(state.completed){stopLetterMusic();finishGame();return;}
+  if(state.completed){audio.setTrack(null,{hard:true});finishGame();return;}
   const index=state.letterIndex??0;
   const letter=ENDING_LETTERS[index];
   const parts=letter.text.split("\n\n");
   const page=letter.final?state.letterParagraph??0:parts.length-1;
   const lastPage=page>=parts.length-1;
-  if(letter.final&&lastPage)stopLetterMusic();
-  else startLetterMusic();
+  const punchline=letter.final&&lastPage;
+  state.musicTrack=punchline?null:"ending";
+  audio.setTrack(state.musicTrack,{hard:punchline});
+  const letterCue=`letter:${index}:${page}`;
+  if(punchline&&!state.heardAudio?.includes(letterCue))audio.clearEffects();
+  playOnce(letterCue,punchline?"punchline":"paper",punchline?{delay:.47}:undefined);
   let screen=document.querySelector("#letter");
   if(!screen){
     app.insertAdjacentHTML("beforeend",`<section class="letter-screen" id="letter">
@@ -757,41 +810,6 @@ function renderEndingLetters(){
     renderEndingLetters();
   };
   persist();
-}
-function stopLetterMusic(){
-  if(letterLoop){
-    clearInterval(letterLoop.timer);
-    letterLoop.gain.disconnect();
-    letterLoop=null;
-  }
-  switchLoop("bgm",null);
-}
-function startLetterMusic(){
-  if(settings.mute||!settings.bgm)return;
-  if(audioPath("after_party")){switchLoop("bgm","after_party");return;}
-  try{
-    audioCtx??=new AudioContext();
-    audioCtx.resume().catch(()=>{});
-    if(letterLoop)return;
-    const gain=audioCtx.createGain();
-    gain.gain.value=settings.bgm*.11;
-    gain.connect(audioCtx.destination);
-    const melody=[523.25,659.25,587.33,440,493.88,392,440,0];
-    let index=0;
-    const note=()=>{
-      if(audioCtx.state!=="running")return;
-      const frequency=melody[index++%melody.length];
-      if(!frequency)return;
-      const now=audioCtx.currentTime,voice=audioCtx.createOscillator(),volume=audioCtx.createGain();
-      voice.frequency.value=frequency;
-      volume.gain.setValueAtTime(.001,now);
-      volume.gain.linearRampToValueAtTime(.32,now+.04);
-      volume.gain.exponentialRampToValueAtTime(.001,now+.75);
-      voice.connect(volume);volume.connect(gain);
-      voice.start(now);voice.stop(now+.76);
-    };
-    letterLoop={gain,timer:setInterval(note,560)};
-  }catch{}
 }
 function finishGame(){
   state.completed=true;state.progress=Math.min(100,state.progress);state.unlocked.album=true;state.unlocked.history=true;
@@ -824,7 +842,7 @@ function openSaves(fromTitle=false,mode="load"){
   document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const i=+b.dataset.save;if(slots[i]&&!confirm("このセーブ枠を上書きしますか？"))return;slots[i]=structuredClone(state);localStorage.setItem(KEY,JSON.stringify({...store,auto:state,slots}));toast("手動セーブしました");document.querySelector("#modal").remove()});
   document.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>loadProgress(structuredClone(slots[+b.dataset.load])));
 }
-function openSettings(){document.querySelector("#modal")?.remove();modal(`<h2>設定</h2><div class="settings-grid"><label>BGM音量</label><input id="bgm" type="range" min="0" max="1" step=".05" value="${settings.bgm}"><label>効果音量</label><input id="se" type="range" min="0" max="1" step=".05" value="${settings.se}"><label>テキスト速度</label><input id="speed" type="range" min="0" max="80" value="${settings.textSpeed}"><label>ミュート</label><input id="mute" type="checkbox" ${settings.mute?"checked":""}><label>画面振動を減らす</label><input id="motion" type="checkbox" ${settings.reducedMotion?"checked":""}></div><div class="modal-actions"><button class="btn primary" id="save-settings">保存</button><button class="btn" data-close>閉じる</button></div>`);document.querySelector("#save-settings").onclick=()=>{settings={...settings,bgm:+document.querySelector("#bgm").value,se:+document.querySelector("#se").value,textSpeed:+document.querySelector("#speed").value,mute:document.querySelector("#mute").checked,reducedMotion:document.querySelector("#motion").checked};localStorage.setItem("nexus-settings",JSON.stringify(settings));toast("設定を保存しました")}}
+function openSettings(){document.querySelector("#modal")?.remove();modal(`<h2>設定</h2><div class="settings-grid"><label>BGM音量</label><input id="bgm" type="range" min="0" max="1" step=".05" value="${settings.bgm}"><label>効果音量</label><input id="se" type="range" min="0" max="1" step=".05" value="${settings.se}"><label>テキスト速度</label><input id="speed" type="range" min="0" max="80" value="${settings.textSpeed}"><label>ミュート</label><input id="mute" type="checkbox" ${settings.mute?"checked":""}><label>画面振動を減らす</label><input id="motion" type="checkbox" ${settings.reducedMotion?"checked":""}></div><div class="modal-actions"><button class="btn primary" id="save-settings">保存</button><button class="btn" data-close>閉じる</button></div>`);document.querySelector("#save-settings").onclick=()=>{settings={...settings,bgm:+document.querySelector("#bgm").value,se:+document.querySelector("#se").value,textSpeed:+document.querySelector("#speed").value,mute:document.querySelector("#mute").checked,reducedMotion:document.querySelector("#motion").checked};localStorage.setItem("nexus-settings",JSON.stringify(settings));audio.configure(settings);toast("設定を保存しました")}}
 function openBacklog(){document.querySelector("#modal")?.remove();modal(`<h2>バックログ</h2>${state.backlog.slice().reverse().map(x=>`<div class="slot"><b>${esc(x.speaker)}</b><p>${esc(x.text)}</p></div>`).join("")}<button class="btn" data-close>閉じる</button>`)}
 function openHistory(){const clears=meta().clears;modal(`<h2>評価履歴</h2>${clears.slice().reverse().map((x,i)=>`<div class="history-card"><b>${new Date(x.clearedAt).toLocaleString("ja-JP")}・総合 ${x.overall}/5</b><p>クリスマス会の完成度 ${x.completion}%　プレイ時間 ${formatTime(x.playTime)}</p><p>${x.comments.join("。")}。</p></div>`).join("")||"<p>履歴はありません。</p>"}<button class="btn" data-close>閉じる</button>`)}
 function openAlbum(){modal(`<h2>元ネタアルバム</h2><p>実話とゲーム用の脚色を区別して記載しています。</p>${ALBUM.map(([t,d])=>`<article class="album-card"><h3>${esc(t)}</h3><p>${esc(d)}</p></article>`).join("")}<button class="btn" data-close>閉じる</button>`)}
@@ -835,16 +853,48 @@ function renderAssetDev(){
 }
 function exportData(){const blob=new Blob([JSON.stringify({format:"nexus-christmas-save",version:1,store:readStore(),meta:meta()},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`nexus-save-${Date.now()}.json`;a.click();URL.revokeObjectURL(a.href)}
 importer.onchange=async()=>{try{const data=JSON.parse(await importer.files[0].text());if(data.format!=="nexus-christmas-save"||data.version!==1||!data.store)throw Error();localStorage.setItem(KEY,JSON.stringify(data.store));if(data.meta)saveMeta(data.meta);toast("バックアップを復元しました");title()}catch{alert("このファイルは有効なNEXUSセーブデータではありません。") }finally{importer.value=""}};
-function playSE(type){
-  if(settings.mute||!settings.se)return;
-  const sound=eventSounds.get(type);
-  if(sound){
-    sound.volume=settings.se;
-    sound.currentTime=0;
-    sound.play().catch(()=>{});
-    return;
-  }
-  try{audioCtx??=new AudioContext();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);const okuba=type==="okuba_anger",heavy=okuba||type==="explosion";o.type=heavy?"sawtooth":"sine";o.frequency.setValueAtTime(heavy?(okuba?67:85):type==="burst"?170:420,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(heavy?28:220,audioCtx.currentTime+(heavy ? .7 : .18));g.gain.setValueAtTime(settings.se*(heavy ? .45 : .14),audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(heavy ? .75 : .2));o.start();o.stop(audioCtx.currentTime+(heavy ? .8 : .22))}catch{}}
+function playSE(type,options){
+  if(type==="okuba_anger"||type==="explosion")audio.duck();
+  audio.play(type,options);
+}
+
+function renderAudioPreview(){
+  const tracks=Object.entries(TRACKS).map(([id,track])=>
+    `<button class="btn" data-track="${id}">BGM${String(track.number).padStart(2,"0")} ${esc(track.label)} · ${Math.round(track.seconds)}秒</button>`).join("");
+  const effects=Object.entries(EFFECTS).map(([id,label])=>
+    `<button class="btn" data-effect="${id}">${esc(label)}</button>`).join("");
+  app.innerHTML=`<section class="screen audio-preview"><div class="modal">
+    <h1>音声試聴</h1><p id="audio-preview-status" aria-live="polite">曲を選んでください。</p>
+    <button class="btn" id="audio-preview-stop">停止</button>
+    <button class="btn" id="audio-preview-settings">音量設定</button>
+    <button class="btn" id="audio-preview-title">タイトルへ</button>
+    <h2>BGM</h2><div class="menu-grid">${tracks}</div>
+    <h2>効果音</h2><div class="menu-grid">${effects}</div>
+  </div></section>`;
+  const status=document.querySelector("#audio-preview-status");
+  app.querySelectorAll("[data-track]").forEach(button=>button.onclick=async()=>{
+    const id=button.dataset.track;
+    await audio.unlock();
+    audio.setTrack(id);
+    status.textContent=TRACKS[id].label;
+    status.dataset.track=id;
+  });
+  app.querySelectorAll("[data-effect]").forEach(button=>button.onclick=async()=>{
+    await audio.unlock();playSE(button.dataset.effect);
+  });
+  document.querySelector("#audio-preview-stop").onclick=()=>{
+    audio.setTrack(null,{hard:true});audio.clearEffects();
+    status.textContent="停止しました。";delete status.dataset.track;
+  };
+  document.querySelector("#audio-preview-settings").onclick=openSettings;
+  document.querySelector("#audio-preview-title").onclick=()=>{
+    history.replaceState(null,"",location.pathname);title();
+  };
+}
+for(const event of ["pointerdown","touchend","keydown","click"]){
+  document.addEventListener(event,()=>audio.unlock(),{capture:true,passive:true});
+}
+document.addEventListener("visibilitychange",()=>audio.visibility());
 document.addEventListener("keydown",e=>{
   if(document.querySelector("#modal, #dialogue-review[open], #roster-dialog[open], #letter")||e.defaultPrevented)return;
   if(e.target.closest("button,input,select,textarea,[contenteditable]"))return;
@@ -853,15 +903,10 @@ document.addEventListener("keydown",e=>{
 });
 
 try{settings={...settings,...JSON.parse(localStorage.getItem("nexus-settings"))}}catch{}
+audio.configure(settings);
 await loadAssets();
 preloadBackgrounds({...assets.backgrounds,...assets.events});
-for(const id of Object.keys(assets.audio??{})){
-  const path=audioPath(id);
-  if(id.startsWith("event_")&&path){
-    const sound=new Audio();
-    sound.preload="auto";
-    sound.src=path;
-    eventSounds.set(id,sound);
-  }
-}
-if(new URLSearchParams(location.search).has("assets"))renderAssetDev();else title();
+const preview=new URLSearchParams(location.search);
+if(preview.has("audio"))renderAudioPreview();
+else if(preview.has("assets"))renderAssetDev();
+else title();

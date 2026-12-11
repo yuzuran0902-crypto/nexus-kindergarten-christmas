@@ -205,7 +205,7 @@ function stepJob(state,shift,job){
   job.boost=0;
   if(job.count>=job.target){
     if(job.id==="lights"&&job.owner==="hustler"){
-      shift.log.push(say("takao","うん、ちゃんと切り替わった。ぼくらの照明、できたね。","happy"));
+      shift.log.push({...say("takao","うん、ちゃんと切り替わった。ぼくらの照明、できたね。","happy"),se:"led"});
     }
     shift.log.push(say(job.owner,"「"+job.title+"」、できたよ！",job.owner==="teaver"?"confident":"happy"));
   }
