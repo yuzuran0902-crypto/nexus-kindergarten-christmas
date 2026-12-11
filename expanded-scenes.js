@@ -133,7 +133,7 @@ export const EXPANDED_SCENES={
   chapter_9:chapter(2,"第9章","メリークリスマス！","鈴の音と、やけにいい声が近づいてくる。","tr_party"),
   tr_party:transition("二日目・夕方","クリスマス会場","c9_before_01",{meta:{period:"クリスマス会",eventId:"party"},bg:"LEDで装飾されたクリスマス会場",ambient:"party_room"}),
   chapter_final:chapter(2,"最終章","二日間の職場体験","うまくいかなかったことまで、先生たちは見ていた。","tr_final"),
-  tr_final:transition("クリスマス会のあと","片付けを終えた園舎","final_before_01",{meta:{period:"夕暮れ",eventId:"ending"},bg:"年中組教室",ambient:"evening_school"}),
+  tr_final:transition("クリスマス会のあと","片付け中のクリスマス会場","final_before_01",{meta:{period:"夕暮れ",eventId:"ending"},bg:"LEDで装飾されたクリスマス会場",ambient:"evening_school"}),
   tr_to_classroom:transition("一日目・朝","年中組教室","c1_classroom_01",{bg:"年中組教室",ambient:"classroom"}),
   tr_intro_hall:transition("一日目・朝","幼稚園の廊下","c1_hall_questions_01",{bg:"幼稚園の廊下",ambient:"classroom"}),
   tr_recess_day1:transition("一日目・休み時間","園庭","older_recess_01",{meta:{period:"休み時間",eventId:"older_first_meeting"},bg:"園庭",ambient:"playground"}),
@@ -978,6 +978,20 @@ const WORKDAY_SCENES={
   ],"party_02",{bg:"LEDで装飾されたクリスマス会場",chars:["maeda","children"],bgm:"christmas_party",meta:{eventId:"party",period:"クリスマス会"}}),
   work_fight_katana:n("katana","落ちた皿、こっち集めるの？ まだ踏みそうだけど。","work_fight_teaver",{chars:["katana","teaver","okuba","volde"]}),
   work_fight_teaver:n("teaver","待って！ いまお皿の話とケーキの話が同時に聞こえる！","fight_again_noise"),
+  ...sequence("work_makeup",[
+    line("narrator","客席が空くと、奥歯くんとぼるでちゃんが同じお皿に手を伸ばした。二人とも手を引っ込めた。"),
+    line("volde","さっきシェフって何回も言ってごめん。"),
+    line("volde","次は作る前に言う。生ハムは上にのせたいって。"),
+    line("okuba","ぼくも怒鳴ってごめん。バラはちょっと見たかった。"),
+    line("obenjo","私も袋を開けてごめん。ざくざく、次は一緒にのせてもいい？"),
+    line("okuba","うん。次は混ぜる前に呼ぶよ。"),
+    line("narrator","奥歯くんがお皿を重ねると、ぼるでちゃんが下から支えた。おべんじょちゃんはフォークを集めた。"),
+    line("obenjo","ハムくん、この箱いっしょに持ってくれる？ 無理なら私もう一往復するよ〜。",{chars:["obenjo","ham","akane"]}),
+    line("ham","うん。これは二人で持てるよ。そっちの端お願い。"),
+    line("akane","じゃあぼく、椅子だけ戻したら帰るね。みんなのかばんは各自でー！"),
+    line("volde","スーツケースも各自でしょ？ 先に言っといたからね！",{chars:["volde","teaver","akane"]}),
+    line("narrator","ティーバーちゃんが吹き出した。皿を運んでいた奥歯くんも、つられて笑った。")
+  ],"work_final_tidy",{bg:"LEDで装飾されたクリスマス会場",chars:["okuba","volde","obenjo"]}),
   work_final_tidy:n("narrator","椅子を片づけると、かばんを背負った年長組が教室の戸口に並んだ。","older_farewell_01",{bg:"年中組教室",chars:["chigero","toshi","maeda"]}),
   older_farewell_01:n("chigero","じゃあ先に帰るね。二日間おつかれ！","older_farewell_02",{variants:[
     {flag:"seniorChigero",text:"飾り付けのとき、呼んでくれてありがと！ じゃあ先に帰るね。"}
@@ -1004,7 +1018,7 @@ function integrateWorkday(scenes){
     tr_letters:"work_letters_01",letters_good:"work_letters_end_01",letters_stop:"work_letters_end_01",letters_change:"work_letters_end_01",
     tr_after_school:"work_interlude_01",smoking1_02:"smoking1_03",tr_day2:"work_decor_morning_01",
     tr_sports:"work_sports_intro_01",tr_kitchen:"work_party_intro_01",cake_03:"work_cake_finish_01",
-    tr_party:"work_opening_01",fight_again_volde_reply:"work_fight_katana",tr_final:"work_final_tidy"
+    tr_party:"work_opening_01",fight_again_volde_reply:"work_fight_katana",tr_final:"work_makeup_01"
   };
   for(const [id,target] of Object.entries(next))if(scenes[id])scenes[id]={...scenes[id],next:target};
   const update=(id,extra)=>Object.assign(scenes[id],extra);

@@ -200,3 +200,17 @@ test("年長組は教室で帰りの挨拶をし、喫煙所の講評は先生�
   }
 });
 
+test("クリスマス会の後、園児たちは片付けの途中で仲直りしてから帰る",()=>{
+  const scene=[];
+  let id=scenario.tr_final.next;
+  while(id.startsWith("work_makeup_")){
+    scene.push(scenario[id]);
+    id=scenario[id].next;
+  }
+  assert.equal(id,"work_final_tidy");
+  for(const speaker of ["okuba","volde","obenjo"]){
+    assert.ok(scene.some(line=>line.speaker===speaker&&line.text.includes("ごめん")));
+  }
+  assert.ok(scene.some(line=>line.speaker==="narrator"&&line.text.includes("奥歯くんも、つられて笑った")));
+});
+
