@@ -3,7 +3,7 @@ import {createState,applyEffects,resolveCheck,addEvaluation,normalizedGrades} fr
 import {buildScenario} from "./expanded-scenes.js";
 import {managementHTML,wireManagement,managementSummaryHTML} from "./management-ui.js";
 import {beginManagement,managementStoryBeat} from "./management.js";
-import {SHIFT,PERFORMANCES,ROSTER,ROSTER_FOOT,openShift,setJob,startShift,shiftOptions,advanceShift,contactFamilies,openMatch,matchField,playMatch,handlePants,openFinalResponse,respondFinal,FINAL_CHOICES,dialoguePages,staffConversation} from "./workday.js";
+import {SHIFT,PERFORMANCES,ROSTER,ROSTER_FOOT,openShift,setJob,startShift,shiftOptions,advanceShift,contactFamilies,openMatch,matchField,matchPlayLabel,playMatch,handlePants,openFinalResponse,respondFinal,FINAL_CHOICES,dialoguePages,staffConversation} from "./workday.js";
 
 const KEY="nexus-christmas-v1"; const META="nexus-christmas-meta-v1";
 const app=document.querySelector("#app"), toastEl=document.querySelector("#toast"), importer=document.querySelector("#import-file");
@@ -123,9 +123,11 @@ function resolveNodeText(node){
       const lights=state.shifts?.party?.jobs.find(j=>j.id==="lights");
       const entrance=wall&&wall.count<wall.target?"入口には飾りのない場所があった。"
         :decor?.layout==="集める"?"入口の真ん中に星が集まり、左右を輪飾りが囲んでいた。":"入口に広げた星が客席からも見えた。";
-      return entrance+(lights&&lights.count<lights.target?"LEDは最後の何色かが点かないままだ。":"LEDが順番に光った。");
+      return entrance+(state.flags.lightsWhite?"色は切り替えず、白い照明だけで客席を迎えた。"
+        :lights&&lights.count<lights.target?"LEDは最後の何色かが点かないままだ。":"LEDが順番に光った。");
     }
     if(node.dynamic==="show"){
+      if(state.flags.showUnrehearsed)return "目印を置く間がなかった。前田くんは袖から手を振り、出し物の列をその場で組んだ。";
       if((state.shifts?.party?.jobs.find(j=>j.id==="show")?.count??3)<3)return "ももさんが舞台の箱を動かした。前田くんが手を振り、ようやく幕が開いた。";
       return "前田くんが片手を上げると、客席のおしゃべりがぴたりと止まった。";
     }
@@ -431,7 +433,7 @@ function renderWorkday(node){
         body+=`<details><summary>園児たちの得意なこと</summary><ul>${children.map(id=>`<li><strong>${name(id)}</strong>　${skillHint[id]}</li>`).join("")}</ul></details>`;
       }
       body+=`<div class="management-jobs">${shift.jobs.map(job=>`<fieldset class="management-task"><legend>${esc(job.title)}</legend>
-        <p>${job.count} / ${job.target}　${job.count>=job.target?"完了":""}</p><progress aria-label="${esc(job.title)}の進捗" value="${job.count}" max="${job.target}"></progress>
+        <p>${job.count} / ${job.target}　${job.released?"切り上げ":job.count>=job.target?"完了":""}</p><progress aria-label="${esc(job.title)}の進捗" value="${job.count}" max="${job.target}"></progress>
         <div class="management-roles">${shift.phase==="assign"?(job.lead?`<p>担当は${name(job.lead)}で固定</p>`:roster("owner",job))+roster("helper",job):esc([job.owner,job.helper].filter(Boolean).map(name).join(" ＋ "))}</div>
         ${job.owner?button(name(job.owner)+"の名簿","roster:"+job.owner):""}
         ${Object.values(shift.issues).filter(i=>i.job===job.id).map(i=>`<p>${name(i.id)}が作業を止めています。</p>`).join("")}</fieldset>`).join("")}</div>`;
@@ -443,6 +445,7 @@ function renderWorkday(node){
         body+=`<section aria-label="今回の会話" aria-live="polite">${list(shift.log)}</section>`;
         if(shift.phase==="result"){
           body+=`<p>先生への引き継ぎ　${esc(shift.result.handoff.join("、")||"なし")}</p>
+            ${shift.result.cut?.length?`<p>切り上げ　${esc(shift.result.cut.join("、"))}</p>`:""}
             <p>残った困りごと　${esc(shift.result.pending.map(i=>name(i.id)).join("、")||"なし")}</p>
             <p>主な事件　${esc(shift.incidents.join(" ／ ")||"なし")}</p>`+button("物語を進める","next");
         }else{
@@ -466,8 +469,7 @@ function renderWorkday(node){
           button("四人でキックオフ","kickoff",match.team.length!==4);
       }else if(match.phase==="play"){
         body+=`<p><strong>いまの状況</strong>　${esc(matchField(match).label)}</p>`;
-        body+=match.team.filter(id=>id!=="ham"||match.pants!=="after").map(id=>button(
-          ({teaver:"ティーバーちゃんのパスを起点に",katana:"カタナちゃんに前へ走ってもらう",ham:"ハムくんにゴール前を任せる",volde:"ぼるでちゃんに空いた所を見てもらう"})[id]??name(id)+"にボールを集める","play:"+id)).join("");
+        body+=match.team.filter(id=>id!=="ham"||match.pants!=="after").map(id=>button(matchPlayLabel(match,id),"play:"+id)).join("");
       }else if(match.phase==="pants"){
         body+=button("たかお先生と替えを探す","pants:teacher")+button("あかねくんに替えを探してもらう","pants:akane")+button("試合後に着替えてもらう","pants:after");
       }else{

@@ -994,6 +994,7 @@ const WORKDAY_SCENES={
   work_fight_drama:n("teaver","さっきのドラマの二人、皿を片付けるとこで仲直りするんだよ！","work_fight_safety",{condition:"dramaDuo",chars:["teaver","volde","momo"]}),
   work_fight_safety:n("momo","通路は空けたよ。お皿はもう拾ったから、足元は大丈夫。","work_final_response",{chars:["momo","okuba","volde","ham","akane"]}),
   work_final_response:{type:"finalResponse",next:"fight_santa_stands"},
+  work_makeup_rose:n("narrator","奥歯くんが紙ナプキンのバラをいちごの横にかざした。ぼるでちゃんが『そこ！』と指をさした。","work_makeup_07",{condition:"finalRose"}),
   ...sequence("work_makeup",[
     line("narrator","客席が空くと、奥歯くんとぼるでちゃんが同じお皿に手を伸ばした。二人とも手を引っ込めた。"),
     line("volde","さっきシェフって何回も言ってごめん。"),
@@ -1035,7 +1036,8 @@ function integrateWorkday(scenes){
     tr_after_school:"work_interlude_01",smoking1_02:"work_hats",tr_day2:"work_decor_morning_01",
     tr_sports:"work_sports_intro_01",tr_kitchen:"work_party_intro_01",cake_03:"work_cake_finish_01",
     tr_party:"work_opening_01",work_opening_01:"work_star_display",party_08:"work_star_flash",
-    fight_cake_player:"fight_again_unheard",fight_again_volde_reply:"work_fight_katana",fight_again_noise:"work_fight_drama",tr_final:"work_makeup_01"
+    fight_cake_player:"fight_again_unheard",fight_again_volde_reply:"work_fight_katana",fight_again_noise:"work_fight_drama",tr_final:"work_makeup_01",
+    work_makeup_06:"work_makeup_rose"
   };
   for(const [id,target] of Object.entries(next))if(scenes[id])scenes[id]={...scenes[id],next:target};
   const update=(id,extra)=>Object.assign(scenes[id],extra);
@@ -1044,11 +1046,11 @@ function integrateWorkday(scenes){
   update("older_free_01",{text:"レストランから園に戻ると、廊下の長机に年長組が集まっていた。"});
   const free=Object.keys(scenes).filter(id=>/^older_free_\d+$/.test(id)).at(-1);
   update(free,{next:"work_belong_late"});
-  update("calpis_choice",{choices:scenes.calpis_choice.choices.map(c=>c.id==="calpis_later"?{...c,next:"calpis_visitor"}:
-    c.id==="calpis_self"?{id:"calpis_own",label:"おべんじょちゃん本人に雑巾を渡す",next:"work_calpis_own_ok",
+  update("calpis_choice",{choices:scenes.calpis_choice.choices.map(c=>c.id==="calpis_later"?{...c,label:"奥歯くんの『最後にまとめて』を採用し、先に上着を取りに行く",next:"calpis_visitor"}:
+    c.id==="calpis_self"?{id:"calpis_own",label:"おべんじょちゃんに雑巾を一枚渡し、出発の列を作る",next:"work_calpis_own_ok",
       check:{key:"calpis-own",baseRate:1,specific:"obenjo",success:"work_calpis_own_ok",fail:"work_calpis_own_miss"},
-      evaluate:{target:"obenjo",points:{"個別対応力":2}}}:c.id==="calpis_together"?{...c,effects:{...c.effects,flags:{snackLate:true}}}:
-      c.id==="calpis_ham"?{...c,effects:{...c.effects,flags:{hamWork:"カルピスを拭く作業"}}}:c)});
+      evaluate:{target:"obenjo",points:{"個別対応力":2}}}:c.id==="calpis_together"?{...c,label:"上着は後。白いところを端と真ん中に分けて二人で拭く",effects:{...c.effects,flags:{snackLate:true}}}:
+      c.id==="calpis_ham"?{...c,label:"空のトレーを置いてもらい、ハムくんの一往復で床を片づける",effects:{...c.effects,flags:{hamWork:"カルピスを拭く作業"}}}:c)});
   update("calpis_later",{text:"こぼしたのを怒ってるんじゃないよ。どうして届け物に来た人に拭かせたの？"});
   update("calpis_self",{text:"あ、床もう乾いてる。雑巾は洗い場ね。"});
   update("steak_09",{ambient:null,bgm:null});
@@ -1056,13 +1058,21 @@ function integrateWorkday(scenes){
   update("steak_react_04",{text:"……ちょっと待って。ぼくが読んだのと違う。",chars:[{id:"hustler",expression:"surprised"},"breaker"]});
   update("steak_react_03",{text:"もう一回見せて。……ゼロ、二つ多くない？"});
   update("steak_alone",{text:"……一人じゃ話せない。先生、来て。"});
-  update("belong_choice",{choices:scenes.belong_choice.choices.map(c=>({...c,next:"work_"+c.id,
+  const belongingsLabels={
+    belong_pair:"名札と上着を二人一組で照合。スーツケースは読み上げない",
+    belong_self:"全員座ったまま、椅子とポケットを自分で一周する",
+    belong_ham:"玄関にかばんを集め、ハムくんに『誰のかばん？』係を頼む"
+  };
+  update("belong_choice",{choices:scenes.belong_choice.choices.map(c=>({...c,label:belongingsLabels[c.id],next:"work_"+c.id,
     effects:c.id==="belong_ham"?{burden:{ham:15},flags:{hamWork:"全員の持ち物確認"}}:c.effects}))});
   update("letters_choice",{choices:scenes.letters_choice.choices.map(c=>c.id==="letter_change"?{
-    ...c,label:"口を挟まず、自分の机に戻る",effects:{problem:{obenjo:4},flags:{letterGrudge:true}},evaluate:null
-  }:c)});
+    ...c,label:"封筒を配って話題が変わるのを待つ",effects:{problem:{obenjo:4},flags:{letterGrudge:true}},evaluate:null
+  }:c.id==="letter_stop"?{...c,label:"二人の席を離す。ぼるでちゃんには封筒の口を閉じる係を頼む",
+    effects:{...c.effects,flags:{letterSeats:true}}}:{...c,label:"『その話を続けるかはおべんじょちゃんが決めて』と話を返す"})});
   update("letters_change",{speaker:"narrator",text:"おべんじょちゃんは便箋を裏返した。ぼるでちゃんは、まだ隣の子に何か話している。"});
-  update("letters_good",{text:"わかった。ここではもう言わない。"});
+  update("letters_good",{text:"わかった。続きは私から言わない。自分で言うなら聞くよ。"});
+  update("letters_stop",{speaker:"volde",text:"封筒の口は閉じるよ。自分の口まで閉じろってこと？ ……はいはい。"});
+  update("work_letters_end_01",{variants:[{flag:"letterSeats",text:"こっちの机なら書けそう。手紙は封筒を閉じてから渡すね〜。"}]});
   update("smoking1_02",{text:"また？ 明日の帽子、深くかぶれば？"});
   update("cake_contact",{variants:[
     {contact:"obenjo",text:"おべんじょちゃん、お家で何か言われなかった？"},
