@@ -130,10 +130,10 @@ export const SCENES={
     {id:"belong_ham",label:"ハムくんに全員分を確認してもらう",next:"smoking1_01",effects:{burden:{ham:15}},evaluate:{target:"ham",appropriate:false}}
   ]),
 
-  smoking1_01:n("breaker","今日もハゲって言われたよ。あれ、地味に気にしてるんだよな。","smoking1_02",{bg:"夕焼けの喫煙所",chars:["breaker","takao"],meta:{eventId:"smoking1",period:"夕暮れ"}}),
+  smoking1_01:n("breaker","今日もハゲって言われまして。あれ、地味に気にしてるんですよ。","smoking1_02",{bg:"夕焼けの喫煙所",chars:["breaker","takao"],meta:{eventId:"smoking1",period:"夕暮れ"}}),
   smoking1_02:n("takao","言葉って、近い相手ほどまっすぐ飛んでくるからね。","smoking1_02b"),
   smoking1_02b:n("takao","先生のことを、よく見てるってことでもあるけど。","smoking1_03"),
-  smoking1_03:n("breaker","明日のサンタ、帽子は深めにかぶろうかな。","day2_01"),
+  smoking1_03:n("breaker","明日は帽子、深めにかぶってみます。","day2_01"),
   day2_01:n("narrator","DAY 1 終了。オートセーブしました。","arrival_01",{meta:{day:2,period:"朝",eventId:"arrival"},effects:{flags:{day1Complete:true}}}),
 
   arrival_01:n("player","ハムくん、おはよう！","arrival_02",{bg:"幼稚園外観",chars:["ham"],meta:{eventId:"arrival"}}),
@@ -243,7 +243,7 @@ export const SCENES={
   fight_cake_rattle:n("narrator","取り皿が台の端まで滑った。カタナちゃんが一枚つかんだが、残りが床に散らばった。","fight_cake_maeda"),
   fight_cake_maeda:n("maeda","はい皆さん、いったん席にお戻りくださーい！","fight_led_hustler",{chars:["maeda","okuba","volde","obenjo","ham"]}),
   fight_led_hustler:n("hustler","先生、見て。星だけ順番に点くようにした。","fight_led_takao",{chars:["hustler","takao"]}),
-  fight_led_takao:n("takao","おっ、いいじゃん。じゃあ最後の一個だけ一拍遅らせてみて。","fight_led_player"),
+  fight_led_takao:n("takao","お〜、いいねえ。最後の一個だけ一拍遅らせてみるかい？","fight_led_player"),
   fight_led_player:n("narrator","会場の隅の照明卓で、二人は点滅する星から目を離さなかった。前田くんの声も届いていない。","fight_cake_overlap"),
   fight_cake_overlap:n("narrator","三人が同時に喋り出した。ハムくんは空のお皿を両手に持ったまま立ち止まった。","fight_cake_ham_pause",{chars:["ham","okuba","volde","obenjo"]}),
   fight_cake_ham_pause:n("ham","待って。いったん、このお皿置くね。","fight_06"),
@@ -274,7 +274,7 @@ export const SCENES={
 
   ending_01:n("player","もっと上手にできると思っていたんですけど……","ending_feedback",{bg:"夕焼けの喫煙所",chars:["breaker","takao"],meta:{eventId:"ending",period:"夕暮れ"}}),
   ending_feedback:{type:"feedback",next:"ending_takao"},
-  ending_takao:n("takao","全部うまくいくことなんて、俺たちだってないからね","ending_breaker"),
+  ending_takao:n("takao","ワイだって全部うまくいく日なんてないからねえ。","ending_breaker"),
   ending_breaker:n("breaker","二日間、ありがとう","report",{bg:"夕焼けの喫煙所",chars:["breaker","takao"]}),
   report:{type:"report",next:"letter_intro"},
   letter_intro:n("narrator","園児たちがサンタさんへ書いた手紙を、順番に開いていく。","letters_end",{bg:"手紙の背景"}),

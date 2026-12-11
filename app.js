@@ -570,7 +570,7 @@ function renderFeedback(node){
 function renderReport(node){
   const {grades,overall}=normalizedGrades(state),stage=document.querySelector("#stage");
   const completion=Math.max(1,Math.round(state.progress));
-  stage.innerHTML=`<div class="modal-layer"><article class="modal report"><p class="eyebrow" style="color:#8b3040;text-align:center">NEXUS幼稚園</p><h2>職場体験評価表</h2><div class="report-grid">${Object.entries(grades).map(([k,v])=>`<span>${k}</span><b class="stars">${"★".repeat(v)}${"☆".repeat(5-v)}</b>`).join("")}<span>総合評価</span><b>${overall} / 5</b><span>クリスマス会の完成度</span><b>${completion}%</b></div><button class="btn primary" id="report-next">手紙を読む</button></article></div>`;
+  stage.innerHTML=`<div class="modal-layer"><article class="modal report"><p class="eyebrow" style="color:#8b3040;text-align:center">NEXUS幼稚園</p><h2>職場体験評価表</h2><div class="report-grid">${Object.entries(grades).map(([k,v])=>`<span>${k}</span><b class="stars">${"★".repeat(v)}${"☆".repeat(5-v)}</b>`).join("")}<span>総合評価</span><b>${overall} / 5</b><span>クリスマス会の完成度</span><b>${completion}%</b></div><div class="report-footer"><button class="btn primary" id="report-next">手紙を読む</button><span class="report-stamp">やまけん承認</span></div></article></div>`;
   stage.querySelector(".report-grid").insertAdjacentHTML("afterend",managementSummaryHTML(state));
   const shifts=Object.values(state.shifts??{}).filter(shift=>shift.result);
   if(shifts.length)stage.querySelector(".report-grid").insertAdjacentHTML("afterend",

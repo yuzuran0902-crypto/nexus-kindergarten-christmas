@@ -202,6 +202,20 @@ test("年長組は教室で帰りの挨拶をし、喫煙所の講評は先生�
   }
 });
 
+test("初日にやまけん園長が名乗り、ブレーカー先生は上司のたかお先生に敬語で話す",()=>{
+  const opening=[];
+  let id=scenario.tr_day1_morning.next;
+  while(id.startsWith("start_intro_")){
+    opening.push(scenario[id]);
+    id=scenario[id].next;
+  }
+  assert.ok(opening.some(node=>node.speaker==="yamaken"&&node.text.includes("園長のやまけんです")));
+  assert.ok(Object.values(scenario).some(node=>node.speaker==="breaker"&&node.text?.includes("俺の上司でもあります")));
+  assert.match(scenario.smoking1_01.text,/ですよ。$/);
+  assert.match(scenario.work_hats_reply.text,/ワイ/);
+  assert.match(scenario.ending_takao.text,/ワイ/);
+});
+
 test("クリスマス会の後、園児たちは片付けの途中で仲直りしてから帰る",()=>{
   const scene=[];
   let id=scenario.tr_final.next;

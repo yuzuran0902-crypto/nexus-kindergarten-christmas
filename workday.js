@@ -253,7 +253,7 @@ export function startShift(state,shift){
   }
   if(shift.id==="party"&&shift.setback)shift.log.push(say("narrator",shift.setback+"で止まった場所は、まだ飾りが片側に寄っている。"));
   if(shift.id==="party"&&state.flags.starMount){
-    shift.log.push(say("takao","大きい星の点灯だけ、まだ合図を合わせてない。やるなら照明を先に見て。"));
+    shift.log.push(say("takao","大きい星だけ、まだ合図が合ってないんだよねえ。やるなら照明を先に見てもらえるかい？"));
   }
   if(shift.id!=="party")tick(state,shift);
   else shift.log.push(say("momo","前に済んだ準備はそのままで大丈夫。残ってるところから頼むね。"));
@@ -437,7 +437,7 @@ export function advanceShift(state,shift,key){
       const lights=byId(shift,"lights");
       lights.count=Math.max(0,lights.count-2);
       lights.boost=-1;
-      shift.log.push(say("hustler","裏にLED仕込んだら光るよ。配線から足そう。"),say("takao","いいじゃん！ 色の切り替え、一から合わせよう。"));
+      shift.log.push(say("hustler","裏にLED仕込んだら光るよ。配線から足そう。"),say("takao","お〜、いいねえ。色の切り替えも一から合わせてみるかい？"));
     }else{
       shift.used.starFloor=true;
       state.flags.starFloor=true;
@@ -475,7 +475,7 @@ export function advanceShift(state,shift,key){
     state.flags[a==="lights"?"lightsWhite":"showUnrehearsed"]=true;
     if(a==="lights"){
       shift.log.push(say("hustler","白だけなら今すぐ点けられる。色替えは……家でやる。"),
-        say("takao","了解。今日は本番ボタン一個ね。"));
+        say("takao","うん。今日はボタン一個でいこうか。"));
     }else{
       shift.log.push(say("maeda","立つ位置は出てから考える。ぼくが右って言ったら、客席から見て右ね！"),
         say("katana","そっちの右？ ……始まったら見て決める。"));
@@ -622,24 +622,24 @@ export function staffConversation(state){
   let lines;
   if(state.flags.starReuse){
     lines=[say("breaker","あの大きな星、舞台に回したんだって？ 窓に貼ってたら外が見えなかったな。"),
-      say("takao",state.flags.starFinished?"光らせたの、俺とハスラー。予定より時間使ったのも俺たち。"
-        :state.flags.starMount?"光らせようとしたの、俺とハスラー。配線に時間かけすぎた。"
-        :state.flags.starFloor?"横向きで舞台に置く手があったんだな。":"舞台袖で先っぽ出てたもんな。"),
-      say("breaker","ああいう予定外のやつ、俺もつい触りたくなるんだよね。")];
+      say("takao",state.flags.starFinished?"光らせたのはワイとハスラーくんだよ。予定より時間使っちゃったけどねえ。"
+        :state.flags.starMount?"ワイとハスラーくんで光らせようとしたんだけどねえ。配線に時間かけすぎちゃった。"
+        :state.flags.starFloor?"横向きで舞台に置く手もあったんだねえ。":"舞台袖から先っぽが出てたねえ。"),
+      say("breaker","ああいう予定外のやつ、俺もつい触りたくなるんですよね。")];
   }else if((state.burden.ham??0)>=14||picked("calpis_ham")||picked("belong_ham")){
     lines=[say("breaker","ハムくん、こっちが頼むと全部持ってっちゃうんだよな。俺もよく頼むけど。"),
-      say("takao","先生の荷物まで持たせるからだろ。明日は自分で持ってよ。"),
-      say("breaker","今それ言う？ ……うん、持つ。")];
+      say("takao","そういえばブレーカーくんの荷物も持ってたねえ。明日はどうするんだい？"),
+      say("breaker","見てたんですか？ ……明日は自分で持ちます。")];
   }else if(state.finalResponse?.used.includes("okuba")){
     lines=[say("breaker","ケーキのとき、奥歯くんが作りたかったものを聞いてたよね。あれ、俺も聞きたかった。"),
-      say("takao","味どうだった？"),say("breaker","それを今聞く？ 水、もう一杯もらっていい？")];
+      say("takao","それで、味はどうだったの〜？"),say("breaker","今それ聞きます？ 水、もう一杯もらってもいいですか？")];
   }else if(picked("calpis_together")){
     lines=[say("breaker","カルピス、一緒に拭いてくれたね。俺も雑巾どこだっけって探してた。"),
-      say("takao","ももさんが持ってきたやつだろ。"),say("breaker","そう。二人とも先だった。")];
+      say("takao","ももさんが持ってきたやつかい？"),say("breaker","そうです。二人とも俺より先でした。")];
   }else{
-    lines=[say("breaker","ケーキ食べたあと、扉の向こうの鈴まで遠くに聞こえたよ。"),
-      say("takao","そっちは見てなかった。ハスラーと照明いじってた。"),
-      say("breaker","そっちはそっちで楽しんでたんだな。")];
+    lines=[say("breaker","たかお先生、ケーキのあと俺が固まってたの、見てました？"),
+      say("takao","どうしたんだい？ ワイはハスラーくんと照明を見てたからねえ。"),
+      say("breaker","そっちはそっちで楽しんでたんですね。鈴が遠くに聞こえるくらい、味にびっくりしましたよ。")];
   }
   return [...lines,say("breaker","あれだけ騒がしい中で、最後までいてくれて助かったよ。")];
 }
@@ -647,7 +647,8 @@ export function handlePants(state,match,action){
   if(match.phase!=="pants"||!["teacher","akane","after"].includes(action))return false;
   match.pants=action;match.changed=action!=="after";match.phase="play";
   const id=action==="akane"?"akane":"takao";
-  match.log=[action==="after"?say("ham","じゃあ終わるまでここ座ってるね。"):say(id,"替えがあったよ！ 教室で着替えておいで。")];
+  match.log=[action==="after"?say("ham","じゃあ終わるまでここ座ってるね。"):
+    say(id,action==="teacher"?"替えがあったよ〜。教室で着替えておいで。":"替えがあったよ！ 教室で着替えておいで。")];
   if(match.changed)match.log.push(say("narrator","ハムくんはズボンをはき替えて戻ってきた。"));
   if(action==="akane"){burden(state,"akane",10);state.flags.akaneWork="ハムくんの替えのズボン探し";}
   record(state,"match","pants",action==="after"?"試合後に着替える":"替えのズボンを探す",{"個別対応力":1},match.changed);

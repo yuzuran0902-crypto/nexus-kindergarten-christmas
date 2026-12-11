@@ -544,20 +544,20 @@ export const EXPANDED_SCENES={
     line("player","忙しかったです。でも、同じ行動でも理由が違うんだと思いました。"),
     line("breaker","そこに気づけたなら十分。理由がわかっても、うまくいかない日はあるけどね。"),
     line("yamaken","工作の星、いい出来だったよ。傾いてるのも含めて。"),
-    line("takao","明日のLED、ハスラーが来たら一緒に調整する。"),
-    line("breaker","あの子、数字のことになると立ち直るの早いよな。"),
-    line("takao","仕組みに変えられるからね。先生も見習いたい。"),
+    line("takao","明日のLEDは、ハスラーくんが来たらワイと一緒に調整しようか。"),
+    line("breaker","あの子、数字のことになると立ち直るの早いですよね。"),
+    line("takao","すぐ仕組みにしちゃうもんねえ。ワイも見習いたいなあ。"),
     line("yamaken","俺は先に帰るよ。サンタの袋、職員室に置いたから。"),
     line("breaker","ありがとうございます。帽子も入ってます？"),
     line("yamaken","深めのやつを選んでおいた。"),
     line("narrator","ブレーカー先生は自分の前髪を確かめ、少しだけ息をついた。"),
-    line("takao","外、行く？"),
-    line("breaker","うん。五分だけ。明日の相談もしたい。")
+    line("takao","少し外に出るかい？"),
+    line("breaker","はい。五分だけ、明日の相談もいいですか？")
   ],"smoking1_01",{bg:"年中組教室",chars:["breaker","takao","yamaken"],bgm:"sunset",ambient:"evening_school"}),
 
   interlude_takao_intro:n("narrator","照明のコードを抱えた先生が、教室の扉から顔を出した。","interlude_takao_name",{chars:["takao","breaker","yamaken"]}),
   interlude_takao_name:n("takao","はじめまして。たかおです。年長組を担当してます。","interlude_takao_stage"),
-  interlude_takao_stage:n("takao","明日の会は照明と音を見てるから、困ったら声かけて。","interlude_takao_reply"),
+  interlude_takao_stage:n("takao","明日の会はワイが照明と音を見てるよ。困ったら声かけてね。","interlude_takao_reply"),
   interlude_takao_reply:n("player","よろしくお願いします。","interlude_06"),
 
   ...sequence("c6_morning",[
@@ -569,9 +569,9 @@ export const EXPANDED_SCENES={
     line("takao","おはよう。今日は予定が多いから、ひとつずつ確認しよう。",{chars:["takao"]}),
     line("player","はい。年長組との飾り付けと、スポーツ。"),
     line("player","それからケーキ作りと、クリスマス会。"),
-    line("takao","完璧。あと、ハムくんが着く前に大きい箱を動かしておこう。"),
+    line("takao","よく覚えてるねえ。ハムくんが来る前に大きい箱を動かしとこうか。"),
     line("player","いつも頼られているからですか？"),
-    line("takao","そう。できる子には、できることが集まりすぎるから。"),
+    line("takao","そうだねえ。あの箱、気づくともう運んでくれてるからね。"),
     line("narrator","二人で箱を持ち上げると、中から鈴が小さく鳴った。"),
     line("takao","サンタ用。まだ内緒ね。"),
     line("akane","おはよう。鈴の音、聞こえたよ。"),
@@ -595,7 +595,7 @@ export const EXPANDED_SCENES={
     line("okuba","二回やり直した。最後は、手伝ってもらって台紙に貼った。"),
     line("chigero","やり直した回数も、完成の一部だな。"),
     line("hustler","たかお先生は？ LEDの制御を先に確認したい。"),
-    line("takao","準備できてる。テスト点灯から始めよう。"),
+    line("takao","準備できてるよ〜。まずは試しに点けてみようか。"),
     line("narrator","年中組と年長組の声が混ざり、会場が急に広く感じられた。")
   ],"c6_breaker_absence_01",{bg:"飾り付け前のクリスマス会場",chars:["toshi","maeda","chigero","children"],bgm:"christmas_preparation",ambient:"hall"}),
 
@@ -604,7 +604,7 @@ export const EXPANDED_SCENES={
     line("teaver","ねえ、なんで今日ブレーカー先生いないの？"),
     line("takao","昨日みんなにハゲって言われて、へこんだんだよ。",{chars:["takao","teaver","children"]}),
     line("teaver","えっ、じゃあ今日ずっと来ないの？"),
-    line("takao","今日は俺たちが代わるよ。困ったことがあったら呼んで。")
+    line("takao","今日はワイが代わりに見るよ。困ったら呼んでね〜。")
   ],"decorate_01"),
 
   ...sequence("decorate_tension",[
@@ -622,7 +622,7 @@ export const EXPANDED_SCENES={
     line("narrator","最後の飾りが留まると、ハスラーくんのLEDが順番に点いた。"),
     line("hustler","赤、緑、白。"),
     line("hustler","音に合わせて、三段階で切り替える。"),
-    line("takao","昨日のうちに設計してたの？"),
+    line("takao","昨日のうちに設計してたの〜？"),
     line("hustler","単純作業は苦手。でも自動化するなら話は別。"),
     line("player","輪飾りは一個でやめたのに、LEDはずっと準備してたんだ。",{thought:true}),
     line("maeda","点いたとき、みんな笑ったね。大成功。"),
@@ -633,7 +633,7 @@ export const EXPANDED_SCENES={
     line("katana","最初からここにいたよ。"),
     line("narrator","ぼるでちゃんは一瞬黙り、リボンの端をまっすぐ直した。"),
     line("akane","次はスポーツ。会場を片づけたら、体育館へ移動しよう。"),
-    line("takao","水分を取ってからね。走る前の準備も行事のうち。")
+    line("takao","みんな、走る前にお水飲んだかい？")
   ],"older_team_choice",{bg:"LEDで装飾されたクリスマス会場",chars:["children","toshi","maeda","chigero","takao"],bgm:"warm_teamwork",ambient:"hall"}),
 
   older_team_choice:c("player","飾り付けの次は、クリスマス会の出し物を決める時間になった。誰に相談しよう？",[
@@ -766,8 +766,8 @@ export const EXPANDED_SCENES={
     line("akane","サンタさんが来たら、最初に渡してもいい？"),
     line("player","みんなの前で渡そう。きっと喜ぶよ。"),
     line("akane","うん。開けるところ、みんなで見たいな。"),
-    line("takao","LED、最終テスト完了。"),
-    line("takao","ハスラー、起動ボタンを頼む。"),
+    line("takao","照明、これで試すのはおしまいだね。"),
+    line("takao","ハスラーくん、起動ボタンお願いしていいかい？"),
     line("hustler","本番は一回押すだけ。複雑な操作は裏側に隠した。"),
     line("player","使う人が迷わないようにしたんだね。"),
     line("hustler","迷う時間は、パーティーにはいらない。"),
@@ -844,7 +844,10 @@ const WORKDAY_SCENES={
     line("breaker","あ、最後にひとつ。前は声優やってました！"),
     line("player","いい声だな。思ってたより若いし、華やかなタバコの匂いがする。",{thought:true}),
     line("momo","ももです。上履きの袋はここに置いてね。",{chars:["momo","breaker"]}),
-    line("breaker","これ、年中組八人の名簿。名前の横に顔が載ってるよ。"),
+    line("yamaken","おはよう。園長のやまけんです。二日間よろしくね。",{chars:["yamaken","breaker"]}),
+    line("yamaken","この棚が少しぐらついててね。直ったら工作の材料を出しておくよ。"),
+    line("breaker","ありがとうございます。あとで工作のときにお願いします。"),
+    line("breaker","これ、年中組八人の名簿。名前の横に顔が載ってるよ。",{chars:["breaker"]}),
     line("breaker","明日はクリスマス会なんだ。今日は年中組のみんなと準備してもらいたい。"),
     line("breaker","俺も別の仕事があるから、手が止まってる子がいたら見てあげてね。"),
     line("breaker","全員を一緒に見るのは難しいかも。よろしく！")
@@ -938,22 +941,24 @@ const WORKDAY_SCENES={
   ],"interlude"),
   ...sequence("work_interlude",[
     line("narrator","お迎えが終わるころ、コードを肩にかけた先生が教室へ入ってきた。"),
+    line("breaker","こちらは年長組のたかお先生です。俺の上司でもあります。"),
     line("takao","はじめまして。年長組のたかおです。明日は照明のほうにいるよ。"),
     line("player","よろしくお願いします。"),
-    line("breaker","たかお先生、外行く？ 五分だけ。")
+    line("takao","初日、どうだったの〜？ ブレーカーくんもお疲れさま。"),
+    line("breaker","ありがとうございます。たかお先生、少し外でお話ししてもいいですか？")
   ],"smoking1_01",{bg:"年中組教室",chars:["breaker","takao"],bgm:"sunset"}),
-  work_hats:n("breaker","帽子かぶったら今度は隠してるって言うんだよ。あいつら。","work_hats_reply"),
-  work_hats_reply:n("takao","じゃあ俺が先に帽子かぶっとく。どっちが先生か当てさせるか。","smoking1_03"),
+  work_hats:n("breaker","帽子かぶったら今度は隠してるって言うんですよ。あの子たち。","work_hats_reply"),
+  work_hats_reply:n("takao","じゃあワイが先にかぶっとこうか。どっちが先生か当ててもらおう。","smoking1_03"),
   ...sequence("work_decor_morning",[
     line("momo","おはよう！ 昨日どうだった？ 帰ってちゃんと寝た？"),
     line("player","帰ったらすぐ寝ちゃいました。おはようございます。"),
     line("narrator","年中組が八人そろった。ティーバーちゃんは廊下をのぞいた。"),
     line("teaver","なんで今日ブレーカー先生いないの？"),
-    line("takao","昨日みんなにハゲって言われて、へこんだんだよ。今日は俺が見るね。"),
+    line("takao","昨日みんなにハゲって言われて、へこんだみたいだよ。今日はワイが見るね。"),
     line("volde","としさ〜〜ん！！ 今日はこっちで一緒にやろ！",{chars:["toshi","volde","children"]}),
     line("toshi","おはよう。まず箱を開けようか。"),
     line("narrator","",{dynamic:"craft"}),
-    line("takao","ハスラーは俺とLED。あとの係を決めてくれる？")
+    line("takao","ハスラーくんはワイとLEDね。ほかの係を決めてもらえるかい？")
   ],"work_decorate",{bg:"飾り付け前のクリスマス会場",chars:["momo","takao","children"],meta:{eventId:"decorate",period:"午前"}}),
   work_decorate:{type:"shift",round:"decorate",next:"work_decor_end"},
   work_decor_end:n("maeda","次は出し物決めよう！ 司会はぼくね。","work_performance",{chars:["maeda","children"]}),
@@ -971,7 +976,7 @@ const WORKDAY_SCENES={
     line("momo","開演までもう少し。お皿とスプーンだけ先に出しておくね。"),
     line("okuba","ケーキはぼくが作る。まず台を空けてほしい。"),
     line("akane","プレゼント台もいるよ。あっちの椅子どけたら置けそう。"),
-    line("takao","俺とハスラーは照明を見るから、最後にどこを急ぐか決めてもらえる？")
+    line("takao","ワイとハスラーくんは照明を見てるね。どこから急ぐか決めてもらえるかい？")
   ],"work_party",{bg:"ケーキ作りの調理スペース",chars:["momo","okuba","akane","takao"]}),
   work_party:{type:"shift",round:"party",next:"cake_01"},
   ...sequence("work_cake_finish",[
@@ -1073,7 +1078,7 @@ function integrateWorkday(scenes){
   update("letters_good",{text:"わかった。続きは私から言わない。自分で言うなら聞くよ。"});
   update("letters_stop",{speaker:"volde",text:"封筒の口は閉じるよ。自分の口まで閉じろってこと？ ……はいはい。"});
   update("work_letters_end_01",{variants:[{flag:"letterSeats",text:"こっちの机なら書けそう。手紙は封筒を閉じてから渡すね〜。"}]});
-  update("smoking1_02",{text:"また？ 明日の帽子、深くかぶれば？"});
+  update("smoking1_02",{text:"またぁ？ 明日の帽子は、深めにかぶってみるかい？"});
   update("cake_contact",{variants:[
     {contact:"obenjo",text:"おべんじょちゃん、お家で何か言われなかった？"},
     {contact:"volde",text:"ぼるでちゃん、お家でケーキの話した？"}
