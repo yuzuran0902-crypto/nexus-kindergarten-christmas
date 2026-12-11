@@ -1196,5 +1196,20 @@ export function buildScenario(baseScenes){
     merged[nodeId]={...node,choices:node.choices.map(choice=>CHOICE_NEXT_OVERRIDES[choice.id]?{...choice,next:CHOICE_NEXT_OVERRIDES[choice.id]}:choice)};
   }
   integrateWorkday(merged);
+  const expressions={
+    happy:["start_class_02","start_class_24","older_recess_15","work_cake_finish_03"],
+    frustrated:["start_class_04","older_recess_18","fight_01","fight_crumb_reply","fight_again_okuba","fight_again_unheard","work_makeup_04"],
+    sorry:["work_makeup_02"]
+  };
+  for(const [expression,ids] of Object.entries(expressions)){
+    for(const id of ids)merged[id]={...merged[id],expression};
+  }
+  const worried=merged.party_santa_worry;
+  merged.party_santa_worry={...worried,chars:["santa",{id:"okuba",expression:"surprised"},"children"]};
+  for(const [id,node] of Object.entries(merged)){
+    if(node.speaker==="okuba"&&node.shake&&node.se==="explosion"){
+      merged[id]={...node,se:"okuba_anger",expression:"angry"};
+    }
+  }
   return merged;
 }

@@ -112,7 +112,9 @@ export function managementObservation(state,round,id){
   const problem=state.problem[id];
   let expression={id:"normal",label:"ふだんどおり"},hint="";
   if(problem>=58){
-    expression={id:id==="okuba"?"angry":"troubled",label:id==="okuba"?"いらいら":"険しい顔"};
+    if(id==="okuba"){
+      expression=round.incidents.includes("okuba")?{id:"angry",label:"激怒"}:{id:"frustrated",label:"いらいら"};
+    }else expression={id:"troubled",label:"険しい顔"};
     hint=id==="okuba"?"目の前の作業に戻れず、声が大きくなっている。":"手が止まり、周りの声が気になっている。";
   }else if(burden>=26){
     expression={id:"troubled",label:"笑顔のまま一息"};

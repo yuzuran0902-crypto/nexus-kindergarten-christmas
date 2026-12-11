@@ -101,7 +101,7 @@ function issue(shift,job,id,kind,text){
   shift.used[key]=true;
   shift.issues[key]={job:job.id,id,kind};
   shift.incidents.push(text);
-  shift.log.push(say(id,text,kind==="fold"||kind==="load"?"troubled":"normal"));
+  shift.log.push(say(id,text,kind==="fold"?"frustrated":kind==="load"?"troubled":"normal"));
   if(kind==="wrong"||kind==="giant")shift.log.push(say("narrator",kidName(id)+(id==="obenjo"?"は指示と違うものを作った。":"は指示を別の意味に受け取った。")));
 }
 const deviations={
@@ -178,7 +178,7 @@ function stepJob(state,shift,job){
   if(PAIR_LINES[job.id]&&team(job).includes("volde")&&team(job).includes("okuba")&&!shift.used[code("volde",job)]){
     const [joke,reply]=PAIR_LINES[job.id];
     issue(shift,job,"volde",job.id==="wall"?"tease":"pair",joke);
-    shift.log.push(say("okuba",reply));
+    shift.log.push(say("okuba",reply,"frustrated"));
     problem(state,"okuba",19);
     state.flags.workJoke=true;
   }
@@ -234,7 +234,7 @@ function tick(state,shift){
     if(shift.used["reaction:"+key])continue;
     const group=team(byId(shift,i.job));
     if(i.id==="obenjo"&&group.includes("okuba")){
-      shift.log.push(say("okuba","頼んだ数と違うだろ！ ぼくの方もやり直しになるじゃん！"));
+      shift.log.push(say("okuba","頼んだ数と違うだろ！ ぼくの方もやり直しになるじゃん！","frustrated"));
       problem(state,"okuba",12);
     }else if(voldeDone&&i.id==="obenjo"){
       shift.log.push(say("volde","何を頼まれたか言ってみて？"),say("obenjo","ちゃんと聞いたよ！ こっちの方がいいと思ったの！"),say("volde","あ、分かってやったんだ。"));
@@ -251,7 +251,7 @@ function tick(state,shift){
     const counted=shift.id==="craft"&&voldeDone&&!shift.used.joke&&!argument;
     if(counted){
       shift.used.joke=true;
-      shift.log.push(say("volde","それ何個目の失敗〜？"),say("okuba","まだ失敗って決まってねえよ！"));
+      shift.log.push(say("volde","それ何個目の失敗〜？"),say("okuba","まだ失敗って決まってねえよ！","frustrated"));
       problem(state,"okuba",18);
       state.flags.workJoke=true;
     }
@@ -260,7 +260,7 @@ function tick(state,shift){
       shift.used.anger=true;
       shift.incidents.push("奥歯くんが激怒。");
       const line=argument?PAIR_LINES[argument.job][2]:counted?"何個目かなんてどうでもいいだろ！ ぼくはちゃんと作ってんだよ！！":"ぼくはちゃんとやってんだよ！ ちょっと待ってくれよ！！";
-      shift.log.push({...say("okuba",line),anger:true});
+      shift.log.push({...say("okuba",line,"angry"),anger:true});
     }
   }
   for(const id of ["ham","akane"]){
@@ -436,7 +436,7 @@ export function advanceShift(state,shift,key){
       shift.incidents.push("ぼるでちゃんの褒め方が追い打ちになった。");
       shift.log.push(say("player","ぼるでちゃん、一個だけ普通に褒められる？"),
         say("volde","その星、昨日より全然きれい！ 昨日のは星って言われるまで分かんなかったし！"),
-        say("okuba","今、昨日の話いらなかっただろ！"));
+        say("okuba","今、昨日の話いらなかっただろ！","frustrated"));
     }else if(action==="handoff"){
       job.released=true;
       for(const [key,incident] of Object.entries(shift.issues))if(incident.job===job.id)delete shift.issues[key];

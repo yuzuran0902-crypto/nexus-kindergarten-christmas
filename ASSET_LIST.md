@@ -26,11 +26,11 @@
 
 ## キャラクター（推奨1600×2400、2:3、透過必須）
 
-保存先はすべて `dist/assets/characters/{素材ID}/`。`normal.webp` は必須、下記差分のみ制作対象とします。
+保存先はすべて `dist/assets/characters/{素材ID}/`。奥歯くんの6枚は登録済みの透過PNG（320×512）。他の園児の通常画像は `normal.webp` を使用します。
 
 | 素材ID | キャラクター | 表情・ポーズ（正確なファイル名） | 主な使用イベント | 優先度 |
 |---|---|---|---|---|
-| okuba | 奥歯くん | `normal.webp`, `angry.webp`, `sad.webp`, `explosion.webp` | 工作、カルピス、ケーキ、大喧嘩 | 最高 |
+| okuba | 奥歯くん | `okuba_normal.png`, `okuba_happy.png`, `okuba_frustrated.png`, `okuba_angry.png`, `okuba_surprised.png`, `okuba_sorry.png` | 工作、カルピス、ケーキ、大喧嘩 | 最高 |
 | obenjo | おべんじょちゃん | `normal.webp`, `happy.webp`, `hardworking.webp`, `sad.webp` | OP、カルピス、手紙、ケーキ | 高 |
 | katana | カタナちゃん | `normal.webp`, `confused.webp`, `proud.webp` | 工作、背丈いじり、スポーツ | 高 |
 | teaver | ティーバーちゃん | `normal.webp`, `talking.webp`, `active.webp` | 工作、スポーツ | 中 |

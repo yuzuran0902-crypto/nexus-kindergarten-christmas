@@ -67,9 +67,12 @@ function screenArtwork(key,fallback){
 function title(){
   clearInterval(typing.timer);
   stopLetterMusic();
+  switchLoop("bgm",null);
   switchLoop("ambient",null);
   const m=meta(),store=readStore(),has=!!store.auto,clear=m.clears.length>0;
-  app.innerHTML=`<section class="screen title-screen">${screenArtwork("title")}<div class="title-card"><h1>NEXUS幼稚園の<br>クリスマス会</h1><div class="menu-grid">
+  app.innerHTML=`<section class="screen title-screen">${screenArtwork("title")}<div class="title-card"><h1>NEXUS幼稚園の<br>クリスマス会</h1>
+    <p class="title-sound-notice"><strong>音量にご注意ください。</strong> ゲーム中に音が出ます。「設定」で音量を調整できます。</p>
+    <div class="menu-grid">
     <button class="btn primary" data-a="new">はじめから</button><button class="btn gold" data-a="continue" ${has?"":"disabled"}>つづきから</button>
     <button class="btn" data-a="controls">操作方法</button><button class="btn" data-a="chapters" ${has?"":"disabled"}>章を見返す</button>
     ${store.replay?`<button class="btn" data-a="replay">見返しのつづき</button>`:""}
@@ -344,9 +347,17 @@ function renderNode(){
   updateHud();setSceneAudio(node);
   const stage=document.querySelector("#stage");stage.classList.toggle("shake",firstVisit&&!!node.shake&&!settings.reducedMotion);if(firstVisit&&node.shake)setTimeout(()=>stage.classList.remove("shake"),600);if(firstVisit&&node.se)playSE(node.se);
   const bg=node.bg||state.currentBg||"年中組教室";state.currentBg=bg;const chars=node.chars||state.currentChars||[];state.currentChars=chars;
+  let visibleChars=chars;
+  if(node.speaker==="okuba"){
+    const expression=node.expression??"normal";
+    const idOf=ch=>typeof ch==="string"?ch:ch.id;
+    visibleChars=chars.some(ch=>idOf(ch)==="okuba")
+      ?chars.map(ch=>idOf(ch)==="okuba"?{id:"okuba",expression}:ch)
+      :[{id:"okuba",expression},...chars.filter(ch=>idOf(ch)!=="children").slice(0,2)];
+  }
   const choosing=Boolean(node.choices)&&cursor===pages.length-1;
   stage.onchange=null;
-  stage.innerHTML=`${backgroundHTML(bg)}<div class="character-layer">${chars.map(characterHTML).join("")}</div>${node.hideProblemPanel?"":problemHTML()}${choosing?choicesHTML(node,pages[cursor]):dialogueHTML(speaker,node)}`;
+  stage.innerHTML=`${backgroundHTML(bg)}<div class="character-layer">${visibleChars.map(characterHTML).join("")}</div>${node.hideProblemPanel?"":problemHTML()}${choosing?choicesHTML(node,pages[cursor]):dialogueHTML(speaker,node)}`;
   stage.onclick=e=>{if(e.target.closest(".problem-panel"))return;const choice=e.target.closest(".choice");if(choice)return choose(node,choice.dataset.id);if(!choosing)advance(node,cursor,pages.length)};
   if(!choosing){
     stage.querySelector(".dialogue-review-btn").onclick=openDialogueReview;
@@ -362,6 +373,10 @@ function characterHTML(character){
   const displayName=anonymous?"？":ch.name;
   const registered=assets.characters?.[id]||{};
   const entry=registered[expression]||registered.normal;
+  const labels={normal:"ふつう",happy:"喜び",frustrated:"悔しい",angry:"激怒",surprised:"驚き",sorry:"申し訳ない"};
+  if(id==="okuba"&&entry)return `<div class="standee okuba-standee" data-character="okuba" data-expression="${esc(expression)}">
+    <img class="okuba-sprite" src="${esc(entry)}" alt="${esc(displayName)}（${esc(labels[expression]??labels.normal)}）" onerror="this.remove()">
+    <span class="face">${ch.face}</span><b>${esc(displayName)}</b></div>`;
   return `<div class="standee" data-character="${esc(id)}" data-expression="${esc(expression)}">${entry?`<img src="${esc(entry)}" alt="${esc(displayName)}・${esc(expression)}" style="width:100%;height:100%;object-fit:contain" onerror="this.remove()">`:""}<span class="face">${ch.face}</span><b>${esc(displayName)}</b><small>${esc(expression)}</small></div>`;
 }
 function dialogueHTML(s,node){
@@ -408,7 +423,7 @@ function renderManagement(node){
     panel.scrollTop=scroll;
     if(focus)panel.querySelector(focus)?.focus({preventScroll:true});
     if(anger){
-      playSE("explosion");
+      playSE("okuba_anger");
       if(!settings.reducedMotion){
         stage.classList.add("shake");
         setTimeout(()=>stage.classList.remove("shake"),600);
@@ -434,7 +449,13 @@ function renderWorkday(node){
   const children=Object.keys(state.problem);
   const name=id=>CHARACTERS[id]?.name??id;
   const button=(label,action,disabled=false)=>`<button type="button" class="btn" data-act="${esc(action)}" ${disabled?"disabled":""}>${esc(label)}</button>`;
-  const list=log=>log.map(line=>`<p class="workday-line" data-expression="${line.anger?"angry":line.expression??"normal"}">${line.speaker!=="narrator"?`<strong>${esc(name(line.speaker))}</strong>　`:""}${esc(line.text)}</p>`).join("");
+  const list=log=>{
+    const reaction=log.find(line=>line.speaker==="okuba"&&line.anger)??log.findLast(line=>line.speaker==="okuba");
+    const lines=log.map(line=>`<p class="workday-line">${line.speaker!=="narrator"?`<strong>${esc(name(line.speaker))}</strong>　`:""}${esc(line.text)}</p>`).join("");
+    if(!reaction||!assets.characters?.okuba?.normal)return lines;
+    const expression=reaction.anger?"angry":reaction.expression??"normal";
+    return `<div class="workday-reaction">${characterHTML({id:"okuba",expression})}<div>${lines}</div></div>`;
+  };
   const shift=node.type==="shift"?openShift(state,node.round):null;
   const match=node.type==="match"?openMatch(state):null;
   const finalRound=node.type==="finalResponse"?openFinalResponse(state):null;
@@ -588,7 +609,7 @@ function renderWorkday(node){
     for(const cue of currentLog){
       if(cue.se)playSE(cue.se);
       if(cue.anger){
-        playSE("explosion");
+        playSE("okuba_anger");
         if(!settings.reducedMotion){stage.classList.add("shake");setTimeout(()=>stage.classList.remove("shake"),600);}
       }
     }
@@ -734,7 +755,7 @@ function renderAssetDev(){
 }
 function exportData(){const blob=new Blob([JSON.stringify({format:"nexus-christmas-save",version:1,store:readStore(),meta:meta()},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`nexus-save-${Date.now()}.json`;a.click();URL.revokeObjectURL(a.href)}
 importer.onchange=async()=>{try{const data=JSON.parse(await importer.files[0].text());if(data.format!=="nexus-christmas-save"||data.version!==1||!data.store)throw Error();localStorage.setItem(KEY,JSON.stringify(data.store));if(data.meta)saveMeta(data.meta);toast("バックアップを復元しました");title()}catch{alert("このファイルは有効なNEXUSセーブデータではありません。") }finally{importer.value=""}};
-function playSE(type){if(settings.mute||!settings.se)return;try{audioCtx??=new AudioContext();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);const heavy=type==="explosion";o.type=heavy?"sawtooth":"sine";o.frequency.setValueAtTime(heavy?85:type==="burst"?170:420,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(heavy?28:220,audioCtx.currentTime+(heavy ? .7 : .18));g.gain.setValueAtTime(settings.se*(heavy ? .45 : .14),audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(heavy ? .75 : .2));o.start();o.stop(audioCtx.currentTime+(heavy ? .8 : .22))}catch{}}
+function playSE(type){if(settings.mute||!settings.se)return;try{audioCtx??=new AudioContext();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);const okuba=type==="okuba_anger",heavy=okuba||type==="explosion";o.type=heavy?"sawtooth":"sine";o.frequency.setValueAtTime(heavy?(okuba?67:85):type==="burst"?170:420,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(heavy?28:220,audioCtx.currentTime+(heavy ? .7 : .18));g.gain.setValueAtTime(settings.se*(heavy ? .45 : .14),audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(heavy ? .75 : .2));o.start();o.stop(audioCtx.currentTime+(heavy ? .8 : .22))}catch{}}
 document.addEventListener("keydown",e=>{
   if(document.querySelector("#modal, #dialogue-review[open], #roster-dialog[open], #letter")||e.defaultPrevented)return;
   if(e.target.closest("button,input,select,textarea,[contenteditable]"))return;

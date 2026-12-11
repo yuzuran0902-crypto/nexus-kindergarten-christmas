@@ -323,6 +323,7 @@ test("奥歯くんとぼるでちゃんを組ませると、係や担当・補�
       assert.ok(advanceShift(angryState,angryShift,"wait"));
       const lines=angryShift.log.filter(line=>line.anger);
       assert.deepEqual(lines.map(line=>line.speaker),["okuba"]);
+      assert.equal(lines[0].expression,"angry");
       assert.match(lines[0].text,{stars:/星/,rings:/指輪/,stage:/紙/,boxes:/底/,wall:/信号/,hang:/引っ越し/}[jobId]);
       assert.doesNotMatch(lines[0].text,/数えてないで/);
       if(angryShift.phase==="work"){

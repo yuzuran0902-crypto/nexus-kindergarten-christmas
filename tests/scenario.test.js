@@ -247,3 +247,15 @@ test("材料相談の翌日は選んだ相手にだけ一人ずつ質問し、�
   assert.equal(scenario.work_party.next,"work_party_ready");
   assert.equal(scenario.work_party_ready.next,"chapter_9");
 });
+
+test("奥歯くんの表情は場面に対応し、激怒シーンは専用音と画面振動を持つ",()=>{
+  for(const [id,expression] of [["start_class_02","happy"],["fight_01","frustrated"],["work_makeup_02","sorry"]]){
+    assert.equal(scenario[id].speaker,"okuba");
+    assert.equal(scenario[id].expression,expression);
+  }
+  assert.deepEqual(scenario.party_santa_worry.chars.find(character=>character.id==="okuba"),{id:"okuba",expression:"surprised"});
+  const anger=scenario.fight_okuba_snap;
+  assert.equal(anger.expression,"angry");
+  assert.equal(anger.se,"okuba_anger");
+  assert.equal(anger.shake,true);
+});
