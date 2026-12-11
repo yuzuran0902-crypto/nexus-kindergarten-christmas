@@ -59,7 +59,7 @@ function openNewGame(hasSave){
   input.focus();
 }
 
-const illustratedChildren=["okuba","obenjo","katana","teaver","ham","volde","hustler","akane","chigero","toshi"];
+const illustratedChildren=["okuba","obenjo","katana","teaver","ham","volde","hustler","akane","chigero","toshi","maeda"];
 
 function screenArtwork(key,fallback){
   const art=assets.artwork?.[key]?.path?assets.artwork[key]:assets.artwork?.[fallback];

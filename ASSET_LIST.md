@@ -39,7 +39,7 @@
 | hustler | ハスラーくん | `hustler_normal.png`, `hustler_happy.png`, `hustler_thinking.png`, `hustler_angry.png`, `hustler_mocking.png`, `hustler_delighted.png` | ステーキ、LED | 中 |
 | akane | あかねくん | `akane_normal.png`, `akane_happy.png`, `akane_thinking.png`, `akane_angry.png`, `akane_confident.png`, `akane_awkward.png` | スポーツ、プレゼント、大喧嘩 | 高 |
 | toshi | としくん | `toshi_normal.png`, `toshi_happy.png`, `toshi_thinking.png`, `toshi_surprised.png`, `toshi_confident.png`, `toshi_kind.png` | 休み時間、相談、飾り付け、帰りの挨拶 | 中 |
-| maeda | 前田くん | `normal.webp`, `smile.webp` | DAY2飾り付け | 中 |
+| maeda | 前田くん | `maeda_normal.png`, `maeda_laughing.png`, `maeda_thinking.png`, `maeda_surprised.png`, `maeda_confident.png`, `maeda_happy.png` | 休み時間、飾り付けの支援、司会・余興 | 中 |
 | chigero | 血反吐ちゃん | `chihedo_normal.png`, `chihedo_happy.png`, `chihedo_thinking.png`, `chihedo_scolding.png`, `chihedo_confident.png`, `chihedo_awkward.png` | 休み時間、飾り付け、大喧嘩の仲裁 | 中 |
 | breaker | ブレーカー先生 | `normal.webp`, `kind.webp`, `santa_happy.webp`, `santa_neutral.webp`, `santa_cough.webp` | 全編、サンタ | 最高 |
 | takao | たかお先生 | `normal.webp`, `coding.webp`, `moved.webp` | 喫煙所、LED、ED | 高 |
@@ -55,7 +55,7 @@
 | takao | 肩までの黒いウェーブ髪、無精ひげ、耳飾り。黒い羽織とカーゴパンツ、白インナー、端末を持つ姿。 |
 | chigero | 短い黒髪、眼鏡なし。強く誇張された元気な表情。黄緑スモック、濃緑の短パン。 |
 | toshi | 短い黒髪、眼鏡なし、頬のほくろ。落ち着いた笑顔。黄緑スモック、濃緑の短パン。 |
-| maeda | 中央寄りに分けた黒髪、丸眼鏡、前歯の見える大きな笑顔。黄緑スモック、濃緑の短パン。 |
+| maeda | 中央寄りに分けた短い黒髪、眼鏡なし、前歯の見える大きな笑顔。黄緑スモック、濃緑の短パン。 |
 | okuba | 短い黒髪、眼鏡なし。年中組では背が高め。水色スモック、紺の短パン。 |
 | obenjo | 茶色の肩丈ヘア、流した前髪、眼鏡なし。小柄寄り。水色スモック、紺のボトム。 |
 | katana | 長いまっすぐな黒髪、眼鏡なし。年中組で最も小柄。水色スモック、紺のボトム。 |

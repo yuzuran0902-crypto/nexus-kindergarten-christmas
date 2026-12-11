@@ -490,3 +490,16 @@ test("としくんの表情は支援の結果に応じて変わり、基本成�
     assert.equal(shift.rolls["senior:wall"].adjustedRate,.85);
   }
 });
+
+test("前田くんは客席を確認し、支援結果に応じて表情を変える",()=>{
+  for(const success of [true,false]){
+    const state=createState(42),shift=openShift(state,"decorate");
+    shift.available=2;
+    assign(shift,{wall:"okuba",hang:"ham"});
+    assert.ok(startShift(state,shift));
+    shift.rolls["senior:wall"]={success,specificSuccess:true,adjustedRate:.85};
+    assert.ok(advanceShift(state,shift,"senior:maeda:wall"));
+    assert.equal(shift.log.find(line=>line.speaker==="maeda").expression,"thinking");
+    assert.equal(shift.log.find(line=>line.portrait?.id==="maeda").portrait.expression,success?"happy":"surprised");
+  }
+});

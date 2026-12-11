@@ -491,7 +491,7 @@ export function advanceShift(state,shift,key){
     const specific=relevant.map(([,i])=>i.id).find(id=>id==="obenjo"||id==="katana");
     effective=rand(shift,"senior:"+b,{baseRate:.45,support:a,specific}).success;
     const [,request,success,fail]=seniorWork[b][a];
-    let expression=a==="toshi"?"confident":"normal";
+    let expression={toshi:"confident",maeda:"thinking"}[a]??"normal";
     if(a==="chigero"){
       const arguing=relevant.some(([,incident])=>incident.kind==="tease"||incident.kind==="pair");
       expression=b==="hang"?"confident":arguing?"scolding":"thinking";
@@ -505,7 +505,7 @@ export function advanceShift(state,shift,key){
       );
     }
     const outcome=say(job.owner,effective?success:fail);
-    if(a==="toshi")outcome.portrait={id:"toshi",expression:effective?"happy":"surprised"};
+    if(a==="toshi"||a==="maeda")outcome.portrait={id:a,expression:effective?"happy":"surprised"};
     shift.log.push(outcome);
     if(effective){
       for(const [key] of relevant)delete shift.issues[key];
@@ -662,7 +662,7 @@ export function respondFinal(state,round,choice){
     okuba:[say("player","奥歯くんは、どんなケーキにしたかった？"),say("okuba","一口ずつ、みんなの持ってきたもんが入るようにしたんだよ。")],
     volde:[say("player","どう飾るつもりだった？ 紙で見せてくれる？"),say("volde","折れるよ。ここくるってして、いちごの隣！ あっ、中には入れませーん。")],
     ham:[say("player","ハムくん、ここは私が見るから座ってて。"),say("ham","うん。じゃあ水、ぼくも一杯もらっていい？")],
-    akane:[say("player","前田くん、マイクある？ 席はまとめて案内して。"),say("maeda","お席はこちらです。ケーキ台の後ろは立ち見席じゃありませーん。"),say("akane","じゃあぼくの席、まだ空いてる？")],
+    akane:[say("player","前田くん、マイクある？ 席はまとめて案内して。"),say("maeda","お席はこちらです。ケーキ台の後ろは立ち見席じゃありませーん。","laughing"),say("akane","じゃあぼくの席、まだ空いてる？")],
     senior:[say("player","血反吐ちゃん、二人の話を聞いてくれる？"),say("chigero","おべんじょちゃんはこっちで聞こう。ケーキは一回お休み！","scolding")],
     quiet:[say("player","いったん全員、席に戻って！"),say("teaver","それ最初の席？ あっ、そこ私の席！","surprised")]
   };

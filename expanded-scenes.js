@@ -1282,6 +1282,16 @@ export function buildScenario(baseScenes){
   for(const [expression,ids] of Object.entries(toshiExpressions)){
     for(const id of ids)merged[id]={...merged[id],expression};
   }
+  const maedaExpressions={
+    laughing:["older_recess_12","older_recess_22","older_free_04","older_free_17","c3_before_17","work_show_05"],
+    thinking:["older_recess_19","older_free_02","work_show_03"],
+    surprised:["work_show_06"],
+    confident:["older_free_24","older_chigero_result_02","older_maeda_result","work_decor_end","work_show_01"],
+    happy:["decorate_maeda_success","c6_arrival_09","c6_after_07","older_farewell_03"]
+  };
+  for(const [expression,ids] of Object.entries(maedaExpressions)){
+    for(const id of ids)merged[id]={...merged[id],expression};
+  }
   const hamExpressions={
     surprised:["fight_06"],
     confident:["calpis_ham","work_makeup_09"]

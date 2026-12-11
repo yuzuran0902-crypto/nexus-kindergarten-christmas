@@ -351,3 +351,14 @@ test("としくんの相談、助言、励ましの表情が実際の進行に�
     assert.equal(scenario[id].expression,expression,id);
   }
 });
+
+test("前田くんは普段の交流から余興まで場面に合った表情を使う",()=>{
+  const examples={
+    older_recess_04:"normal",older_recess_12:"laughing",older_free_02:"thinking",
+    work_show_06:"surprised",older_maeda_result:"confident",c6_arrival_09:"happy"
+  };
+  for(const [id,expression] of Object.entries(examples)){
+    assert.equal(scenario[id].speaker,"maeda",id);
+    assert.equal(scenario[id].expression??"normal",expression,id);
+  }
+});
