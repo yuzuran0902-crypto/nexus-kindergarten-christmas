@@ -315,7 +315,7 @@ test("奥歯くんとぼるでちゃんを組ませると、係や担当・補�
       assert.ok(setJob(shift,jobId,"helper",lead==="okuba"?"volde":"okuba"));
       assert.ok(startShift(state,shift));
       if(id==="party")assert.ok(advanceShift(state,shift,"wait"));
-      assert.ok(shift.log.some(line=>line.speaker==="volde"&&/〜|信号/.test(line.text)),jobId);
+      assert.ok(shift.log.some(line=>line.speaker==="volde"&&line.expression==="mocking"&&/〜|信号/.test(line.text)),jobId);
       assert.ok(shift.log.some(line=>line.speaker==="okuba"),jobId);
       assert.equal(shift.issues["volde:"+jobId].id,"volde");
       assert.ok(state.problem.okuba>28);
@@ -426,5 +426,18 @@ test("カタナちゃんのサッカーの表情は指示判定とプレー結�
     const first=match.log[0];
     assert.equal(first.portrait?.id??first.speaker,"katana");
     assert.equal(first.portrait?.expression??first.expression,expression);
+  }
+});
+
+test("としくんが褒めたときだけ、ぼるでちゃんはうれしそうに照れる",()=>{
+  for(const success of [true,false]){
+    const state=createState(42),shift=openShift(state,"decorate");
+    shift.available=2;
+    assign(shift,{wall:"volde",hang:"ham"});
+    assert.ok(startShift(state,shift));
+    shift.rolls["senior:wall"]={success,specificSuccess:true,adjustedRate:.85};
+    assert.ok(advanceShift(state,shift,"senior:toshi:wall"));
+    assert.ok(shift.log.some(line=>line.speaker==="volde"&&line.expression==="happy"));
+    assert.equal(shift.log.some(line=>line.speaker==="volde"&&line.expression==="embarrassed"),success);
   }
 });

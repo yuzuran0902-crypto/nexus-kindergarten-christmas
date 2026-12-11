@@ -1234,6 +1234,15 @@ export function buildScenario(baseScenes){
     for(const id of ids)merged[id]={...merged[id],expression};
   }
   merged.start_class_08={...merged.start_class_08,chars:["breaker",{id:"katana",expression:"blank"},"children"]};
+  const voldeExpressions={
+    happy:["older_recess_07","older_recess_09","work_decor_morning_06","decorate_02"],
+    thinking:["work_cake_plan_05","work_ingredients_05","cake_contact_3"],
+    mocking:["work_letters_09","party_volde_chef"],
+    angry:["fight_05","work_sports_intro_05","work_sports_end"]
+  };
+  for(const [expression,ids] of Object.entries(voldeExpressions)){
+    for(const id of ids)merged[id]={...merged[id],expression};
+  }
   const hamExpressions={
     surprised:["fight_06"],
     confident:["calpis_ham","work_makeup_09"]

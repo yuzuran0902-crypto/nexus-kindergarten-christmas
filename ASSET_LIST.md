@@ -35,7 +35,7 @@
 | katana | カタナちゃん | `katana_normal.png`, `katana_blank.png`, `katana_confused.png`, `katana_angry.png`, `katana_happy.png`, `katana_awkward.png` | 工作、背丈いじり、スポーツ | 高 |
 | teaver | ティーバーちゃん | `teaver_normal.png`, `teaver_confident.png`, `teaver_surprised.png`, `teaver_angry.png`, `teaver_laugh.png`, `teaver_excited.png` | 自己紹介、工作、レストラン、スポーツ、クリスマス会 | 中 |
 | ham | ハムくん | `hamu_normal.png`, `hamu_eating.png`, `hamu_surprised.png`, `hamu_angry.png`, `hamu_confident.png`, `hamu_crying.png` | カルピス、スポーツ、大喧嘩 | 高 |
-| volde | ぼるでちゃん | `normal.webp`, `teasing.webp`, `angry.webp`, `toshi_happy.webp` | 工作、手紙、背丈いじり、大喧嘩 | 最高 |
+| volde | ぼるでちゃん | `bolde_normal.png`, `bolde_happy.png`, `bolde_thinking.png`, `bolde_angry.png`, `bolde_mocking.png`, `bolde_embarrassed.png` | 工作、飾り付け、スポーツ、大喧嘩 | 高 |
 | hustler | ハスラーくん | `normal.webp`, `coding.webp`, `shocked.webp` | ステーキ、LED | 中 |
 | akane | あかねくん | `normal.webp`, `happy.webp`, `speaking_up.webp` | スポーツ、プレゼント、大喧嘩 | 高 |
 | toshi | としくん | `normal.webp`, `advising.webp` | DAY2飾り付け | 中 |

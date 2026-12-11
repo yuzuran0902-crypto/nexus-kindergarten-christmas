@@ -102,7 +102,7 @@ function issue(shift,job,id,kind,text){
   shift.issues[key]={job:job.id,id,kind};
   shift.incidents.push(text);
   const expression=id==="obenjo"?"confident":id==="katana"?"confused":
-    kind==="fold"?"frustrated":kind==="load"?"troubled":"normal";
+    id==="volde"?"mocking":kind==="fold"?"frustrated":kind==="load"?"troubled":"normal";
   shift.log.push(say(id,text,expression));
   if(kind==="wrong"||kind==="giant")shift.log.push(say("narrator",kidName(id)+(id==="obenjo"?"は指示と違うものを作った。":"は指示を別の意味に受け取った。")));
 }
@@ -253,7 +253,7 @@ function tick(state,shift){
     const counted=shift.id==="craft"&&voldeDone&&!shift.used.joke&&!argument;
     if(counted){
       shift.used.joke=true;
-      shift.log.push(say("volde","それ何個目の失敗〜？"),say("okuba","まだ失敗って決まってねえよ！","frustrated"));
+      shift.log.push(say("volde","それ何個目の失敗〜？","mocking"),say("okuba","まだ失敗って決まってねえよ！","frustrated"));
       problem(state,"okuba",18);
       state.flags.workJoke=true;
     }
@@ -284,7 +284,7 @@ export function startShift(state,shift){
   shift.phase="work";
   shift.log=shift.jobs.map(job=>say("narrator",kidName(job.owner)+(job.helper?"と"+kidName(job.helper):"")+"が「"+job.title+"」を始めた。"));
   if(shift.id==="decorate"){
-    shift.log.push(say("volde","カタナちゃん、背が低いね〜〜。"),say("volde","あれ、カタナちゃんどこいった〜？ 見えな〜い。"),say("katana","ここにいるよ。下のリボンはこっちから届くし。","angry"));
+    shift.log.push(say("volde","カタナちゃん、背が低いね〜〜。","mocking"),say("volde","あれ、カタナちゃんどこいった〜？ 見えな〜い。","mocking"),say("katana","ここにいるよ。下のリボンはこっちから届くし。","angry"));
     shift.log.push(say("narrator",shift.layout==="集める"?"担当の子が入口の真ん中に飾りを集め始めた。":"担当の子が入口の左右に飾りを分け始めた。"));
     if(state.flags.starReuse)shift.log.push(say("narrator","昨日の巨大な星が舞台袖につかえた。横にしても先っぽが出る。"));
     if(shift.rings>0&&!state.flags.starReuse)shift.log.push(say("akane","昨日の輪飾り、残ってたんだ。入口から見えるといいね。"));
@@ -437,7 +437,7 @@ export function advanceShift(state,shift,key){
       effective=false;
       shift.incidents.push("ぼるでちゃんの褒め方が追い打ちになった。");
       shift.log.push(say("player","ぼるでちゃん、一個だけ普通に褒められる？"),
-        say("volde","その星、昨日より全然きれい！ 昨日のは星って言われるまで分かんなかったし！"),
+        say("volde","その星、昨日より全然きれい！ 昨日のは星って言われるまで分かんなかったし！","mocking"),
         say("okuba","今、昨日の話いらなかっただろ！","frustrated"));
     }else if(action==="handoff"){
       job.released=true;
@@ -487,7 +487,13 @@ export function advanceShift(state,shift,key){
     effective=rand(shift,"senior:"+b,{baseRate:.45,support:a,specific}).success;
     const [,request,success,fail]=seniorWork[b][a];
     shift.log.push(say(a,request));
-    if(a==="toshi"&&team(job).includes("volde"))shift.log.push(say("volde","としさ〜〜ん！！ ここ、もう貼れたよ！"));
+    if(a==="toshi"&&team(job).includes("volde")){
+      shift.log.push(say("volde","としさ〜〜ん！！ こっちの色、どう？","happy"));
+      if(effective)shift.log.push(
+        say("toshi","いいね。明るい色が間に入ってて、入口からよく見える。"),
+        say("volde","えっ、としさん今のもう一回言って！","embarrassed")
+      );
+    }
     shift.log.push(say(job.owner,effective?success:fail));
     if(effective){
       for(const [key] of relevant)delete shift.issues[key];
@@ -498,7 +504,8 @@ export function advanceShift(state,shift,key){
     const job=byId(shift,a);
     shift.priority=a;job.boost=1;
     const [,request,reply]=priorities[a];
-    shift.log.push(say("player",request),say(job.owner,reply));
+    const expression=job.owner==="volde"&&shift.id==="decorate"?"thinking":"normal";
+    shift.log.push(say("player",request),say(job.owner,reply,expression));
   }else if(action==="delegate"){
     const job=byId(shift,a);
     job.released="staff";
@@ -583,6 +590,7 @@ export function playMatch(state,match,call){
   else if(call==="ham"&&!defending)match.log.push(say("narrator","ハムくんが肩を入れた。相手が回り込む前に、ボールを味方へ転がした。"));
   else match.log.push(say("narrator",lines[call]));
   if(call==="teaver"||call==="ham")match.log[0].portrait={id:call,expression:success?"confident":"normal"};
+  if(call==="volde")match.log[0].portrait={id:"volde",expression:success?"thinking":"angry"};
   if(call==="katana"&&result.specificSuccess)match.log[0].portrait={id:"katana",expression:success?"happy":"normal"};
   record(state,"match","call-"+match.turn,"試合中の指示",{"観察力":fit?2:1});
   if(success&&defending)match.log.push(say("narrator","ゴール前で止めた。相手に得点は入らない。"));

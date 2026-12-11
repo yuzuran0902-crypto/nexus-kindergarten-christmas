@@ -301,3 +301,10 @@ test("ハムくんの食事差分と、クリスマス会で負担が重なっ�
     {minimum:14,expression:"crying"});
   assert.deepEqual(Object.entries(scenario).filter(([,node])=>node.speaker==="ham"&&node.expressionAtBurden?.expression==="angry").map(([id])=>id),["fight_06b"]);
 });
+
+test("ぼるでちゃんはケーキを考える場面、としくんの登場、口論で表情を変える",()=>{
+  for(const [id,expression] of [["work_cake_plan_05","thinking"],["work_decor_morning_06","happy"],["fight_05","angry"]]){
+    assert.equal(scenario[id].speaker,"volde");
+    assert.equal(scenario[id].expression,expression);
+  }
+});

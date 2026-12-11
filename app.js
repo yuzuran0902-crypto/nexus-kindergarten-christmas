@@ -59,7 +59,7 @@ function openNewGame(hasSave){
   input.focus();
 }
 
-const illustratedChildren=["okuba","obenjo","katana","teaver","ham"];
+const illustratedChildren=["okuba","obenjo","katana","teaver","ham","volde"];
 
 function screenArtwork(key,fallback){
   const art=assets.artwork?.[key]?.path?assets.artwork[key]:assets.artwork?.[fallback];
@@ -385,8 +385,8 @@ function characterHTML(character){
   const displayName=anonymous?"？":ch.name;
   const registered=assets.characters?.[id]||{};
   const entry=registered[expression]||registered.normal;
-  const labels={normal:"ふつう",happy:"喜び",frustrated:"悔しい",angry:["okuba","ham"].includes(id)?"激怒":"怒り",
-    surprised:"驚き",sorry:"申し訳ない",confident:"自信満々",laughing:"爆笑",laugh:"爆笑",excited:"わくわく",blank:"ぽかん",confused:"困惑",awkward:"苦笑い",eating:"食事中",crying:"大泣き"};
+  const labels={normal:"ふつう",happy:"喜び",frustrated:"悔しい",angry:["okuba","ham","volde"].includes(id)?"激怒":"怒り",
+    surprised:"驚き",sorry:"申し訳ない",confident:"自信満々",laughing:"爆笑",laugh:"爆笑",excited:"わくわく",blank:"ぽかん",confused:"困惑",awkward:"苦笑い",eating:"食事中",crying:"大泣き",thinking:"思考中",mocking:"冷笑",embarrassed:"照れ"};
   if(illustratedChildren.includes(id)&&entry)return `<div class="standee illustrated-standee" data-character="${esc(id)}" data-expression="${esc(expression)}">
     <img class="character-sprite" src="${esc(entry)}" alt="${esc(displayName)}（${esc(labels[expression]??labels.normal)}）" onerror="this.remove()">
     <span class="face">${ch.face}</span><b>${esc(displayName)}</b></div>`;
