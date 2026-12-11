@@ -186,6 +186,17 @@ test("年長組と、ももさんの追加場面が既存ルートへ接続さ�
   assert.ok(Object.values(scenario).some(node=>node.speaker==="maeda"));
   assert.ok(Object.values(scenario).some(node=>node.speaker==="momo"));
   assert.equal(scenario.older_team_choice.choices.length,4);
-  assert.equal(scenario.ending_takao.next,"older_final_01");
+});
+
+test("年長組は教室で帰りの挨拶をし、喫煙所の講評は先生だけで終える",()=>{
+  assert.equal(scenario.work_final_tidy.next,"older_farewell_01");
+  assert.equal(scenario.older_farewell_03.next,"work_final_return");
+  assert.equal(scenario.ending_feedback.next,"ending_takao");
+  assert.equal(scenario.ending_takao.next,"ending_breaker");
+  assert.deepEqual(scenario.ending_breaker.chars,["breaker","takao"]);
+  assert.equal(scenario.ending_breaker.next,"report");
+  for(const id of ["older_final_01","older_final_02","older_final_03"]){
+    assert.deepEqual(scenario[id],{redirect:true,next:"ending_breaker"});
+  }
 });
 

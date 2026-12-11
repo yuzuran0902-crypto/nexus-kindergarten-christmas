@@ -275,7 +275,7 @@ export const SCENES={
   ending_01:n("player","もっと上手にできると思っていたんですけど……","ending_feedback",{bg:"夕焼けの喫煙所",chars:["breaker","takao"],meta:{eventId:"ending",period:"夕暮れ"}}),
   ending_feedback:{type:"feedback",next:"ending_takao"},
   ending_takao:n("takao","全部うまくいくことなんて、俺たちだってないからね","ending_breaker"),
-  ending_breaker:n("breaker","二日間、ありがとう","report"),
+  ending_breaker:n("breaker","二日間、ありがとう","report",{bg:"夕焼けの喫煙所",chars:["breaker","takao"]}),
   report:{type:"report",next:"letter_intro"},
   letter_intro:n("narrator","園児たちがサンタさんへ書いた手紙を、順番に開いていく。","letters_end",{bg:"手紙の背景"}),
   letters_end:{type:"endingLetters"}

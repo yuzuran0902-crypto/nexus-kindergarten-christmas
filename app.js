@@ -78,7 +78,7 @@ function activeNode(){
   while(SCENARIO[state.nodeId]){
     const node=SCENARIO[state.nodeId];
     const contacted=state.flags.contacted??(state.flags.contactCorrect?["obenjo","volde"]:[]);
-    if((!node.condition||state.flags[node.condition])&&
+    if(!node.redirect&&(!node.condition||state.flags[node.condition])&&
       (!node.contact||contacted.includes(node.contact))&&
       (!node.anyContact||contacted.some(id=>["obenjo","volde"].includes(id)))){
       if(!node.managementBeat)return node;

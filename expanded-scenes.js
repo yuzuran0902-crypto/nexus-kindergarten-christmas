@@ -38,7 +38,7 @@ export const ROUTE_OVERRIDES={
   decorate_chigero_success_b:"c6_after_01",decorate_chigero_fail_b:"c6_after_01",
   decorate_self_success_b:"c6_after_01",decorate_self_fail_b:"c6_after_01",
   sports_good:"c7_after_01",sports_akane:"c7_after_01",sports_bad:"c7_after_01",cake_03:"cake_parallel_01",gift_02:"c8_after_01",
-  nishida_04:"chapter_final",ending_takao:"older_final_01",
+  nishida_04:"chapter_final",
   c1_arrival_08:"c1_breaker_voice",interlude_05:"interlude_takao_intro",
   c3_before_23:"craft_obenjo_paper_01",c8_before_05:"cake_obenjo_taste_01",final_before_14:"final_obenjo_crunch",
   c1_classroom_14:"c1_okuba_miso_snap",c7_before_07:"sports_okuba_score_snap",c8_cake_after_09:"cake_okuba_excavation_snap",
@@ -831,24 +831,10 @@ export const EXPANDED_SCENES={
   final_obenjo_crunch:n("okuba","いいよ。次はどこに入れるか一緒に決めよ。","final_before_15"),
   final_breaker_return:n("narrator","いつもの服に着替えたブレーカー先生が、片付けの終わる頃に教室へ顔を出した。","final_before_16"),
 
-  older_final_01:{speaker:"chigero",text:"",variants:[
-    {choice:"calpis_together",text:"困っている子にすぐ声をかけてたね。自分で抱えず、一緒に拭けたのがよかった。"},
-    {choice:"letters_feelings",text:"言い合いのとき、二人の話を聞こうとしてたね。あれは助かったよ。"},
-    {choice:"older_ask_chigero",text:"私に相談してくれたけど、最後は自分たちで動かしてた。そこがよかった。"},
-    {text:"困っている子に声をかけてたね。見ているだけで終わらなかったのがよかった。"}
-  ],next:"older_final_02",bg:"年中組教室",chars:["chigero"]},
-  older_final_02:{speaker:"toshi",text:"",variants:[
-    {choice:"craft_katana",text:"カタナちゃんには見本を見せて、待つ時間も作ってたね。相手に合わせていたと思う。"},
-    {choice:"older_ask_toshi",text:"順番を相談してくれたね。年中組の様子を見ながら決めていたのがよかった。"},
-    {choice:"belong_pair",text:"持ち物確認を二人組にしたのは、みんなの得意なことを信じた判断だったね。"},
-    {text:"一人ずつ話を聞いていたね。わからないことを急いで決めなかったのがよかった。"}
-  ],next:"older_final_03",bg:"年中組教室",chars:["toshi"]},
-  older_final_03:{speaker:"maeda",text:"",variants:[
-    {choice:"older_ask_maeda",text:"司会の相談、うれしかったよ。みんなと一緒に笑える形を考えてくれたね。"},
-    {choice:"older_do_together",text:"年中組の案もちゃんと舞台に入れてた。楽しむ側にも回れてたと思う。"},
-    {choice:"short_both",text:"カタナちゃんとぼるでちゃんのところ、空気が重くなりすぎなかった。楽しさを残せてたね。"},
-    {text:"一緒に笑ったり、困ったときに真面目になったりしてたね。職場体験、楽しめてた？"}
-  ],next:"ending_breaker",bg:"年中組教室",chars:["maeda"]}
+  // Older saves may still be parked in the former feedback sequence.
+  older_final_01:{redirect:true,next:"ending_breaker"},
+  older_final_02:{redirect:true,next:"ending_breaker"},
+  older_final_03:{redirect:true,next:"ending_breaker"},
 };
 
 const WORKDAY_SCENES={
@@ -992,7 +978,18 @@ const WORKDAY_SCENES={
   ],"party_02",{bg:"LEDで装飾されたクリスマス会場",chars:["maeda","children"],bgm:"christmas_party",meta:{eventId:"party",period:"クリスマス会"}}),
   work_fight_katana:n("katana","落ちた皿、こっち集めるの？ まだ踏みそうだけど。","work_fight_teaver",{chars:["katana","teaver","okuba","volde"]}),
   work_fight_teaver:n("teaver","待って！ いまお皿の話とケーキの話が同時に聞こえる！","fight_again_noise"),
-  work_final_tidy:n("narrator","廊下へ戻る椅子が一つずつ減っていく。ブレーカー先生がいつもの服で顔を出した。","final_before_16")
+  work_final_tidy:n("narrator","椅子を片づけると、かばんを背負った年長組が教室の戸口に並んだ。","older_farewell_01",{bg:"年中組教室",chars:["chigero","toshi","maeda"]}),
+  older_farewell_01:n("chigero","じゃあ先に帰るね。二日間おつかれ！","older_farewell_02",{variants:[
+    {flag:"seniorChigero",text:"飾り付けのとき、呼んでくれてありがと！ じゃあ先に帰るね。"}
+  ]}),
+  older_farewell_02:n("toshi","また園庭に来たら声かけてね。じゃあね！","older_farewell_03",{variants:[
+    {flag:"seniorToshi",text:"飾りの見本、いっしょに置いたとこきれいに見えたよ。じゃあね！"}
+  ]}),
+  older_farewell_03:n("maeda","出し物楽しかったね！ あ、マイクはもう返したよ。","work_final_return",{variants:[
+    {flag:"showPose",text:"ポーズ大会、奥歯くんが笑ったの見た？ あの顔こそ舞台でやればよかったのに。"},
+    {flag:"seniorMaeda",text:"飾り付けのとき呼んでくれたから、ぼくも出番あったよ！ じゃあまたね。"}
+  ]}),
+  work_final_return:n("narrator","年長組が帰ったあと、ブレーカー先生がいつもの服で顔を出した。","final_before_16",{chars:["breaker","momo"]})
 };
 
 function integrateWorkday(scenes){
@@ -1053,20 +1050,6 @@ function integrateWorkday(scenes){
   update("c1_okuba_miso_snap",{text:"味噌と勝負してねえよ！"});
   update("day2_01",{text:"一日目の準備を終えた。明日はクリスマス会。"});
   update("gift_02",{evaluateAuto:null});
-  update("older_final_01",{variants:[
-    {choice:"calpis_together",text:"あのとき一緒に拭いてたね。二人だと雑巾もすぐ洗いに行けてた。"},
-    {flag:"seniorChigero",text:"箱どかすとき声かけてくれて助かった。あそこ、本当に手が足りなかったよ。"},
-    {text:"二日間お疲れ！ 来年も来るなら、先に椅子用意しとくよ。"}
-  ]});
-  update("older_final_02",{variants:[
-    {flag:"seniorToshi",text:"見本を頼んでくれたとき、一個ずつ見せられてよかったよ。"},
-    {text:"きのう園庭で会ったときより、今日のほうがみんな近くに来てたね。"}
-  ]});
-  update("older_final_03",{variants:[
-    {flag:"showPose",text:"ポーズ大会、奥歯くんが笑ったの見た？ あの顔こそ舞台でやればよかったのに。"},
-    {flag:"seniorMaeda",text:"声かけてくれたから、ぼくも飾り付けのとき出番あったよ。"},
-    {text:"出し物の相談、付き合ってくれてありがと。マイクもう返したよ。"}
-  ]});
 }
 
 export function buildScenario(baseScenes){
