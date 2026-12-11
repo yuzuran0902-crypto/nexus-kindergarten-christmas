@@ -463,3 +463,16 @@ test("あかねくんの試合終了時の喜び顔は勝利時に表示され�
     assert.equal(match.log.some(line=>line.speaker==="akane"&&line.expression==="happy"),goals===2);
   }
 });
+
+test("血反吐ちゃんは状況確認と仲裁で表情を変え、支援の基本成功率を40ポイント上げる",()=>{
+  for(const arguing of [false,true]){
+    const state=createState(42),shift=openShift(state,"decorate");
+    shift.available=2;
+    assign(shift,{wall:"okuba",hang:"ham"});
+    if(arguing)assert.ok(setJob(shift,"wall","helper","volde"));
+    assert.ok(startShift(state,shift));
+    assert.ok(advanceShift(state,shift,"senior:chigero:wall"));
+    assert.equal(shift.log.find(line=>line.speaker==="chigero").expression,arguing?"scolding":"thinking");
+    assert.equal(shift.rolls["senior:wall"].adjustedRate,.85);
+  }
+});

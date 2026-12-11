@@ -1264,6 +1264,16 @@ export function buildScenario(baseScenes){
     {id:"akane",expression:"awkward"},"katana","obenjo"
   ]};
   merged.fight_07b={...merged.fight_07b,expressionAtBurden:{minimum:12,expression:"angry"}};
+  const chigeroExpressions={
+    happy:["older_recess_16","older_farewell_01","c6_arrival_11"],
+    thinking:["decorate_chigero_success","older_chigero_result"],
+    scolding:["older_free_06","decorate_chigero_fail"],
+    confident:["older_free_23","older_together_result_02"],
+    awkward:["older_recess_23"]
+  };
+  for(const [expression,ids] of Object.entries(chigeroExpressions)){
+    for(const id of ids)merged[id]={...merged[id],expression};
+  }
   const hamExpressions={
     surprised:["fight_06"],
     confident:["calpis_ham","work_makeup_09"]

@@ -491,7 +491,12 @@ export function advanceShift(state,shift,key){
     const specific=relevant.map(([,i])=>i.id).find(id=>id==="obenjo"||id==="katana");
     effective=rand(shift,"senior:"+b,{baseRate:.45,support:a,specific}).success;
     const [,request,success,fail]=seniorWork[b][a];
-    shift.log.push(say(a,request));
+    let expression="normal";
+    if(a==="chigero"){
+      const arguing=relevant.some(([,incident])=>incident.kind==="tease"||incident.kind==="pair");
+      expression=b==="hang"?"confident":arguing?"scolding":"thinking";
+    }
+    shift.log.push(say(a,request,expression));
     if(a==="toshi"&&team(job).includes("volde")){
       shift.log.push(say("volde","としさ〜〜ん！！ こっちの色、どう？","happy"));
       if(effective)shift.log.push(
@@ -656,7 +661,7 @@ export function respondFinal(state,round,choice){
     volde:[say("player","どう飾るつもりだった？ 紙で見せてくれる？"),say("volde","折れるよ。ここくるってして、いちごの隣！ あっ、中には入れませーん。")],
     ham:[say("player","ハムくん、ここは私が見るから座ってて。"),say("ham","うん。じゃあ水、ぼくも一杯もらっていい？")],
     akane:[say("player","前田くん、マイクある？ 席はまとめて案内して。"),say("maeda","お席はこちらです。ケーキ台の後ろは立ち見席じゃありませーん。"),say("akane","じゃあぼくの席、まだ空いてる？")],
-    senior:[say("player","血反吐ちゃん、二人の話を聞いてくれる？"),say("chigero","おべんじょちゃんはこっちで聞こう。ケーキは一回お休み！")],
+    senior:[say("player","血反吐ちゃん、二人の話を聞いてくれる？"),say("chigero","おべんじょちゃんはこっちで聞こう。ケーキは一回お休み！","scolding")],
     quiet:[say("player","いったん全員、席に戻って！"),say("teaver","それ最初の席？ あっ、そこ私の席！","surprised")]
   };
   round.log=dialogue[choice];

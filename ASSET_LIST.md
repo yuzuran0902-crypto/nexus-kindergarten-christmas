@@ -26,7 +26,7 @@
 
 ## キャラクター（推奨1600×2400、2:3、透過必須）
 
-保存先はすべて `dist/assets/characters/{素材ID}/`。奥歯くん（320×512）、おべんじょちゃん（448×512）、カタナちゃん・ティーバーちゃん・ぼるでちゃん・ハスラーくん・あかねくん（480×520）、ハムくん（360×416）は透過PNGを登録済み。他の園児の通常画像は `normal.webp` を使用します。
+保存先はすべて `dist/assets/characters/{素材ID}/`。奥歯くん（320×512）、おべんじょちゃん（448×512）、カタナちゃん・ティーバーちゃん・ぼるでちゃん・ハスラーくん・あかねくん・血反吐ちゃん（480×520）、ハムくん（360×416）は透過PNGを登録済み。他の園児の通常画像は `normal.webp` を使用します。
 
 | 素材ID | キャラクター | 表情・ポーズ（正確なファイル名） | 主な使用イベント | 優先度 |
 |---|---|---|---|---|
@@ -40,7 +40,7 @@
 | akane | あかねくん | `akane_normal.png`, `akane_happy.png`, `akane_thinking.png`, `akane_angry.png`, `akane_confident.png`, `akane_awkward.png` | スポーツ、プレゼント、大喧嘩 | 高 |
 | toshi | としくん | `normal.webp`, `advising.webp` | DAY2飾り付け | 中 |
 | maeda | 前田くん | `normal.webp`, `smile.webp` | DAY2飾り付け | 中 |
-| chigero | 血反吐ちゃん | `normal.webp`, `mediating.webp` | DAY2飾り付け | 中 |
+| chigero | 血反吐ちゃん | `chihedo_normal.png`, `chihedo_happy.png`, `chihedo_thinking.png`, `chihedo_scolding.png`, `chihedo_confident.png`, `chihedo_awkward.png` | 休み時間、飾り付け、大喧嘩の仲裁 | 中 |
 | breaker | ブレーカー先生 | `normal.webp`, `kind.webp`, `santa_happy.webp`, `santa_neutral.webp`, `santa_cough.webp` | 全編、サンタ | 最高 |
 | takao | たかお先生 | `normal.webp`, `coding.webp`, `moved.webp` | 喫煙所、LED、ED | 高 |
 | yamaken | やまけん園長 | `normal.webp`, `crafting.webp` | DAY1工作 | 低 |

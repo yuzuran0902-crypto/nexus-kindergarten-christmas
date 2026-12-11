@@ -329,3 +329,15 @@ test("あかねくんの激怒はクリスマス会で負担が重なったと�
   assert.deepEqual(Object.entries(scenario).filter(([,node])=>node.speaker==="akane"&&
     (node.expression==="angry"||node.expressionAtBurden?.expression==="angry")).map(([id])=>id),["fight_07b"]);
 });
+
+test("血反吐ちゃんは普段の交流、自分の失敗談、年中組への励ましで表情を使い分ける",()=>{
+  assert.equal(scenario.older_recess_03.speaker,"chigero");
+  assert.equal(scenario.older_recess_03.expression,undefined);
+  for(const [id,expression] of [["older_recess_16","happy"],["older_recess_23","awkward"],["older_free_23","confident"],["older_free_06","scolding"]]){
+    assert.equal(scenario[id].speaker,"chigero",id);
+    assert.equal(scenario[id].expression,expression,id);
+  }
+  const support=SCENES.decorate_choice.choices.find(choice=>choice.id==="support_chigero");
+  assert.equal(support.check.support,"chigero");
+  assert.equal(support.check.baseRate,.5);
+});
