@@ -416,3 +416,15 @@ test("得意なパスとズボンの事件の表情が保存され、再読み�
   assert.equal(resumed.phase,"pants");
   assert.deepEqual(resumed.log.find(line=>line.se==="burst").portrait,{id:"teaver",expression:"surprised"});
 });
+
+test("カタナちゃんのサッカーの表情は指示判定とプレー結果を反映する",()=>{
+  for(const [specificSuccess,success,expression] of [[false,false,"confused"],[true,true,"happy"],[true,false,"normal"]]){
+    const state=createState(42),match=openMatch(state);
+    match.phase="play";
+    match.rolls["kick:0"]={success,specificSuccess};
+    assert.ok(playMatch(state,match,"katana"));
+    const first=match.log[0];
+    assert.equal(first.portrait?.id??first.speaker,"katana");
+    assert.equal(first.portrait?.expression??first.expression,expression);
+  }
+});

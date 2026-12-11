@@ -1224,6 +1224,16 @@ export function buildScenario(baseScenes){
   for(const [expression,ids] of Object.entries(teaverExpressions)){
     for(const id of ids)merged[id]={...merged[id],expression};
   }
+  const katanaExpressions={
+    confused:["start_class_07","work_letters_04","work_show_02","craft_katana_fail"],
+    happy:["start_class_09","craft_katana_success","craft_katana_success_b"],
+    angry:["decorate_short_02"],
+    awkward:["decorate_fail"]
+  };
+  for(const [expression,ids] of Object.entries(katanaExpressions)){
+    for(const id of ids)merged[id]={...merged[id],expression};
+  }
+  merged.start_class_08={...merged.start_class_08,chars:["breaker",{id:"katana",expression:"blank"},"children"]};
   merged.steak_09={...merged.steak_09,chars:["hustler","breaker",{id:"teaver",expression:"surprised"}]};
   merged.work_makeup_12={...merged.work_makeup_12,chars:["okuba","volde","teaver"]};
   merged.calpis_later={...merged.calpis_later,chars:["breaker",{id:"obenjo",expression:"sorry"},"okuba"]};

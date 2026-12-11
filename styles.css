@@ -248,6 +248,7 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
 }
 .workday-portraits { display: flex; align-items: end; max-width: min(45vw, 240px); }
 .workday-portraits .illustrated-standee {
+  min-width: 0;
   width: auto;
   height: clamp(68px, 18vw, 110px);
   aspect-ratio: 320 / 512;
@@ -256,3 +257,12 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
 
 .character-layer .illustrated-standee[data-character="teaver"] { width: min(39.9vw, 369px); }
 .workday-portraits .illustrated-standee[data-character="teaver"] { aspect-ratio: 480 / 520; }
+
+.character-layer .illustrated-standee[data-character="katana"] {
+  width: min(36vw, 330px);
+  height: min(55vh, 450px);
+}
+.workday-portraits .illustrated-standee[data-character="katana"] {
+  height: clamp(60px, 16vw, 98px);
+  aspect-ratio: 480 / 520;
+}

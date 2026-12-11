@@ -26,13 +26,13 @@
 
 ## キャラクター（推奨1600×2400、2:3、透過必須）
 
-保存先はすべて `dist/assets/characters/{素材ID}/`。奥歯くん（320×512）、おべんじょちゃん（448×512）、ティーバーちゃん（480×520）は透過PNGを登録済み。他の園児の通常画像は `normal.webp` を使用します。
+保存先はすべて `dist/assets/characters/{素材ID}/`。奥歯くん（320×512）、おべんじょちゃん（448×512）、カタナちゃんとティーバーちゃん（480×520）は透過PNGを登録済み。他の園児の通常画像は `normal.webp` を使用します。
 
 | 素材ID | キャラクター | 表情・ポーズ（正確なファイル名） | 主な使用イベント | 優先度 |
 |---|---|---|---|---|
 | okuba | 奥歯くん | `okuba_normal.png`, `okuba_happy.png`, `okuba_frustrated.png`, `okuba_angry.png`, `okuba_surprised.png`, `okuba_sorry.png` | 工作、カルピス、ケーキ、大喧嘩 | 最高 |
 | obenjo | おべんじょちゃん | `obenjo_normal.png`, `obenjo_confident.png`, `obenjo_surprised.png`, `obenjo_angry.png`, `obenjo_laughing.png`, `obenjo_sorry.png` | OP、カルピス、手紙、ケーキ | 高 |
-| katana | カタナちゃん | `normal.webp`, `confused.webp`, `proud.webp` | 工作、背丈いじり、スポーツ | 高 |
+| katana | カタナちゃん | `katana_normal.png`, `katana_blank.png`, `katana_confused.png`, `katana_angry.png`, `katana_happy.png`, `katana_awkward.png` | 工作、背丈いじり、スポーツ | 高 |
 | teaver | ティーバーちゃん | `teaver_normal.png`, `teaver_confident.png`, `teaver_surprised.png`, `teaver_angry.png`, `teaver_laugh.png`, `teaver_excited.png` | 自己紹介、工作、レストラン、スポーツ、クリスマス会 | 中 |
 | ham | ハムくん | `normal.webp`, `troubled.webp`, `speaking_up.webp` | カルピス、スポーツ、大喧嘩 | 高 |
 | volde | ぼるでちゃん | `normal.webp`, `teasing.webp`, `angry.webp`, `toshi_happy.webp` | 工作、手紙、背丈いじり、大喧嘩 | 最高 |

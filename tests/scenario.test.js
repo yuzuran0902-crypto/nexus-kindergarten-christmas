@@ -282,3 +282,12 @@ test("ティーバーちゃんの表情はドラマ、恋バナ、サンタ登�
   assert.deepEqual(scenario.steak_09.chars.find(character=>character.id==="teaver"),{id:"teaver",expression:"surprised"});
   assert.ok(scenario.work_makeup_12.chars.includes("teaver"));
 });
+
+test("カタナちゃんは聞いている場面と理解できなかった場面で表情を使い分ける",()=>{
+  assert.deepEqual(scenario.start_class_08.chars.find(character=>character.id==="katana"),{id:"katana",expression:"blank"});
+  for(const [id,expression] of [["start_class_07","confused"],["start_class_09","happy"],
+    ["decorate_short_02","angry"],["decorate_fail","awkward"]]){
+    assert.equal(scenario[id].speaker,"katana");
+    assert.equal(scenario[id].expression,expression);
+  }
+});
