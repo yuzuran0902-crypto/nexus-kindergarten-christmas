@@ -60,7 +60,7 @@ function openNewGame(hasSave){
   input.focus();
 }
 
-const illustratedCharacters=["okuba","obenjo","katana","teaver","ham","volde","hustler","akane","chigero","toshi","maeda","yamaken"];
+const illustratedCharacters=["okuba","obenjo","katana","teaver","ham","volde","hustler","akane","chigero","toshi","maeda","yamaken","breaker","takao"];
 
 function screenArtwork(key,fallback){
   const art=assets.artwork?.[key]?.path?assets.artwork[key]:assets.artwork?.[fallback];
@@ -402,9 +402,11 @@ function characterHTML(character){
   const expression=expressionAtBurden&&(state?.burden?.[id]??0)>=expressionAtBurden.minimum
     ?expressionAtBurden.expression:descriptor.expression??"normal";
   const ch=CHARACTERS[id]||{name:id,face:"◇"};
-  const displayName=anonymous?"？":ch.name;
+  const costume=id==="breaker"&&expression.startsWith("santa_");
+  const displayName=anonymous?"？":costume?CHARACTERS.santa.name:ch.name;
   const registered=assets.characters?.[id]||{};
-  const entry=registered[expression]||registered.normal;
+  const entry=registered[expression]||(costume?null:registered.normal);
+  if(costume&&!entry)return characterHTML("santa");
   const labels={normal:"ふつう",happy:"喜び",frustrated:"悔しい",angry:["okuba","ham","volde","akane"].includes(id)?"激怒":"怒り",
     surprised:"驚き",sorry:"申し訳ない",confident:"自信満々",laughing:"爆笑",laugh:"爆笑",excited:"わくわく",blank:"ぽかん",confused:"困惑",awkward:"苦笑い",eating:"食事中",crying:"大泣き",thinking:"思考中",troubled:"困っている",mocking:"冷笑",embarrassed:"照れ",delighted:"ご満悦",scolding:"注意",kind:"優しい笑顔"};
   if(illustratedCharacters.includes(id)&&entry)return `<div class="standee illustrated-standee" data-character="${esc(id)}" data-expression="${esc(expression)}">
@@ -673,7 +675,7 @@ function renderFeedback(node){
     if(state.backlog.length>500)state.backlog.shift();
   }
   updateHud();
-  stage.querySelector(".scene-content").innerHTML=`<div class="character-layer">${characterHTML("breaker")}${characterHTML("takao")}</div>
+  stage.querySelector(".scene-content").innerHTML=`<div class="character-layer">${["breaker","takao"].map(id=>characterHTML({id,expression:id===pages[index].speaker?pages[index].expression:"normal"})).join("")}</div>
     ${dialogueHTML(speaker,node)}`;
   stage.querySelector(".dialogue-review-btn").onclick=openDialogueReview;
   stage.onclick=()=>{
@@ -711,11 +713,13 @@ function renderEndingLetters(){
   let screen=document.querySelector("#letter");
   if(!screen){
     app.insertAdjacentHTML("beforeend",`<section class="letter-screen" id="letter">
-      <div class="scene-background" aria-hidden="true"></div><div class="letter" id="letter-page"></div>
+      <div class="scene-background" aria-hidden="true"></div><div class="letter-reader"></div><div class="letter" id="letter-page"></div>
       <div class="letter-controls"><button class="btn gold" id="letter-next"></button></div></section>`);
     screen=document.querySelector("#letter");
     showBackdrop(screen.querySelector(".scene-background"),sceneBackdrop("夕焼けの喫煙所",state),assets.backgrounds,true);
   }
+  const expression=letter.final?(lastPage?"troubled":"surprised"):"happy";
+  screen.querySelector(".letter-reader").innerHTML=["breaker","takao"].map(id=>characterHTML({id,expression})).join("");
   screen.querySelector("#letter-page").innerHTML=`<small>${esc(letter.signature)}より</small><br><br>${esc(parts.slice(0,page+1).join("\n\n"))}`;
   const next=screen.querySelector("#letter-next");
   next.textContent=letter.final?(lastPage?"手紙を閉じる":"続きを読む"):"次の手紙";

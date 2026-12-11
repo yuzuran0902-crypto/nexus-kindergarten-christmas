@@ -414,3 +414,23 @@ test("やまけん園長の表情は初対面・工作の説明・見守りに�
   assert.deepEqual(scenario.work_craft_intro_05.chars[0],{id:"yamaken",expression:"troubled"});
   assert.equal(scenario.work_craft_intro_05.next,"work_craft");
 });
+
+test("ブレーカー先生の表情はステーキの伝票、叱責、変装で切り替わる",()=>{
+  assert.equal(scenario.steak_08.chars[1],"breaker");
+  for(const [id,expression] of [
+    ["steak_09","surprised"],["steak_pause","surprised"],["steak_react_03","troubled"],["steak_react_05","thinking"]
+  ]){
+    assert.deepEqual(scenario[id].chars[1],{id:"breaker",expression});
+  }
+  assert.equal(scenario.calpis_later.expression,"angry");
+  assert.equal(scenario.start_class_08.expression,"troubled");
+  assert.deepEqual(scenario.santa_words_01.chars,[{id:"breaker",expression:"santa_neutral"}]);
+});
+
+test("たかお先生の表情は初対面、放課後の冗談、照明の調整に対応する",()=>{
+  assert.equal(scenario.work_interlude_03.expression??"normal","normal");
+  assert.equal(scenario.work_hats_reply.expression,"happy");
+  assert.deepEqual(scenario.fight_led_hustler.chars[1],{id:"takao",expression:"surprised"});
+  assert.equal(scenario.fight_led_takao.expression,"thinking");
+  assert.deepEqual(scenario.fight_led_player.chars[1],{id:"takao",expression:"thinking"});
+});

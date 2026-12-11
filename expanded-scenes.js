@@ -1296,6 +1296,44 @@ export function buildScenario(baseScenes){
   for(const [bg,ids] of Object.entries(sceneLocations)){
     for(const id of ids)merged[id]={...merged[id],bg};
   }
+  const takaoExpressions={
+    happy:["smoking1_02","work_hats_reply","work_interlude_05","interlude_08","c8_after_06","ending_takao"],
+    surprised:["c6_after_04"],
+    thinking:["decorate_03","interlude_06","work_decor_morning_09","work_party_intro_04",
+      "cake_parallel_11","c8_after_07","fight_led_takao"]
+  };
+  for(const [expression,ids] of Object.entries(takaoExpressions)){
+    for(const id of ids)merged[id]={...merged[id],expression};
+  }
+  merged.fight_led_hustler.chars=merged.fight_led_hustler.chars.map(id=>
+    id==="takao"?{id,expression:"surprised"}:id);
+  merged.fight_led_player={...merged.fight_led_player,chars:[
+    {id:"hustler",expression:"thinking"},{id:"takao",expression:"thinking"}
+  ]};
+  const breakerExpressions={
+    normal:["start_intro_02","work_restaurant_intro","steak_report"],
+    happy:["start_intro_03","start_class_05","start_class_12","work_cake_plan_04","work_letters_01",
+      "work_letters_end_03","final_before_16","ending_breaker"],
+    surprised:["c4_after_calpis_06"],
+    thinking:["work_cake_plan_08","work_bill"],
+    troubled:["start_class_08","start_class_29","smoking1_01","work_hats"],
+    angry:["calpis_later","calpis_scold_03"]
+  };
+  for(const [expression,ids] of Object.entries(breakerExpressions)){
+    for(const id of ids)merged[id]={...merged[id],expression};
+  }
+  const breakerReactions={
+    happy:["start_class_03","start_class_16","letters_reveal"],
+    troubled:["start_class_07","start_class_28","work_calpis_own_miss"],
+    surprised:["c4_after_calpis_05"]
+  };
+  for(const [expression,ids] of Object.entries(breakerReactions)){
+    for(const id of ids){
+      const chars=(merged[id].chars??[]).filter(char=>(typeof char==="string"?char:char.id)!=="breaker");
+      merged[id]={...merged[id],chars:[{id:"breaker",expression},...chars]};
+    }
+  }
+  merged.work_calpis_own_miss.chars.push("obenjo","momo");
   const yamakenExpressions={
     happy:["start_intro_07","c3_before_08","interlude_05"],
     thinking:["work_craft_intro_01","c3_after_08"]
@@ -1328,18 +1366,29 @@ export function buildScenario(baseScenes){
   }
   for(const id of ["steak_05","steak_06","steak_07"]){
     merged[id]={...merged[id],chars:[
-      {id:"hustler",expression:id==="steak_05"?"normal":"delighted"},{id:"ham",expression:"eating"},"breaker"
+      {id:"hustler",expression:id==="steak_05"?"normal":"delighted"},"breaker",{id:"ham",expression:"eating"}
     ]};
   }
-  merged.steak_08={...merged.steak_08,chars:["hustler","ham","breaker"]};
+  merged.steak_08={...merged.steak_08,chars:["hustler","breaker","teaver"]};
   merged.fight_06b={...merged.fight_06b,expressionAtBurden:{minimum:14,expression:"angry"}};
   merged.fight_again_noise={...merged.fight_again_noise,
     chars:["obenjo","okuba",{id:"ham",expressionAtBurden:{minimum:14,expression:"crying"}}],
     variants:[{minBurden:{id:"ham",value:14},
       text:"おべんじょちゃんが言い返した。ハムくんは涙声で「まだ話してるよ」と言ったが、その声もかき消された。"}]
   };
-  merged.steak_09={...merged.steak_09,chars:[{id:"hustler",expression:"thinking"},"breaker",{id:"teaver",expression:"surprised"}]};
-  merged.steak_react_04={...merged.steak_react_04,chars:["hustler","breaker"]};
+  const steakReactions={
+    steak_09:["thinking","surprised","surprised"],
+    steak_pause:["thinking","surprised","surprised"],
+    steak_react_03:["thinking","troubled","surprised"],
+    steak_react_04:["thinking","troubled","normal"],
+    steak_react_05:["angry","thinking","normal"],
+    work_bill:["normal","thinking","normal"]
+  };
+  for(const [id,[hustler,breaker,teaver]] of Object.entries(steakReactions)){
+    merged[id]={...merged[id],chars:[
+      {id:"hustler",expression:hustler},{id:"breaker",expression:breaker},{id:"teaver",expression:teaver}
+    ]};
+  }
   merged.work_makeup_12={...merged.work_makeup_12,chars:["okuba","volde","teaver"]};
   merged.calpis_later={...merged.calpis_later,chars:["breaker",{id:"obenjo",expression:"sorry"},"okuba"]};
   const worried=merged.party_santa_worry;

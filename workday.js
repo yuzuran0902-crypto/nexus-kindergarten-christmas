@@ -205,7 +205,7 @@ function stepJob(state,shift,job){
   job.boost=0;
   if(job.count>=job.target){
     if(job.id==="lights"&&job.owner==="hustler"){
-      shift.log.push(say("takao","うん、ちゃんと切り替わった。ぼくらの照明、できたね。"));
+      shift.log.push(say("takao","うん、ちゃんと切り替わった。ぼくらの照明、できたね。","happy"));
     }
     shift.log.push(say(job.owner,"「"+job.title+"」、できたよ！",job.owner==="teaver"?"confident":"happy"));
   }
@@ -298,7 +298,7 @@ export function startShift(state,shift){
   }
   if(shift.id==="party"&&shift.setback)shift.log.push(say("narrator",shift.setback+"で止まった場所は、まだ飾りが片側に寄っている。"));
   if(shift.id==="party"&&state.flags.starMount){
-    shift.log.push(say("takao","大きい星だけ、まだ合図が合ってないんだよねえ。やるなら照明を先に見てもらえるかい？"));
+    shift.log.push(say("takao","大きい星だけ、まだ合図が合ってないんだよねえ。やるなら照明を先に見てもらえるかい？","troubled"));
   }
   if(shift.id!=="party")tick(state,shift);
   else shift.log.push(say("momo","前に済んだ準備はそのままで大丈夫。残ってるところから頼むね。"));
@@ -477,7 +477,7 @@ export function advanceShift(state,shift,key){
       const lights=byId(shift,"lights");
       lights.count=Math.max(0,lights.count-2);
       lights.boost=-1;
-      shift.log.push(say("hustler","裏にLED仕込んだら光るよ。配線から足そう。","thinking"),say("takao","お〜、いいねえ。色の切り替えも一から合わせてみるかい？"));
+      shift.log.push(say("hustler","裏にLED仕込んだら光るよ。配線から足そう。","thinking"),say("takao","お〜、いいねえ。色の切り替えも一から合わせてみるかい？","thinking"));
     }else{
       shift.used.starFloor=true;
       state.flags.starFloor=true;
@@ -535,7 +535,7 @@ export function advanceShift(state,shift,key){
     state.flags[a==="lights"?"lightsWhite":"showUnrehearsed"]=true;
     if(a==="lights"){
       shift.log.push(say("hustler","白だけなら今すぐ点けられる。色替えは……家でやる。"),
-        say("takao","うん。今日はボタン一個でいこうか。"));
+        say("takao","うん。今日はボタン一個でいこうか。","thinking"));
     }else{
       shift.log.push(say("maeda","立つ位置は出てから考える。ぼくが右って言ったら、客席から見て右ね！"),
         say("katana","そっちの右？ ……始まったら見て決める。","awkward"));
@@ -717,13 +717,13 @@ export function staffConversation(state){
   if(used.includes("okuba"))topics.push(say("breaker","ケーキのとき、奥歯くんが何を作りたかったか聞いてたね。食べる前に俺も聞けばよかったな。"));
   else if(used.includes("volde"))topics.push(say("breaker","ナプキンのバラ、あれなら口に入れる前に気づいたんだけどな。"));
   else if(used.includes("ham"))topics.push(say("breaker","ハムくん、水もらってやっと座れたね。俺もコップ持ってきてもらったけど。"));
-  if(state.flags.starFinished)topics.push(say("takao","大きい星、ちゃんと光ったね。ちょうどブレーカーくんがむせた時だったけど。"));
-  else if(state.flags.lightsWhite)topics.push(say("takao","照明を白にしてくれて助かったよ。ワイとハスラーくんだけだったら、まだ青と紫で迷ってたね。"));
+  if(state.flags.starFinished)topics.push(say("takao","大きい星、ちゃんと光ったね。ちょうどブレーカーくんがむせた時だったけど。","happy"));
+  else if(state.flags.lightsWhite)topics.push(say("takao","照明を白にしてくれて助かったよ。ワイとハスラーくんだけだったら、まだ青と紫で迷ってたね。","happy"));
   else if(state.match?.pants==="teacher")topics.push(say("takao","ハムくんのズボン、呼ばれたときに替えが見つかってよかったよ。次は大きいのも用意しとくね。"));
-  else if(state.flags.seniorChigero||state.flags.seniorToshi||state.flags.seniorMaeda)topics.push(say("takao","飾り付けのときうちの年長さんに声をかけてくれたんだね。帰りにもその話してたよ。"));
+  else if(state.flags.seniorChigero||state.flags.seniorToshi||state.flags.seniorMaeda)topics.push(say("takao","飾り付けのときうちの年長さんに声をかけてくれたんだね。帰りにもその話してたよ。","happy"));
   if(topics.length<2)topics.push(say("takao","ワイ、照明の色で迷ってたら開演の拍手が聞こえてさ。あれは時間見てなかったね。"));
-  if(topics.length<2)topics.push(say("breaker","何色にするか聞いてから、三回くらい答え変わってましたよ。"));
-  return [...topics.slice(0,3),say("breaker","あれだけ騒がしい中で、最後までいてくれて助かったよ。")];
+  if(topics.length<2)topics.push(say("breaker","何色にするか聞いてから、三回くらい答え変わってましたよ。","happy"));
+  return [...topics.slice(0,3),say("breaker","あれだけ騒がしい中で、最後までいてくれて助かったよ。","happy")];
 }
 export function handlePants(state,match,action){
   if(match.phase!=="pants"||!["teacher","akane","after"].includes(action))return false;
