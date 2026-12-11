@@ -119,13 +119,13 @@ export const TASK_GUIDES={
   gift:{obenjo:["通路を空けて椅子を並べ直す","真ん中はサンタさんが通るから、二列に並べよう。","真ん中を空けるんだね！","通り道は輪の外側にしたよ！"],katana:["椅子を一脚ずつ置く見本を見せる","一脚ずつここから横へ並べてね。","上じゃなくて横か。","机の上で横に並べたよ。"]}
 };
 const PAIR_LINES={
-  stars:["その星、どの角から見たら星に見えるの〜？","途中で横から見るな！ まだ折ってんだよ！"],
-  rings:["その輪だけ小さっ。指輪も作ってたの〜？","輪飾りだよ！ 今つなぐから持ってて！"],
-  stage:["でっかいね〜。大きさ以外は今日中に決まる？","切り終わるまで勝手に向き変えんな！"],
-  boxes:["その箱、紙しか入ってないよ？ なんで二人で持ってるの〜？","落ちないように底を押さえてんだよ！"],
-  wall:["赤、赤、赤！ 信号なら一生渡れませ〜ん！","入口から見えるように置いたんだよ！ 勝手に剥がすな！"],
-  hang:["その箱ごと舞台に出すの？ 余興は引っ越しでーす！","置く場所を探してる途中だ！ 出すわけないだろ！"],
-  kitchen:["そのボウルの場所、奥歯シェフの指定席ですか〜？","その場所じゃないと手が届かないんだよ。そこ戻して！"]
+  stars:["その星、どの角から見たら星に見えるの〜？","途中で横から見るな！ まだ折ってんだよ！","星に見えるかどうかは、折り終わってから言えよ！！"],
+  rings:["その輪だけ小さっ。指輪も作ってたの〜？","輪飾りだよ！ 今つなぐから持ってて！","指輪じゃねえよ！ 笑ってないでそっちの輪を持ってくれよ！！"],
+  stage:["でっかいね〜。大きさ以外は今日中に決まる？","切り終わるまで勝手に向き変えんな！","まだ切ってるんだよ！ 勝手に紙を回すなって！！"],
+  boxes:["その箱、紙しか入ってないよ？ なんで二人で持ってるの〜？","落ちないように底を押さえてんだよ！","紙が落ちるから底を押さえてんだよ！ そっちも持ってくれよ！！"],
+  wall:["赤、赤、赤！ 信号なら一生渡れませ〜ん！","入口から見えるように置いたんだよ！ 勝手に剥がすな！","信号じゃねえよ！ 貼ったそばから剥がすなって！！"],
+  hang:["その箱ごと舞台に出すの？ 余興は引っ越しでーす！","置く場所を探してる途中だ！ 出すわけないだろ！","引っ越しじゃねえよ！ 舞台に置く場所を探してんだよ！！"],
+  kitchen:["そのボウルの場所、奥歯シェフの指定席ですか〜？","その場所じゃないと手が届かないんだよ。そこ戻して！","ボウルを動かすなよ！ そこじゃ手が届かないんだよ！！"]
 };
 const WORK_PAIRS=[
   {kids:["okuba","obenjo"],jobs:["stars","rings","stage"],lines:[
@@ -244,10 +244,12 @@ function tick(state,shift){
     shift.used["reaction:"+key]=true;
   }
   delete shift.resting;
-  const stuck=Object.values(shift.issues).some(i=>i.kind==="fold"||i.kind==="tease"||i.kind==="pair"||
+  const argument=Object.values(shift.issues).find(i=>i.kind==="tease"||i.kind==="pair");
+  const stuck=argument||Object.values(shift.issues).some(i=>i.kind==="fold"||
     i.id==="obenjo"&&team(byId(shift,i.job)).includes("okuba"));
   if(stuck&&shift.turn>1){
-    if(shift.id==="craft"&&voldeDone&&!shift.used.joke&&!Object.values(shift.issues).some(i=>i.kind==="pair")){
+    const counted=shift.id==="craft"&&voldeDone&&!shift.used.joke&&!argument;
+    if(counted){
       shift.used.joke=true;
       shift.log.push(say("volde","それ何個目の失敗〜？"),say("okuba","まだ失敗って決まってねえよ！"));
       problem(state,"okuba",18);
@@ -257,7 +259,8 @@ function tick(state,shift){
     if(state.problem.okuba>=70&&!shift.used.anger){
       shift.used.anger=true;
       shift.incidents.push("奥歯くんが激怒。");
-      shift.log.push({...say("okuba","数えてないで手伝えよ！ ぼくはちゃんと作ってんだよ！！"),anger:true});
+      const line=argument?PAIR_LINES[argument.job][2]:counted?"何個目かなんてどうでもいいだろ！ ぼくはちゃんと作ってんだよ！！":"ぼくはちゃんとやってんだよ！ ちょっと待ってくれよ！！";
+      shift.log.push({...say("okuba",line),anger:true});
     }
   }
   for(const id of ["ham","akane"]){

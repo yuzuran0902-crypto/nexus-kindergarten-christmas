@@ -318,6 +318,17 @@ test("奥歯くんとぼるでちゃんを組ませると、係や担当・補�
       assert.ok(shift.log.some(line=>line.speaker==="okuba"),jobId);
       assert.equal(shift.issues["volde:"+jobId].id,"volde");
       assert.ok(state.problem.okuba>28);
+      const angryState=JSON.parse(JSON.stringify(state)),angryShift=openShift(angryState,id);
+      angryState.problem.okuba=69;
+      assert.ok(advanceShift(angryState,angryShift,"wait"));
+      const lines=angryShift.log.filter(line=>line.anger);
+      assert.deepEqual(lines.map(line=>line.speaker),["okuba"]);
+      assert.match(lines[0].text,{stars:/星/,rings:/指輪/,stage:/紙/,boxes:/底/,wall:/信号/,hang:/引っ越し/}[jobId]);
+      assert.doesNotMatch(lines[0].text,/数えてないで/);
+      if(angryShift.phase==="work"){
+        assert.ok(advanceShift(angryState,angryShift,"wait"));
+        assert.ok(!angryShift.log.some(line=>line.anger));
+      }
       const saved=JSON.parse(JSON.stringify(state)),resumed=openShift(saved,id);
       assert.ok(advanceShift(saved,resumed,"fix:volde:"+jobId));
       assert.ok(!resumed.issues["volde:"+jobId]);
