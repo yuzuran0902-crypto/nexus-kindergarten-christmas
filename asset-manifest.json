@@ -1,5 +1,11 @@
 {
   "version": 1,
+  "artwork": {
+    "title":{"label":"タイトル画面のイラスト","path":null},
+    "chapter":{"label":"第1章のイラスト","path":null},
+    "chapter_end":{"label":"章の区切りのイラスト","path":null},
+    "ending":{"label":"エンディングのイラスト","path":null}
+  },
   "backgrounds": {
     "kindergarten_exterior": {"label":"幼稚園外観","path":"./assets/backgrounds/kindergarten_exterior.webp"},
     "entrance": {"label":"玄関","path":"./assets/backgrounds/entrance.webp"},

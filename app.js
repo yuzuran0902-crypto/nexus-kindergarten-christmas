@@ -1,5 +1,5 @@
 import {CHARACTERS,EVENTS,SCENES,ENDING_LETTERS,ALBUM,ASSETS} from "./game-data.js";
-import {createState,applyEffects,resolveCheck,addEvaluation,normalizedGrades} from "./engine.js";
+import {createState,saveChapterStart,chapterStart,progressStore,applyEffects,resolveCheck,addEvaluation,normalizedGrades} from "./engine.js";
 import {buildScenario} from "./expanded-scenes.js";
 import {managementHTML,wireManagement,managementSummaryHTML} from "./management-ui.js";
 import {beginManagement,managementStoryBeat} from "./management.js";
@@ -7,7 +7,7 @@ import {SHIFT,PERFORMANCES,ROSTER,ROSTER_FOOT,openShift,setJob,startShift,shiftO
 
 const KEY="nexus-christmas-v1"; const META="nexus-christmas-meta-v1";
 const app=document.querySelector("#app"), toastEl=document.querySelector("#toast"), importer=document.querySelector("#import-file");
-let state=null, settings={textSpeed:35,bgm:.45,se:.65,mute:false,reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches};
+let state=null,replaying=false,settings={textSpeed:35,bgm:.45,se:.65,mute:false,reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches};
 const SCENARIO=buildScenario(SCENES);
 const EPISODES=Object.entries(SCENARIO).filter(([,node])=>node.type==="chapter");
 let assets={backgrounds:{},characters:{},audio:{}}; let audioCtx=null,bgmAudio=null,ambientAudio=null;
@@ -32,10 +32,15 @@ function switchLoop(kind,id){
 function setSceneAudio(node){if("bgm" in node)switchLoop("bgm",node.bgm);if("ambient" in node)switchLoop("ambient",node.ambient)}
 function persist(label="保存済み"){
   if(!state)return; state.playTime=Date.now()-state.startedAt+(state.playTime||0);state.startedAt=Date.now();state.lastSavedAt=new Date().toISOString();
-  localStorage.setItem(KEY,JSON.stringify({auto:state,slots:readStore().slots||[]})); toast(label);
+  localStorage.setItem(KEY,JSON.stringify(progressStore(readStore(),state,replaying))); toast(label);
 }
 function readStore(){try{return JSON.parse(localStorage.getItem(KEY))||{slots:[]}}catch{return {slots:[]}}}
-function loadAuto(){const s=readStore().auto;if(!s)return false;state=s;state.startedAt=Date.now();showGame();return true}
+function loadProgress(saved,replay=false){
+  if(!saved)return false;
+  stopLetterMusic();switchLoop("ambient",null);
+  state=saved;replaying=replay;state.startedAt=Date.now();showGame();return true;
+}
+function loadAuto(){return loadProgress(readStore().auto)}
 function openNewGame(hasSave){
   modal(`<h2>主人公の名前</h2><form id="new-game-form"><label for="player-name">名前（任意）</label>
     <input id="player-name" name="playerName" type="text" maxlength="16" placeholder="入力しない場合は「わたし」">
@@ -44,23 +49,64 @@ function openNewGame(hasSave){
   const form=document.querySelector("#new-game-form"),input=form.elements.playerName;
   form.onsubmit=e=>{
     e.preventDefault();
+    replaying=false;
     state=createState();
     state.playerName=input.value.trim();
     showGame();
     persist("ゲーム開始");
+    openControls(true);
   };
   input.focus();
 }
 
+function screenArtwork(key,fallback){
+  const art=assets.artwork?.[key]?.path?assets.artwork[key]:assets.artwork?.[fallback];
+  return art?.path?`<img class="screen-art" src="${esc(art.path)}" alt="" onerror="this.hidden=true">`:"";
+}
+
 function title(){
+  clearInterval(typing.timer);
   stopLetterMusic();
-  const m=meta(),has=!!readStore().auto,clear=m.clears.length>0;
-  app.innerHTML=`<section class="screen title-screen"><div class="title-card"><p class="eyebrow">NEXUS KINDERGARTEN</p><h1>NEXUS幼稚園の<br>クリスマス会</h1><p class="subtitle">結果には理不尽なゲームだけど、<br>努力に対する評価だけは理不尽じゃない。</p><div class="menu-grid">
+  switchLoop("ambient",null);
+  const m=meta(),store=readStore(),has=!!store.auto,clear=m.clears.length>0;
+  app.innerHTML=`<section class="screen title-screen">${screenArtwork("title")}<div class="title-card"><h1>NEXUS幼稚園の<br>クリスマス会</h1><div class="menu-grid">
     <button class="btn primary" data-a="new">はじめから</button><button class="btn gold" data-a="continue" ${has?"":"disabled"}>つづきから</button>
+    <button class="btn" data-a="controls">操作方法</button><button class="btn" data-a="chapters" ${has?"":"disabled"}>章を見返す</button>
+    ${store.replay?`<button class="btn" data-a="replay">見返しのつづき</button>`:""}
     <button class="btn" data-a="saves">セーブデータ</button><button class="btn" data-a="settings">設定</button>
     <button class="btn" data-a="history" ${clear?"":"disabled"}>評価履歴</button><button class="btn" data-a="album" ${clear?"":"disabled"}>元ネタアルバム</button>
   </div><p class="unlock">${clear?`クリア回数 ${m.clears.length}回・クリア後コンテンツ解放済み`:`クリア後に評価履歴と元ネタアルバムが解放されます`}</p></div></section>`;
-  app.onclick=e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;if(a==="new")openNewGame(has);if(a==="continue")loadAuto();if(a==="saves")openSaves(true);if(a==="settings")openSettings();if(a==="history")openHistory();if(a==="album")openAlbum()};
+  app.onclick=e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;if(a==="new")openNewGame(has);if(a==="continue")loadAuto();if(a==="controls")openControls();if(a==="chapters")openChapterList();if(a==="replay")loadProgress(readStore().replay,true);if(a==="saves")openSaves(true);if(a==="settings")openSettings();if(a==="history")openHistory();if(a==="album")openAlbum()};
+}
+
+function openControls(intro=false){
+  modal(`<h2>操作方法</h2><dl class="controls-guide">
+    <dt>会話を進める</dt><dd>画面をクリック・タップ、または Enter。文字送りの途中では全文を表示します。</dd>
+    <dt>選ぶ</dt><dd>選択肢を押します。番号付きの選択肢は数字キーでも選べます。工作などは先に担当を決め、対応のたびに時間が進みます。</dd>
+    <dt>確認する</dt><dd>「名簿」で園児の得意なことを確認。「前のセリフ」で直前の会話を読み返せます。</dd>
+    <dt>章を見返す</dt><dd>「章」から到達済みの章を選ぶと、その章の冒頭に戻れます。見返し中は「本編に戻る」で元の進行に戻ります。</dd>
+  </dl><button class="btn primary" data-close>${intro?"第1章へ":"閉じる"}</button>`);
+}
+
+function openChapterList(){
+  document.querySelector("#modal")?.remove();
+  const store=readStore();
+  const base=store.auto;
+  modal(`<h2>章を見返す</h2><p>章の冒頭から読み直し、別の選択肢も試せます。本編はそのまま保存されます。</p>
+    <ul class="chapter-list">${EPISODES.map(([id,episode])=>{
+      const available=Boolean((id==="chapter_1"&&base)||base?.checkpoints?.[id]||store.replay?.checkpoints?.[id]);
+      const status=base?.applied?.includes(id)?"再開記録なし":"未到達";
+      return `<li><button class="btn" data-chapter="${id}" ${available?"":"disabled"}>
+        <small>DAY ${episode.day}　${esc(episode.number)}</small><strong>${esc(episode.title)}</strong>${available?"":`<span>${status}</span>`}</button></li>`;
+    }).join("")}</ul><button class="btn" data-close>閉じる</button>`);
+  document.querySelectorAll("[data-chapter]").forEach(button=>button.onclick=()=>{
+    const id=button.dataset.chapter;
+    const start=chapterStart(base,id)??chapterStart(store.replay,id);
+    if(start){
+      start.checkpoints={...store.replay?.checkpoints};
+      loadProgress(start,true);
+    }
+  });
 }
 
 function showGame(){
@@ -70,11 +116,15 @@ function showGame(){
     <div class="game-controls">
       <button class="icon-btn" id="review-dialogue" disabled>前のセリフ</button>
       <button class="icon-btn" id="roster">名簿</button>
+      <button class="icon-btn" id="chapters">章</button>
+      ${replaying?`<button class="icon-btn replay-mode" id="return-main">本編に戻る</button>`:""}
       <button class="icon-btn" id="menu">メニュー</button>
     </div>
   </header><div class="stage" id="stage"></div><footer></footer></section>`;
   document.querySelector("#review-dialogue").onclick=openDialogueReview;
   document.querySelector("#roster").onclick=()=>openRoster();
+  document.querySelector("#chapters").onclick=openChapterList;
+  if(replaying)document.querySelector("#return-main").onclick=loadAuto;
   document.querySelector("#menu").onclick=openGameMenu;
   renderNode();
 }
@@ -233,30 +283,24 @@ function openDialogueReview(event){
 }
 function episodeProgressHTML(completed){
   const total=EPISODES.length;
-  const days=[...new Set(EPISODES.map(([,episode])=>episode.day))];
-  const tracks=days.map(day=>{
-    const cells=EPISODES.map(([,episode],index)=>{
-      if(episode.day!==day)return "";
-      const status=index<completed?"done":index===completed?"next":"pending";
-      return `<span class="episode-cell is-${status}" title="${esc(episode.title)}">${status==="done"?"✓":status==="next"?"●":""}</span>`;
-    }).join("");
-    return `<div class="episode-track"><span>DAY ${day}</span><div class="episode-cells">${cells}</div></div>`;
-  }).join("");
-  return `<div class="episode-progress" role="meter" aria-label="エピソードの進み具合"
-    aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${completed}" aria-valuetext="全${total}話中${completed}話完了">
-    <p class="episode-count">エピソード <strong>${completed}<span> / ${total}</span></strong> 完了</p>
-    <div class="episode-tracks" aria-hidden="true">${tracks}</div>
+  const previous=EPISODES[completed-1]?.[1];
+  return `<div class="episode-progress">
+    ${previous?`<p class="episode-finished">${esc(previous.number)}「${esc(previous.title)}」完了</p>`:""}
+    <p class="episode-count"><strong>${completed} / ${total}</strong> エピソード完了</p>
+    <progress aria-label="エピソードの進み具合" aria-valuetext="全${total}話中${completed}話完了" value="${completed}" max="${total}"></progress>
   </div>`;
 }
 function renderChapter(node){
   prepareSpecial(node);
   if(node.day)state.day=node.day;
+  saveChapterStart(state);
   updateHud();
   const completed=EPISODES.findIndex(([id])=>id===state.nodeId);
   const stage=document.querySelector("#stage");
-  stage.innerHTML=`<section class="chapter-screen"><p>DAY ${esc(node.day)}</p><div class="chapter-rule"></div>
-    <h2>${esc(node.number)}</h2><h1>${esc(node.title)}</h1><p class="chapter-subtitle">${esc(node.subtitle)}</p>
-    ${episodeProgressHTML(completed)}<small>クリックして進む</small></section>`;
+  stage.innerHTML=`<section class="chapter-screen">${screenArtwork(state.nodeId,completed?"chapter_end":"chapter")}
+    <div class="chapter-card"><p class="chapter-kicker">DAY ${esc(node.day)} · ${esc(node.number)}</p>
+    <h1>${esc(node.title)}</h1><p class="chapter-subtitle">${esc(node.subtitle)}</p>
+    ${episodeProgressHTML(completed)}<button class="btn primary" id="chapter-next">この章を始める</button></div></section>`;
   stage.onclick=()=>{state.nodeId=node.next;renderNode()};
   persist();
 }
@@ -423,7 +467,7 @@ function renderWorkday(node){
         ${children.map(id=>`<option value="${id}" ${job[role]===id?"selected":""} ${job[role]!==id&&shift.jobs.some(j=>j.owner===id||j.helper===id)?"disabled":""}>${name(id)}</option>`).join("")}</select></label>`;
       body=`<p><strong>残り ${shift.left} 分</strong>　${shift.jobs.filter(j=>j.count>=j.target).length} / ${shift.jobs.length} 作業完了</p>`;
       if(shift.id==="decorate")body+=`<p>使える星 ${shift.available} 個 ／ 輪飾り ${shift.rings} 本</p>`;
-      body+=`<p>${shift.id==="craft"?"窓と舞台に使う飾りを用意。時間切れか全作業の完了で終了。":shift.id==="decorate"?"昨日の飾りを取り付け、LEDを確認。時間切れか全作業の完了で終了。":"開演までに残った準備を処理。三分経過か全作業の完了で終了。"}</p>`;
+      body+=`<p>${shift.id==="craft"?"窓と舞台に使う飾りを用意。時間切れか全作業の完了で終了。":shift.id==="decorate"?"昨日の飾りを取り付け、LEDを確認。時間切れか全作業の完了で終了。":"開演までに残った準備を処理。時間切れか全作業の完了で終了。"}</p>`;
       if(shift.setback)body+=`<p>持ち越し　${esc(shift.setback)}</p>`;
       if(shift.id==="party"&&state.flags.starMount&&shift.jobs.find(j=>j.id==="lights").count<4)body+="<p>持ち越し　巨大な星の照明。配線を増やしたため、照明を優先して合図を合わせる必要があります。</p>";
       if(shift.phase==="assign"){
@@ -634,22 +678,33 @@ function startLetterMusic(){
 function finishGame(){
   state.completed=true;state.progress=Math.min(100,state.progress);state.unlocked.album=true;state.unlocked.history=true;
   const result=normalizedGrades(state),m=meta();
-  m.unlocked={album:true,history:true};
-  if(!m.clears.some(clear=>clear.id===state.playId))m.clears.push({id:state.playId,clearedAt:new Date().toISOString(),overall:result.overall,grades:result.grades,completion:state.progress,comments:staffConversation(state).map(line=>line.text.replace(/。$/,"")),playTime:state.playTime});
-  saveMeta(m);persist("クリアデータ保存済み");
-  app.insertAdjacentHTML("beforeend",`<section class="blackout"><div><h2>NEXUS幼稚園のクリスマス会<br><small>おしまい</small></h2>${episodeProgressHTML(EPISODES.length)}<button class="btn gold" id="back-title">タイトルへ</button> <button class="btn" id="credits">スタッフロール</button> <button class="btn" id="ending-album">元ネタ紹介</button></div></section>`);
+  if(!replaying){
+    m.unlocked={album:true,history:true};
+    if(!m.clears.some(clear=>clear.id===state.playId))m.clears.push({id:state.playId,clearedAt:new Date().toISOString(),overall:result.overall,grades:result.grades,completion:state.progress,comments:staffConversation(state).map(line=>line.text.replace(/。$/,"")),playTime:state.playTime});
+    saveMeta(m);
+  }
+  persist("クリアデータ保存済み");
+  app.insertAdjacentHTML("beforeend",`<section class="blackout">${screenArtwork("ending","chapter_end")}<div class="ending-card"><h2>NEXUS幼稚園のクリスマス会<br><small>おしまい</small></h2>${episodeProgressHTML(EPISODES.length)}
+    ${replaying?'<button class="btn primary" id="ending-main">本編に戻る</button>':""}<button class="btn gold" id="back-title">タイトルへ</button> <button class="btn" id="ending-chapters">章を見返す</button> <button class="btn" id="credits">スタッフロール</button> <button class="btn" id="ending-album">元ネタ紹介</button></div></section>`);
+  if(replaying)document.querySelector("#ending-main").onclick=loadAuto;
   document.querySelector("#back-title").onclick=title;
+  document.querySelector("#ending-chapters").onclick=openChapterList;
   document.querySelector("#credits").onclick=()=>modal('<h2>スタッフロール</h2><p>原案・キャラクター設定・エピソード提供　作者</p><p>舞台・登場人物　NEXUS幼稚園</p><button class="btn" data-close>閉じる</button>');
   document.querySelector("#ending-album").onclick=openAlbum;
 }
 
 function modal(content){app.insertAdjacentHTML("beforeend",`<div class="modal-layer" id="modal"><section class="modal">${content}</section></div>`);document.querySelector("#modal").addEventListener("click",e=>{if(e.target.id==="modal"||e.target.closest("[data-close]"))document.querySelector("#modal").remove()})}
-function openGameMenu(){modal(`<h2>メニュー</h2><div class="menu-grid"><button class="btn" id="manual-save">手動セーブ</button><button class="btn" id="load-save">ロード</button><button class="btn" id="backlog">バックログ</button><button class="btn" id="settings-in">設定</button><button class="btn" id="export">バックアップ</button><button class="btn" id="import">復元</button><button class="btn ghost" id="to-title">タイトルへ</button><button class="btn" data-close>閉じる</button></div>`);document.querySelector("#manual-save").onclick=()=>openSaves(false,"save");document.querySelector("#load-save").onclick=()=>openSaves(false,"load");document.querySelector("#backlog").onclick=openBacklog;document.querySelector("#settings-in").onclick=openSettings;document.querySelector("#export").onclick=exportData;document.querySelector("#import").onclick=()=>importer.click();document.querySelector("#to-title").onclick=title}
+function openGameMenu(){modal(`<h2>メニュー</h2><div class="menu-grid">${replaying?"":'<button class="btn" id="manual-save">手動セーブ</button>'}<button class="btn" id="load-save">ロード</button><button class="btn" id="backlog">バックログ</button><button class="btn" id="settings-in">設定</button><button class="btn" id="controls-in">操作方法</button><button class="btn" id="export">バックアップ</button><button class="btn" id="import">復元</button><button class="btn ghost" id="to-title">タイトルへ</button><button class="btn" data-close>閉じる</button></div>`);
+  if(!replaying)document.querySelector("#manual-save").onclick=()=>openSaves(false,"save");
+  document.querySelector("#load-save").onclick=()=>openSaves(false,"load");document.querySelector("#backlog").onclick=openBacklog;document.querySelector("#settings-in").onclick=openSettings;
+  document.querySelector("#controls-in").onclick=()=>{document.querySelector("#modal")?.remove();openControls()};
+  document.querySelector("#export").onclick=exportData;document.querySelector("#import").onclick=()=>importer.click();document.querySelector("#to-title").onclick=title
+}
 function openSaves(fromTitle=false,mode="load"){
   document.querySelector("#modal")?.remove();const store=readStore(),slots=store.slots||[];
   modal(`<h2>セーブデータ</h2><p>オートセーブ：${store.auto?`${EVENTS[store.auto.eventId]}・${formatTime(store.auto.playTime)}`:"なし"}</p>${[0,1,2].map(i=>{const s=slots[i];return `<div class="slot"><div class="slot-head"><b>手動セーブ ${i+1}</b><span>${s?new Date(s.lastSavedAt).toLocaleString("ja-JP"):"空き"}</span></div><p>${s?`DAY ${s.day}・${EVENTS[s.eventId]}・${formatTime(s.playTime)}`:"セーブデータはありません"}</p>${!fromTitle&&mode==="save"?`<button class="btn" data-save="${i}">ここに保存</button>`:s?`<button class="btn" data-load="${i}">ロード</button>`:""}</div>`}).join("")}<div class="modal-actions"><button class="btn" data-close>閉じる</button></div>`);
   document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const i=+b.dataset.save;if(slots[i]&&!confirm("このセーブ枠を上書きしますか？"))return;slots[i]=structuredClone(state);localStorage.setItem(KEY,JSON.stringify({...store,auto:state,slots}));toast("手動セーブしました");document.querySelector("#modal").remove()});
-  document.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{state=structuredClone(slots[+b.dataset.load]);state.startedAt=Date.now();document.querySelector("#modal").remove();showGame()});
+  document.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>loadProgress(structuredClone(slots[+b.dataset.load])));
 }
 function openSettings(){document.querySelector("#modal")?.remove();modal(`<h2>設定</h2><div class="settings-grid"><label>BGM音量</label><input id="bgm" type="range" min="0" max="1" step=".05" value="${settings.bgm}"><label>効果音量</label><input id="se" type="range" min="0" max="1" step=".05" value="${settings.se}"><label>テキスト速度</label><input id="speed" type="range" min="0" max="80" value="${settings.textSpeed}"><label>ミュート</label><input id="mute" type="checkbox" ${settings.mute?"checked":""}><label>画面振動を減らす</label><input id="motion" type="checkbox" ${settings.reducedMotion?"checked":""}></div><div class="modal-actions"><button class="btn primary" id="save-settings">保存</button><button class="btn" data-close>閉じる</button></div>`);document.querySelector("#save-settings").onclick=()=>{settings={...settings,bgm:+document.querySelector("#bgm").value,se:+document.querySelector("#se").value,textSpeed:+document.querySelector("#speed").value,mute:document.querySelector("#mute").checked,reducedMotion:document.querySelector("#motion").checked};localStorage.setItem("nexus-settings",JSON.stringify(settings));toast("設定を保存しました")}}
 function openBacklog(){document.querySelector("#modal")?.remove();modal(`<h2>バックログ</h2>${state.backlog.slice().reverse().map(x=>`<div class="slot"><b>${esc(x.speaker)}</b><p>${esc(x.text)}</p></div>`).join("")}<button class="btn" data-close>閉じる</button>`)}
@@ -666,7 +721,7 @@ function playSE(type){if(settings.mute||!settings.se)return;try{audioCtx??=new A
 document.addEventListener("keydown",e=>{
   if(document.querySelector("#modal, #dialogue-review[open], #roster-dialog[open], #letter")||e.defaultPrevented)return;
   if(e.target.closest("button,input,select,textarea,[contenteditable]"))return;
-  if(e.key==="Enter"&&state&&document.querySelector(".dialogue"))document.querySelector("#stage")?.click();
+  if(e.key==="Enter"&&state&&document.querySelector(".dialogue, .chapter-screen, .transition-card"))document.querySelector("#stage")?.click();
   if(/^[1-4]$/.test(e.key))document.querySelectorAll(".choice")[+e.key-1]?.click();
 });
 

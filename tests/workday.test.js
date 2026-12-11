@@ -48,7 +48,7 @@ test("巨大な星を舞台に回すと星係が再開し、同じ時間に箱�
   assign(shift,{stars:"obenjo",rings:"hustler",stage:"volde",boxes:"okuba"});
   assert.equal(setJob(shift,"boxes","helper","obenjo"),false);
   assert.ok(startShift(state,shift));
-  assert.equal(shift.left,4);
+  assert.equal(shift.left,6);
   assert.ok(shiftOptions(state,shift).some(option=>option.key==="reuse:obenjo:stars"));
   const before=progress(shift,"boxes");
   assert.ok(advanceShift(state,shift,"reuse:obenjo:stars"));
@@ -220,7 +220,7 @@ test("ぼるでちゃんの褒め言葉は折り目を直さず、園長に預�
   assert.ok(state.problem.okuba>previous);
   assert.ok(shift.issues["okuba:stars"]);
   assert.ok(!shiftOptions(state,shift).some(o=>o.key==="praise:okuba:stars"));
-  advanceShift(state,shift,"wait");
+  while(shift.left>2)advanceShift(state,shift,"wait");
   assert.ok(advanceShift(state,shift,"handoff:okuba:stars"));
   assert.equal(progress(shift,"stars"),0);
   assert.equal(state.flags.yamakenStars,true);
@@ -248,8 +248,9 @@ test("白一色を選ぶと点灯確認を切り上げ、出し物に時間を�
   const state=createState(2);
   state.flags.starMount=true;
   const shift=openShift(state,"party");
+  assign(shift,{show:"katana"});
   startShift(state,shift);
-  advanceShift(state,shift,"wait");
+  while(shift.left>2)advanceShift(state,shift,"wait");
   assert.equal(shift.left,2);
   const initial=progress(shift,"show");
   assert.ok(advanceShift(state,shift,"cut:lights"));
@@ -257,6 +258,19 @@ test("白一色を選ぶと点灯確認を切り上げ、出し物に時間を�
   assert.equal(progress(shift,"lights"),0);
   assert.ok(progress(shift,"show")>initial);
   assert.ok(!shiftOptions(state,shift).some(o=>o.key==="assist:lights"));
+});
+
+test("作業時間の変更は旧版の途中セーブにも一度だけ足され、完了済みの結果は開き直さない",()=>{
+  const state=createState(2);
+  const craft=openShift(state,"craft");
+  assert.equal(craft.left,7);
+  assert.equal(openShift(state,"decorate").left,5);
+  assert.equal(openShift(state,"party").left,4);
+  Object.assign(craft,{turn:3,left:2,phase:"work"});
+  assert.equal(openShift(state,"craft").left,4);
+  assert.equal(openShift(state,"craft").left,4);
+  Object.assign(craft,{turn:5,left:0,phase:"result"});
+  assert.equal(openShift(state,"craft").left,0);
 });
 
 test("紙のバラを先に頼むと反発が出る。順序を変えると片付けでバラを回収する",()=>{

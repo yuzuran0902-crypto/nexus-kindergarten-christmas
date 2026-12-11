@@ -5,15 +5,15 @@ import {STRENGTHS} from "./management-data.js";
 const task=(id,title,target,skill,lead=null)=>({id,title,target,skill,lead});
 const credit={craft:24,decorate:24,party:32};
 export const SHIFT={
-  craft:{title:"クリスマス工作",minutes:5,jobs:[
+  craft:{title:"クリスマス工作",minutes:7,jobs:[
     task("stars","窓の星",8,"make"),task("rings","輪飾り",2,"make"),
     task("stage","舞台の大飾り",1,"creative"),task("boxes","材料を机に届ける",2,"carry")
   ]},
-  decorate:{title:"会場の飾り付け",minutes:4,jobs:[
+  decorate:{title:"会場の飾り付け",minutes:5,jobs:[
     task("wall","入口に星と輪飾りをつける",8,"make"),task("lights","LEDの試験点灯",3,"tech","hustler"),
     task("hang","舞台と客席に飾りを運ぶ",3,"carry")
   ]},
-  party:{title:"開演までの最終準備",minutes:3,jobs:[
+  party:{title:"開演までの最終準備",minutes:4,jobs:[
     task("kitchen","調理台とボウルを用意",3,"cook","okuba"),
     task("lights","たかお先生とLEDを最終確認",4,"tech","hustler"),
     task("gift","プレゼント台と客席を準備",3,"plan","akane"),
@@ -56,8 +56,12 @@ export function contactFamilies(state,children){
 
 export function openShift(state,id){
   const shifts=state.shifts??={};
-  if(shifts[id])return shifts[id];
   const {minutes,jobs}=SHIFT[id];
+  if(shifts[id]){
+    const shift=shifts[id];
+    if(shift.phase!=="result"&&shift.left+shift.turn<minutes)shift.left=minutes-shift.turn;
+    return shift;
+  }
   const craft=shifts.craft;
   const previousStars=state.management?.rounds.craft?.outcome?.tasks[0]?.outcome;
   const available=craft?.result?byId(craft,"stars").count:({done:8,partial:4,unfinished:0})[previousStars]??0;

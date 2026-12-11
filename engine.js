@@ -41,6 +41,29 @@ export function createState(seed=Math.floor(Math.random()*0xffffffff)) {
   };
 }
 
+export function saveChapterStart(state){
+  const {nodeId,checkpoints={},backlog,...snapshot}=state;
+  if(!checkpoints[nodeId]){
+    checkpoints[nodeId]=structuredClone({...snapshot,nodeId,backlog:[]});
+    state.checkpoints=checkpoints;
+  }
+}
+
+export function chapterStart(state,id){
+  if(!state)return null;
+  const saved=state.checkpoints?.[id];
+  if(saved)return structuredClone(saved);
+  // Earlier versions did not store chapters. The opening can use the original seed.
+  if(id!=="chapter_1")return null;
+  const opening=createState(state.seed);
+  opening.playerName=state.playerName??"";
+  return opening;
+}
+
+export function progressStore(store,state,replaying){
+  return {...store,[replaying?"replay":"auto"]:state};
+}
+
 export function applyEffects(state, effects={}) {
   if (effects.progress) state.progress = Math.max(0,Math.min(100,state.progress+effects.progress));
   if (effects.day) state.day=effects.day;
