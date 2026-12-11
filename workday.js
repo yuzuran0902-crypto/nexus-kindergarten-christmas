@@ -141,7 +141,7 @@ const WORK_PAIRS=[
   {kids:["teaver","volde"],jobs:["stars","rings","stage","wall"],lines:[
     ["teaver","ドラマでさ、寝たふりしたままお腹が鳴ったの！","laugh"],["volde","続き教えて！ ……いま私、何枚切った？"]],boost:-1},
   {kids:["hustler","obenjo"],jobs:["rings","stage"],lines:[
-    ["obenjo","紙がもうないよ〜！"],["hustler","半分に折ってから切ろう。一回で二枚できる。"],["obenjo","じゃあ色違いで二枚にしよ！"]],boost:1},
+    ["obenjo","紙がもうないよ〜！"],["hustler","使い切るのだけ早いね。","mocking"],["hustler","半分に折ってから切ろう。一回で二枚できる。","normal"],["obenjo","じゃあ色違いで二枚にしよ！"]],boost:1},
   {kids:["ham","akane"],jobs:["boxes","hang","gift"],lines:[
     ["akane","箱の名前はぼくが見る。ハムくんは一つずつ持ってきて。"],["ham","じゃあ戻るたびに聞くね。二人なら間違えなさそう。"]],boost:1}
 ];
@@ -203,7 +203,12 @@ function stepJob(state,shift,job){
     Number(team(job).includes("volde")&&shift.resting!=="volde")+Number(team(job).includes("ham")&&job.skill==="carry"&&shift.resting!=="ham");
   job.count=Math.min(cap,job.count+Math.max(0,speed));
   job.boost=0;
-  if(job.count>=job.target)shift.log.push(say(job.owner,"「"+job.title+"」、できたよ！",job.owner==="teaver"?"confident":"happy"));
+  if(job.count>=job.target){
+    if(job.id==="lights"&&job.owner==="hustler"){
+      shift.log.push(say("takao","うん、ちゃんと切り替わった。ぼくらの照明、できたね。"));
+    }
+    shift.log.push(say(job.owner,"「"+job.title+"」、できたよ！",job.owner==="teaver"?"confident":"happy"));
+  }
 }
 
 function tick(state,shift){
@@ -472,7 +477,7 @@ export function advanceShift(state,shift,key){
       const lights=byId(shift,"lights");
       lights.count=Math.max(0,lights.count-2);
       lights.boost=-1;
-      shift.log.push(say("hustler","裏にLED仕込んだら光るよ。配線から足そう。"),say("takao","お〜、いいねえ。色の切り替えも一から合わせてみるかい？"));
+      shift.log.push(say("hustler","裏にLED仕込んだら光るよ。配線から足そう。","thinking"),say("takao","お〜、いいねえ。色の切り替えも一から合わせてみるかい？"));
     }else{
       shift.used.starFloor=true;
       state.flags.starFloor=true;
@@ -504,7 +509,7 @@ export function advanceShift(state,shift,key){
     const job=byId(shift,a);
     shift.priority=a;job.boost=1;
     const [,request,reply]=priorities[a];
-    const expression=job.owner==="volde"&&shift.id==="decorate"?"thinking":"normal";
+    const expression=job.owner==="hustler"&&job.id==="lights"||job.owner==="volde"&&shift.id==="decorate"?"thinking":"normal";
     shift.log.push(say("player",request),say(job.owner,reply,expression));
   }else if(action==="delegate"){
     const job=byId(shift,a);

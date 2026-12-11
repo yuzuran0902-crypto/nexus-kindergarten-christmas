@@ -308,3 +308,12 @@ test("ぼるでちゃんはケーキを考える場面、としくんの登場�
     assert.equal(scenario[id].expression,expression);
   }
 });
+
+test("ハスラーくんは食事の喜びから伝票への困惑を経て怒りに切り替わる",()=>{
+  assert.equal(scenario.steak_06.expression,"delighted");
+  assert.equal(scenario.steak_09.chars.find(character=>character.id==="hustler").expression,"thinking");
+  assert.equal(scenario.steak_react_04.expression,"thinking");
+  assert.equal(scenario.steak_react_04.next,"steak_react_05");
+  assert.equal(scenario.steak_react_05.expression,"angry");
+  assert.equal(scenario.fight_led_hustler.expression,"thinking");
+});

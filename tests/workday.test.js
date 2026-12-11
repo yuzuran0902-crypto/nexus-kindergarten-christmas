@@ -441,3 +441,14 @@ test("としくんが褒めたときだけ、ぼるでちゃんはうれしそ�
     assert.equal(shift.log.some(line=>line.speaker==="volde"&&line.expression==="embarrassed"),success);
   }
 });
+
+test("LEDが完成したときだけ、たかお先生との成功とハスラーくんの喜びが表示される",()=>{
+  const state=createState(42),shift=openShift(state,"decorate");
+  assign(shift,{wall:"teaver",hang:"ham"});
+  assert.ok(startShift(state,shift));
+  assert.ok(!shift.log.some(line=>line.speaker==="hustler"&&line.expression==="happy"));
+  assert.ok(advanceShift(state,shift,"assist:lights"));
+  assert.ok(shift.log.some(line=>line.speaker==="takao"&&line.text.includes("ぼくらの照明")));
+  assert.ok(shift.log.some(line=>line.speaker==="hustler"&&line.expression==="happy"));
+  assert.equal(progress(shift,"lights"),3);
+});

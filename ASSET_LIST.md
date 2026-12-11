@@ -26,7 +26,7 @@
 
 ## キャラクター（推奨1600×2400、2:3、透過必須）
 
-保存先はすべて `dist/assets/characters/{素材ID}/`。奥歯くん（320×512）、おべんじょちゃん（448×512）、カタナちゃんとティーバーちゃん（480×520）、ハムくん（360×416）は透過PNGを登録済み。他の園児の通常画像は `normal.webp` を使用します。
+保存先はすべて `dist/assets/characters/{素材ID}/`。奥歯くん（320×512）、おべんじょちゃん（448×512）、カタナちゃん・ティーバーちゃん・ぼるでちゃん・ハスラーくん（480×520）、ハムくん（360×416）は透過PNGを登録済み。他の園児の通常画像は `normal.webp` を使用します。
 
 | 素材ID | キャラクター | 表情・ポーズ（正確なファイル名） | 主な使用イベント | 優先度 |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@
 | teaver | ティーバーちゃん | `teaver_normal.png`, `teaver_confident.png`, `teaver_surprised.png`, `teaver_angry.png`, `teaver_laugh.png`, `teaver_excited.png` | 自己紹介、工作、レストラン、スポーツ、クリスマス会 | 中 |
 | ham | ハムくん | `hamu_normal.png`, `hamu_eating.png`, `hamu_surprised.png`, `hamu_angry.png`, `hamu_confident.png`, `hamu_crying.png` | カルピス、スポーツ、大喧嘩 | 高 |
 | volde | ぼるでちゃん | `bolde_normal.png`, `bolde_happy.png`, `bolde_thinking.png`, `bolde_angry.png`, `bolde_mocking.png`, `bolde_embarrassed.png` | 工作、飾り付け、スポーツ、大喧嘩 | 高 |
-| hustler | ハスラーくん | `normal.webp`, `coding.webp`, `shocked.webp` | ステーキ、LED | 中 |
+| hustler | ハスラーくん | `hustler_normal.png`, `hustler_happy.png`, `hustler_thinking.png`, `hustler_angry.png`, `hustler_mocking.png`, `hustler_delighted.png` | ステーキ、LED | 中 |
 | akane | あかねくん | `normal.webp`, `happy.webp`, `speaking_up.webp` | スポーツ、プレゼント、大喧嘩 | 高 |
 | toshi | としくん | `normal.webp`, `advising.webp` | DAY2飾り付け | 中 |
 | maeda | 前田くん | `normal.webp`, `smile.webp` | DAY2飾り付け | 中 |

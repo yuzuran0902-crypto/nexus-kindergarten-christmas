@@ -255,8 +255,8 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
 }
 .workday-portraits .illustrated-standee[data-character="obenjo"] { aspect-ratio: 448 / 512; }
 
-.character-layer .illustrated-standee[data-character="teaver"] { width: min(39.9vw, 369px); }
-.workday-portraits .illustrated-standee[data-character="teaver"] { aspect-ratio: 480 / 520; }
+.character-layer .illustrated-standee:is([data-character="teaver"], [data-character="hustler"]) { width: min(39.9vw, 369px); }
+.workday-portraits .illustrated-standee:is([data-character="teaver"], [data-character="hustler"]) { aspect-ratio: 480 / 520; }
 
 .character-layer .illustrated-standee:is([data-character="katana"], [data-character="volde"]) {
   width: min(36vw, 330px);

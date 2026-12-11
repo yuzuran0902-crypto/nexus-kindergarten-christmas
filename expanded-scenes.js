@@ -1243,6 +1243,15 @@ export function buildScenario(baseScenes){
   for(const [expression,ids] of Object.entries(voldeExpressions)){
     for(const id of ids)merged[id]={...merged[id],expression};
   }
+  const hustlerExpressions={
+    normal:["start_class_20"],
+    thinking:["steak_react_04","fight_led_hustler"],
+    angry:["steak_react_05","work_back_03"],
+    delighted:["steak_06"]
+  };
+  for(const [expression,ids] of Object.entries(hustlerExpressions)){
+    for(const id of ids)merged[id]={...merged[id],expression};
+  }
   const hamExpressions={
     surprised:["fight_06"],
     confident:["calpis_ham","work_makeup_09"]
@@ -1251,7 +1260,9 @@ export function buildScenario(baseScenes){
     for(const id of ids)merged[id]={...merged[id],expression};
   }
   for(const id of ["steak_05","steak_06","steak_07"]){
-    merged[id]={...merged[id],chars:["hustler",{id:"ham",expression:"eating"},"breaker"]};
+    merged[id]={...merged[id],chars:[
+      {id:"hustler",expression:id==="steak_05"?"normal":"delighted"},{id:"ham",expression:"eating"},"breaker"
+    ]};
   }
   merged.steak_08={...merged.steak_08,chars:["hustler","ham","breaker"]};
   merged.fight_06b={...merged.fight_06b,expressionAtBurden:{minimum:14,expression:"angry"}};
@@ -1260,7 +1271,8 @@ export function buildScenario(baseScenes){
     variants:[{minBurden:{id:"ham",value:14},
       text:"おべんじょちゃんが言い返した。ハムくんは涙声で「まだ話してるよ」と言ったが、その声もかき消された。"}]
   };
-  merged.steak_09={...merged.steak_09,chars:["hustler","breaker",{id:"teaver",expression:"surprised"}]};
+  merged.steak_09={...merged.steak_09,chars:[{id:"hustler",expression:"thinking"},"breaker",{id:"teaver",expression:"surprised"}]};
+  merged.steak_react_04={...merged.steak_react_04,chars:["hustler","breaker"]};
   merged.work_makeup_12={...merged.work_makeup_12,chars:["okuba","volde","teaver"]};
   merged.calpis_later={...merged.calpis_later,chars:["breaker",{id:"obenjo",expression:"sorry"},"okuba"]};
   const worried=merged.party_santa_worry;
