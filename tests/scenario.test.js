@@ -60,15 +60,16 @@ test("サンタの演説のあとに静かな間を取り、戸が開いてか�
 test("二人が気持ちを伝えた後も口論が続き、主人公の制止を経てサンタが話す",()=>{
   const expected=[
     "fight_06","fight_06b","fight_07","fight_07b","fight_again_pause","fight_again_obenjo",
-    "fight_again_okuba","fight_again_volde","fight_again_table","fight_cake_player","fight_08",
-    "fight_again_unheard","fight_again_volde_reply","work_fight_katana","work_fight_teaver","fight_again_noise","fight_santa_stands","santa_words_01"
+    "fight_again_okuba","fight_again_volde","fight_again_table","fight_cake_player",
+    "fight_again_unheard","fight_again_volde_reply","work_fight_katana","work_fight_teaver","fight_again_noise",
+    "work_fight_drama","work_fight_safety","work_final_response","fight_santa_stands","santa_words_01"
   ];
   let id=expected[0];
   for(const expectedId of expected){
     assert.equal(id,expectedId);
     id=scenario[id].next;
   }
-  assert.match(scenario.fight_08.text,/喧嘩はやめてー/);
+  assert.equal(scenario.work_final_response.type,"finalResponse");
 });
 
 test("序盤は名簿受領後に年中組八人だけが自己紹介する",()=>{
@@ -122,9 +123,10 @@ test("恋バナの全選択肢は忘れ物へ戻らず手紙の続きに合流�
 
 test("40万円ステーキは独立した間を持ち、レストランにたかお先生はいない",()=>{
   const ids=[];let id="steak_01";
-  while(id!=="steak_choice"){ids.push(id);id=scenario[id].next}
+  while(id&&id!=="work_bill"){ids.push(id);id=scenario[id].next}
   const text=ids.map(nodeId=>scenario[nodeId].text).join("\n");
-  assert.match(text,/メニューに書かれた金額を四千円だと思って/);
+  assert.match(text,/ステーキを一皿注文した/);
+  assert.doesNotMatch(text,/四千円|4,000円/);
   assert.match(text,/40万円/);
   assert.equal(scenario.steak_pause.text,"…………。");
   assert.ok(!ids.some(nodeId=>scenario[nodeId].speaker==="takao"));

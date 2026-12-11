@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {createState, CHILDREN} from "../engine.js";
 import {SCENES} from "../game-data.js";
 import {buildScenario} from "../expanded-scenes.js";
-import {contactFamilies,openShift,setJob,startShift,shiftOptions,advanceShift,openMatch,playMatch,handlePants} from "../workday.js";
+import {contactFamilies,openShift,setJob,startShift,shiftOptions,advanceShift,openMatch,playMatch,handlePants,
+  ROSTER,FINAL_CHOICES,openFinalResponse,respondFinal,dialoguePages,staffConversation,matchField} from "../workday.js";
 
 const game=buildScenario(SCENES);
 const progress=(shift,id)=>shift.jobs.find(job=>job.id===id).count;
@@ -107,9 +108,105 @@ test("飾りが不足しても輪飾りで補うと星の個数を上書きし�
   assert.equal(state.flags.seniorToshi,true);
   while(shift.phase==="work")advanceShift(state,shift,"wait");
   const party=openShift(state,"party");
-  assert.equal(progress(party,"lights"),progress(shift,"lights"));
+  assert.equal(progress(party,"lights"),progress(shift,"lights")===3?4:progress(shift,"lights"));
   assert.equal(setJob(party,"gift","owner","katana"),false);
   assert.equal(setJob(party,"kitchen","owner","ham"),false);
+});
+
+test("名簿で分かる得意分野を使うと輪飾りの停止を避けられ、ティーバーは話しながら自分の作業を進める",()=>{
+  assert.deepEqual(Object.keys(ROSTER),CHILDREN);
+  const state=createState(2),shift=openShift(state,"craft");
+  assign(shift,{stars:"katana",rings:"teaver",stage:"volde",boxes:"ham"});
+  startShift(state,shift);
+  assert.ok(shift.log.some(line=>line.speaker==="teaver"&&line.text.includes("社長")));
+  assert.ok(progress(shift,"rings")>0);
+  const other=createState(2),bored=openShift(other,"craft");
+  assign(bored,{stars:"katana",rings:"hustler",stage:"volde",boxes:"ham"});
+  startShift(other,bored);
+  assert.equal(progress(bored,"rings"),0);
+});
+
+test("並べた順番と相性で冷笑や激怒が発生し、負担を分けると最後の状況が変化する",()=>{
+  const state=createState(2),shift=openShift(state,"craft");
+  assign(shift,{stars:"okuba",rings:"teaver",stage:"volde",boxes:"ham"});
+  setJob(shift,"stars","helper","obenjo");
+  setJob(shift,"boxes","helper","akane");
+  startShift(state,shift);
+  assert.ok(shift.log.some(line=>line.text.includes("頼んだ数と違う")));
+  advanceShift(state,shift,"wait");
+  assert.ok(shift.log.some(line=>line.text.includes("失敗〜")));
+  while(shift.phase==="work")advanceShift(state,shift,"wait");
+  assert.ok(shift.incidents.includes("奥歯くんが激怒。"));
+  assert.ok(state.burden.ham>=14&&state.burden.akane>=12);
+  const final=openFinalResponse(state);
+  assert.ok(final.ham&&final.akane);
+  const old=state.burden.ham;
+  assert.ok(respondFinal(state,final,"ham"));
+  assert.ok(state.burden.ham<old);
+  assert.equal(respondFinal(state,final,"ham"),false);
+});
+
+test("巨大な星を選んだ場合だけ翌日の加工と本番の発光へつながる",()=>{
+  const state=createState(2),craft=openShift(state,"craft");
+  assign(craft,{stars:"obenjo",rings:"hustler",stage:"volde",boxes:"okuba"});
+  startShift(state,craft);
+  advanceShift(state,craft,"reuse:obenjo:stars");
+  while(craft.phase==="work")advanceShift(state,craft,"wait");
+  const decor=openShift(state,"decorate");
+  assign(decor,{wall:"volde",hang:"ham"});
+  startShift(state,decor);
+  assert.ok(decor.log.some(line=>line.text.includes("舞台袖につかえた")));
+  assert.ok(advanceShift(state,decor,"star:led"));
+  assert.ok(decor.log.some(line=>line.speaker==="takao"));
+  while(decor.phase==="work")advanceShift(state,decor,"wait");
+  const party=openShift(state,"party");
+  assert.ok(progress(party,"lights")<4);
+  startShift(state,party);
+  const alternate=JSON.parse(JSON.stringify(state));
+  const skipped=openShift(alternate,"party");
+  while(skipped.phase==="work")advanceShift(alternate,skipped,"wait");
+  assert.equal(alternate.flags.starFinished,false);
+  advanceShift(state,party,"assist:lights");
+  while(party.phase==="work")advanceShift(state,party,"wait");
+  assert.equal(state.flags.starFinished,true);
+  assert.equal(game.work_star_flash.condition,"starMount");
+});
+
+test("最後の対応は全120通りの順序で三回で終わり、途中ロードでも選択と評価が残る",()=>{
+  let paths=0;
+  const keys=Object.keys(FINAL_CHOICES);
+  for(const a of keys)for(const b of keys.filter(key=>key!==a))for(const c of keys.filter(key=>key!==a&&key!==b)){
+    const state=createState(8),round=openFinalResponse(state);
+    respondFinal(state,round,a);
+    const restored=JSON.parse(JSON.stringify(state)),resumed=openFinalResponse(restored);
+    assert.deepEqual(resumed,round);
+    respondFinal(restored,resumed,b);respondFinal(restored,resumed,c);
+    assert.equal(resumed.left,0);
+    assert.equal(restored.records.length,3);
+    assert.equal(respondFinal(restored,resumed,a),false);
+    assert.match(resumed.log.at(-1).text,/サンタさんが椅子から立ち上がった/);
+    paths++;
+  }
+  assert.equal(paths,120);
+  assert.equal(game.work_final_response.next,"fight_santa_stands");
+});
+
+test("ページ分割は意味のある区切りで二つの句読点に収め、作者指定の強調表記を保つ",()=>{
+  assert.deepEqual(dialoguePages("ここ、棚だよ。そこは、机。覚えといて。"),["ここ、棚だよ。","そこは、机。","覚えといて。"]);
+  assert.deepEqual(dialoguePages("浸透圧もわかんないわけ！？！？"),["浸透圧もわかんないわけ！？！？"]);
+  assert.ok(staffConversation(createState(4)).every(line=>["breaker","takao"].includes(line.speaker)));
+});
+
+test("同じ園児への指示でもコートの状況によって作業成功率が変わる",()=>{
+  const pressure=createState(42),open=createState(42);
+  const a=openMatch(pressure),b=openMatch(open);
+  a.phase=b.phase="play";
+  b.turn=1;
+  assert.notEqual(matchField(a).label,matchField(b).label);
+  assert.ok(playMatch(pressure,a,"teaver"));
+  assert.ok(playMatch(open,b,"teaver"));
+  assert.ok(b.rolls["kick:1"].baseRate>a.rolls["kick:0"].baseRate);
+  assert.ok(open.records[0].awarded["観察力"]>pressure.records[0].awarded["観察力"]);
 });
 
 test("ズボン事件は試合中に一度だけ起き、取った対応が着替えのタイミングを変える",()=>{

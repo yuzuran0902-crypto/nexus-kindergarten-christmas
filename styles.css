@@ -215,3 +215,11 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
 .workday-line[data-expression="happy"] { color: #276147; }
 .workday-line[data-expression="troubled"] { color: #745228; }
 .management-task progress { width: 100%; accent-color: #318358; }
+.roster-dialog { max-width: min(46rem, calc(100% - 2rem)); max-height: 86dvh; overflow: auto; }
+.roster-dialog::backdrop { background: #20152b99; }
+.roster-dialog header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.roster-card { display: grid; grid-template-columns: minmax(3.75rem, 5.5rem) 1fr; align-items: start; gap: 1rem; padding: .75rem 0; border-top: 1px solid #e2c9a4; }
+.roster-card h3, .roster-card p { margin: 0 0 .4rem; }
+.roster-photo { position: relative; overflow: hidden; aspect-ratio: 3 / 7; border-radius: .75rem; background: #fff8e8; }
+.roster-photo img { position: absolute; height: 100%; width: 800%; max-width: none; left: calc(var(--position) * -7); object-fit: fill; }
+.choice-context { background: #fff8ed; color: #392437; padding: .6rem .85rem; border-radius: .6rem; }

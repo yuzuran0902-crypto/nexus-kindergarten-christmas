@@ -1,16 +1,17 @@
 import {CHARACTERS,EVENTS,SCENES,ENDING_LETTERS,ALBUM,ASSETS} from "./game-data.js";
-import {createState,applyEffects,resolveCheck,addEvaluation,normalizedGrades,feedbackFor} from "./engine.js";
+import {createState,applyEffects,resolveCheck,addEvaluation,normalizedGrades} from "./engine.js";
 import {buildScenario} from "./expanded-scenes.js";
 import {managementHTML,wireManagement,managementSummaryHTML} from "./management-ui.js";
 import {beginManagement,managementStoryBeat} from "./management.js";
-import {SHIFT,PERFORMANCES,openShift,setJob,startShift,shiftOptions,advanceShift,contactFamilies,openMatch,playMatch,handlePants} from "./workday.js";
+import {SHIFT,PERFORMANCES,ROSTER,ROSTER_FOOT,openShift,setJob,startShift,shiftOptions,advanceShift,contactFamilies,openMatch,matchField,playMatch,handlePants,openFinalResponse,respondFinal,FINAL_CHOICES,dialoguePages,staffConversation} from "./workday.js";
 
 const KEY="nexus-christmas-v1"; const META="nexus-christmas-meta-v1";
 const app=document.querySelector("#app"), toastEl=document.querySelector("#toast"), importer=document.querySelector("#import-file");
 let state=null, settings={textSpeed:35,bgm:.45,se:.65,mute:false,reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches};
 const SCENARIO=buildScenario(SCENES);
 const EPISODES=Object.entries(SCENARIO).filter(([,node])=>node.type==="chapter");
-let assets={backgrounds:{},characters:{},audio:{}}; let audioCtx=null,bgmAudio=null,ambientAudio=null; let letterIndex=0;
+let assets={backgrounds:{},characters:{},audio:{}}; let audioCtx=null,bgmAudio=null,ambientAudio=null;
+let letterLoop=null;
 let typing={active:false,fullText:"",timer:null};
 const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{clears:[],unlocked:{}}}catch{return {clears:[],unlocked:{}}}};
 const saveMeta=m=>localStorage.setItem(META,JSON.stringify(m));
@@ -52,6 +53,7 @@ function openNewGame(hasSave){
 }
 
 function title(){
+  stopLetterMusic();
   const m=meta(),has=!!readStore().auto,clear=m.clears.length>0;
   app.innerHTML=`<section class="screen title-screen"><div class="title-card"><p class="eyebrow">NEXUS KINDERGARTEN</p><h1>NEXUS幼稚園の<br>クリスマス会</h1><p class="subtitle">結果には理不尽なゲームだけど、<br>努力に対する評価だけは理不尽じゃない。</p><div class="menu-grid">
     <button class="btn primary" data-a="new">はじめから</button><button class="btn gold" data-a="continue" ${has?"":"disabled"}>つづきから</button>
@@ -67,12 +69,32 @@ function showGame(){
     <div class="progress-wrap"><span>準備</span><div class="bar"><i id="progress-bar"></i></div><b id="progress"></b></div>
     <div class="game-controls">
       <button class="icon-btn" id="review-dialogue" disabled>前のセリフ</button>
+      <button class="icon-btn" id="roster">名簿</button>
       <button class="icon-btn" id="menu">メニュー</button>
     </div>
   </header><div class="stage" id="stage"></div><footer></footer></section>`;
   document.querySelector("#review-dialogue").onclick=openDialogueReview;
+  document.querySelector("#roster").onclick=()=>openRoster();
   document.querySelector("#menu").onclick=openGameMenu;
   renderNode();
+}
+function openRoster(selected){
+  if(document.querySelector("#roster-dialog"))return;
+  const previous=document.activeElement;
+  const dialog=document.createElement("dialog");
+  dialog.id="roster-dialog";
+  dialog.className="modal roster-dialog";
+  dialog.innerHTML=`<header><h2>年中組の名簿</h2><button type="button" class="btn" autofocus>閉じる</button></header>
+    <div class="roster-list">${Object.entries(ROSTER).map(([id,[character,strength,weakness,note,behavior]],index)=>`<article class="roster-card" data-roster-id="${id}">
+    <div class="roster-photo" style="--position:${index*100/7}%"><img src="./assets/middle-children.png" alt="" onerror="this.hidden=true"></div>
+    <div><h3>${esc(CHARACTERS[id].name)}</h3><p>${esc(character)}</p><p>得意　${esc(strength)} ／ 苦手　${esc(weakness)}</p>
+    <p><strong>ブレーカー先生のメモ</strong>　${esc(note)}</p><p><strong>ゲーム中の行動</strong>　${esc(behavior)}</p></div></article>`).join("")}</div>
+    <p>${esc(ROSTER_FOOT)}　— ブレーカー先生</p>`;
+  app.append(dialog);
+  dialog.querySelector("button").onclick=()=>dialog.close();
+  dialog.addEventListener("close",()=>{dialog.remove();previous?.focus({preventScroll:true});});
+  dialog.showModal();
+  if(selected)dialog.querySelector(`[data-roster-id="${selected}"]`)?.scrollIntoView({block:"nearest"});
 }
 function activeNode(){
   while(SCENARIO[state.nodeId]){
@@ -121,6 +143,12 @@ function resolveNodeText(node){
     if(node.dynamic==="letter"){
       return state.flags.letterGrudge?"手紙のときも、言わないでって言ったよね！ 今は私の番！":"そのお皿こっち貸して！ ざくざくなら私がのせる！";
     }
+    if(node.dynamic==="star"){
+      if(state.flags.starFinished)return "舞台の端で、巨大な星がLEDをまぶしく光らせた。サンタさんがせき込んだ、ちょうどその拍子だった。";
+      if(state.flags.starMount)return "巨大な星が端で一度だけまたたいた。ハスラーくんは照明卓で首をかしげている。";
+      if(state.flags.starFloor)return "舞台の端には、横向きに立てかけた巨大な星があった。";
+      return "";
+    }
   }
   if(!node.variants)return node.text||"";
   const selected=new Set(state.history.map(x=>x.choiceId));
@@ -133,7 +161,7 @@ function prepareSpecial(node){state.applied||=[];const first=!state.applied.incl
 function previousDialogue(){
   const currentId=state.nodeId==="ending_feedback"
     ? `${state.nodeId}:${state.feedbackPage??0}`
-    : state.nodeId;
+    : state.nodeId+":"+(state.pageCursor?.id===state.nodeId?state.pageCursor.index:0);
   const lines=(state.backlog??[]).filter(entry=>entry.text?.trim()&&!SCENARIO[entry.nodeId]?.choices);
   if(lines.at(-1)?.nodeId===currentId)lines.pop();
   return lines;
@@ -235,7 +263,7 @@ function renderNode(){
   const node=activeNode(); if(!node){toast("シナリオ読み込みエラー");title();return}
   if(node.type==="chapter")return renderChapter(node);if(node.type==="transition")return renderTransition(node);
   if(node.type==="management")return renderManagement(node);
-  if(["briefing","contacts","shift","match","performance"].includes(node.type))return renderWorkday(node);
+  if(["briefing","contacts","shift","match","performance","finalResponse"].includes(node.type))return renderWorkday(node);
   if(node.type==="feedback")return renderFeedback(node);if(node.type==="report")return renderReport(node);if(node.type==="endingLetters")return renderEndingLetters();
   const playerName=typeof state.playerName==="string"?state.playerName.trim():"";
   const nodeText=resolveNodeText(node).replace(/\{player(Name|Address)\}/g,(_token,kind)=>{
@@ -250,15 +278,23 @@ function renderNode(){
   if(!state.read.includes(state.nodeId))state.read.push(state.nodeId);
   const character=CHARACTERS[node.speaker]||CHARACTERS.narrator;
   const speaker={...character,name:node.anonymousSpeaker?"？":node.speaker==="player"&&playerName?playerName:character.name};
-  if(firstVisit)state.backlog.push({speaker:speaker.name,text:nodeText,nodeId:state.nodeId});if(state.backlog.length>500)state.backlog.shift();
+  const pages=dialoguePages(nodeText);
+  const cursor=state.pageCursor?.id===state.nodeId?Math.min(state.pageCursor.index,pages.length-1):0;
+  const pageId=state.nodeId+":"+cursor;
+  if(!node.choices&&!state.backlog.some(item=>item.nodeId===pageId)){
+    state.backlog.push({speaker:speaker.name,text:pages[cursor],nodeId:pageId});
+  }
+  if(state.backlog.length>500)state.backlog.shift();
   updateHud();setSceneAudio(node);
-  const stage=document.querySelector("#stage");stage.classList.toggle("shake",!!node.shake&&!settings.reducedMotion);if(node.shake)setTimeout(()=>stage.classList.remove("shake"),600);if(node.se)playSE(node.se);
+  const stage=document.querySelector("#stage");stage.classList.toggle("shake",firstVisit&&!!node.shake&&!settings.reducedMotion);if(firstVisit&&node.shake)setTimeout(()=>stage.classList.remove("shake"),600);if(firstVisit&&node.se)playSE(node.se);
   const bg=node.bg||state.currentBg||"年中組教室";state.currentBg=bg;const chars=node.chars||state.currentChars||[];state.currentChars=chars;
-  stage.innerHTML=`${backgroundHTML(bg)}<div class="character-layer">${chars.map(characterHTML).join("")}</div>${node.hideProblemPanel?"":problemHTML()}${node.choices?choicesHTML(node):dialogueHTML(speaker,node)}`;
-  stage.onclick=e=>{if(e.target.closest(".problem-panel"))return;const choice=e.target.closest(".choice");if(choice)return choose(node,choice.dataset.id);if(!node.choices)advance(node)};
-  if(!node.choices){
+  const choosing=Boolean(node.choices)&&cursor===pages.length-1;
+  stage.onchange=null;
+  stage.innerHTML=`${backgroundHTML(bg)}<div class="character-layer">${chars.map(characterHTML).join("")}</div>${node.hideProblemPanel?"":problemHTML()}${choosing?choicesHTML(node,pages[cursor]):dialogueHTML(speaker,node)}`;
+  stage.onclick=e=>{if(e.target.closest(".problem-panel"))return;const choice=e.target.closest(".choice");if(choice)return choose(node,choice.dataset.id);if(!choosing)advance(node,cursor,pages.length)};
+  if(!choosing){
     stage.querySelector(".dialogue-review-btn").onclick=openDialogueReview;
-    startTyping(nodeText);
+    startTyping(pages[cursor]);
   }
   persist();
 }
@@ -280,12 +316,20 @@ function dialogueHTML(s,node){
       <span class="advance-hint">クリック / Enter</span>
     </div></div>`;
 }
-function choicesHTML(node){return `<div class="choices" role="group" aria-label="選択肢">${node.choices.map((x,i)=>`<button class="choice" data-id="${x.id}"><small>${i+1}</small>　${esc(x.label)}</button>`).join("")}</div>`}
+function choicesHTML(node,context){return `<div class="choices" role="group" aria-label="選択肢">${context?`<p class="choice-context">${esc(context)}</p>`:""}${node.choices.map((x,i)=>`<button class="choice" data-id="${x.id}"><small>${i+1}</small>　${esc(x.label)}</button>`).join("")}</div>`}
 function problemHTML(){return `<details class="problem-panel"><summary>問題児レベル</summary>${Object.entries(state.problem).map(([id,v])=>`<div class="problem-row"><span>${esc(CHARACTERS[id].name)}</span><div><div class="meter"><i style="width:${v}%"></i></div><small>${v}</small></div></div>`).join("")}</details>`}
 function startTyping(text){clearInterval(typing.timer);typing={active:false,fullText:text,timer:null};const el=document.querySelector(".dialogue-text");if(!el)return;if(settings.textSpeed<=0){el.textContent=text;return}let index=0;typing.active=true;typing.timer=setInterval(()=>{index+=1;el.textContent=text.slice(0,index);if(index>=text.length)finishTyping()},Math.max(8,settings.textSpeed))}
 function finishTyping(){clearInterval(typing.timer);typing.active=false;const el=document.querySelector(".dialogue-text");if(el)el.textContent=typing.fullText}
-function advance(node){if(typing.active){finishTyping();return}if(!node.next)return;state.nodeId=node.next;renderNode()}
+function advance(node,cursor=0,count=1){
+  if(typing.active){finishTyping();return;}
+  if(cursor+1<count){state.pageCursor={id:state.nodeId,index:cursor+1};renderNode();return;}
+  if(!node.next)return;
+  delete state.pageCursor;
+  state.nodeId=node.next;
+  renderNode();
+}
 function choose(node,id){
+  delete state.pageCursor;
   const choice=node.choices.find(x=>x.id===id);if(!choice)return;let result=null,next=choice.next;
   if(choice.check){result=resolveCheck({state,key:choice.check.key,baseRate:choice.check.baseRate,support:choice.check.support,specific:choice.check.specific});next=result.success?choice.check.success:choice.check.fail}
   if(choice.effects)applyEffects(state,choice.effects);
@@ -337,6 +381,7 @@ function renderWorkday(node){
   const list=log=>log.map(line=>`<p class="workday-line" data-expression="${line.anger?"angry":line.expression??"normal"}">${line.speaker!=="narrator"?`<strong>${esc(name(line.speaker))}</strong>　`:""}${esc(line.text)}</p>`).join("");
   const shift=node.type==="shift"?openShift(state,node.round):null;
   const match=node.type==="match"?openMatch(state):null;
+  const finalRound=node.type==="finalResponse"?openFinalResponse(state):null;
   const selection=state.contactsDraft??=[];
   const skillHint={
     okuba:"料理と段取りが得意。星を折る作業では手が止まりやすい。",
@@ -353,7 +398,7 @@ function renderWorkday(node){
     let heading,body;
     if(node.type==="briefing"){
       heading="職場体験の進め方";
-      body="<p>園児の得意なことを見て担当を決めます。作業が始まると、困りごとが起きることがあります。</p><p>一回対応すると時間が進み、ほかの作業も動きます。手が回らなかった問題は、次の場面に残ることがあります。</p><p>会の完成度と、職場体験の評価は別々に記録します。</p>"+button("教室へ向かう","next");
+      body="<p>園児の得意なことを見て担当を決めます。作業が始まると、困りごとが起きることがあります。</p><p>一回対応すると時間が進み、ほかの作業も動きます。</p>"+button("担任メモ付き名簿を見る","roster")+button("教室へ向かう","next");
     }else if(node.type==="contacts"){
       heading="保護者へ連絡する二人を選ぶ";
       body=`<p>ケーキの材料を持ってくる七人から二人（${selection.length} / 2）</p>`+
@@ -362,6 +407,13 @@ function renderWorkday(node){
     }else if(node.type==="performance"){
       heading="クリスマス会の出し物";
       body="<p>前田くんが司会。どれをやることにする？</p>"+Object.entries(PERFORMANCES).map(([id,label])=>button(label,"show:"+id)).join("");
+    }else if(finalRound){
+      heading="ケーキのあと、会場で";
+      body=`<p>ももさんが落ちた皿を下げ、通路を空けました。今声をかけられるのはあと <strong>${finalRound.left} 回</strong>。</p>
+      <p>${finalRound.original?"飾り付けのときの言い合いが蒸し返されています。":""}
+      ${finalRound.ham&&!finalRound.used.includes("ham")?"ハムくんに頼み事が集中。":""}${finalRound.akane&&!finalRound.used.includes("akane")?"あかねくんはまだ持ち場に戻れていません。":""}</p>
+      <section aria-live="polite">${list(finalRound.log)}</section>`;
+      body+=finalRound.left?`<div class="workday-controls">${Object.entries(FINAL_CHOICES).filter(([id])=>!finalRound.used.includes(id)).map(([id,label])=>button(label,"final:"+id)).join("")}</div>`:button("サンタさんに任せる","next");
     }else if(shift){
       heading=SHIFT[shift.id].title;
       const roster=(role,job)=>`<label>${role==="owner"?"担当":"補助"} <select data-job="${job.id}" data-role="${role}">
@@ -369,6 +421,9 @@ function renderWorkday(node){
         ${children.map(id=>`<option value="${id}" ${job[role]===id?"selected":""} ${job[role]!==id&&shift.jobs.some(j=>j.owner===id||j.helper===id)?"disabled":""}>${name(id)}</option>`).join("")}</select></label>`;
       body=`<p><strong>残り ${shift.left} 分</strong>　${shift.jobs.filter(j=>j.count>=j.target).length} / ${shift.jobs.length} 作業完了</p>`;
       if(shift.id==="decorate")body+=`<p>使える星 ${shift.available} 個 ／ 輪飾り ${shift.rings} 本</p>`;
+      body+=`<p>${shift.id==="craft"?"窓と舞台に使う飾りを用意。時間切れか全作業の完了で終了。":shift.id==="decorate"?"昨日の飾りを取り付け、LEDを確認。時間切れか全作業の完了で終了。":"開演までに残った準備を処理。三分経過か全作業の完了で終了。"}</p>`;
+      if(shift.setback)body+=`<p>持ち越し　${esc(shift.setback)}</p>`;
+      if(shift.id==="party"&&state.flags.starMount&&shift.jobs.find(j=>j.id==="lights").count<4)body+="<p>持ち越し　巨大な星の照明。配線を増やしたため、照明を優先して合図を合わせる必要があります。</p>";
       if(shift.phase==="assign"){
         body+="<p>得意な園児を担当に。作業開始から時計が進みます。</p>";
         if(shift.id==="craft")body+="<p>星は形をそろえる作業。輪飾りは同じ手順の繰り返し。舞台の飾りは自由に作れます。</p>";
@@ -378,11 +433,12 @@ function renderWorkday(node){
       body+=`<div class="management-jobs">${shift.jobs.map(job=>`<fieldset class="management-task"><legend>${esc(job.title)}</legend>
         <p>${job.count} / ${job.target}　${job.count>=job.target?"完了":""}</p><progress aria-label="${esc(job.title)}の進捗" value="${job.count}" max="${job.target}"></progress>
         <div class="management-roles">${shift.phase==="assign"?(job.lead?`<p>担当は${name(job.lead)}で固定</p>`:roster("owner",job))+roster("helper",job):esc([job.owner,job.helper].filter(Boolean).map(name).join(" ＋ "))}</div>
+        ${job.owner?button(name(job.owner)+"の名簿","roster:"+job.owner):""}
         ${Object.values(shift.issues).filter(i=>i.job===job.id).map(i=>`<p>${name(i.id)}が作業を止めています。</p>`).join("")}</fieldset>`).join("")}</div>`;
       if(shift.phase==="assign"){
         body+=`<p><label>最初に優先する作業 <select data-priority>${shift.jobs.map(j=>`<option value="${j.id}" ${j.id===shift.priority?"selected":""}>${esc(j.title)}</option>`).join("")}</select></label></p>`+
           (shift.id==="decorate"?`<p><label>入口の飾り方 <select data-layout><option value="広げる" ${shift.layout==="広げる"?"selected":""}>星を左右に広げる</option><option value="集める" ${shift.layout==="集める"?"selected":""}>星を中央に集め、両側は輪飾りにする</option></select></label></p>`:"")+
-          button("作業を始める","start",shift.jobs.some(j=>!j.owner));
+          button(shift.id==="party"?"残りの準備を確認する":"作業を始める","start",shift.jobs.some(j=>!j.owner));
       }else{
         body+=`<section aria-label="今回の会話" aria-live="polite">${list(shift.log)}</section>`;
         if(shift.phase==="result"){
@@ -397,6 +453,7 @@ function renderWorkday(node){
           const target=targets.includes(shift.focus)?shift.focus:"";
           body+=`<p><label>様子を見る園児 <select data-focus-child><option value="">全員</option>
             ${targets.map(id=>`<option value="${id}" ${id===target?"selected":""}>${name(id)}</option>`).join("")}</select></label></p>
+            ${target?button(name(target)+"の名簿","roster:"+target):""}
             <div class="workday-controls">${options.filter(o=>!target||!o.child||o.child===target).map(o=>button(o.label,"work:"+o.key)).join("")}</div>`;
         }
       }
@@ -408,6 +465,7 @@ function renderWorkday(node){
           children.map(id=>`<label><input type="checkbox" data-team="${id}" ${match.team.includes(id)?"checked":""} ${match.team.length===4&&!match.team.includes(id)?"disabled":""}> ${name(id)}</label>`).join("")+"</div>"+
           button("四人でキックオフ","kickoff",match.team.length!==4);
       }else if(match.phase==="play"){
+        body+=`<p><strong>いまの状況</strong>　${esc(matchField(match).label)}</p>`;
         body+=match.team.filter(id=>id!=="ham"||match.pants!=="after").map(id=>button(
           ({teaver:"ティーバーちゃんのパスを起点に",katana:"カタナちゃんに前へ走ってもらう",ham:"ハムくんにゴール前を任せる",volde:"ぼるでちゃんに空いた所を見てもらう"})[id]??name(id)+"にボールを集める","play:"+id)).join("");
       }else if(match.phase==="pants"){
@@ -435,6 +493,10 @@ function renderWorkday(node){
     const action=e.target.closest("[data-act]")?.dataset.act;
     if(!action)return;
     const part=action.slice(action.indexOf(":")+1);
+    if(action==="roster"||action.startsWith("roster:")){
+      openRoster(action==="roster"?null:part);
+      return;
+    }
     if(action==="next"||(action==="contact"&&contactFamilies(state,selection))||action.startsWith("show:")){
       if(action.startsWith("show:")){
         state.flags.performance=part;
@@ -455,7 +517,8 @@ function renderWorkday(node){
     }
     if(action.startsWith("play:"))changed=playMatch(state,match,part);
     if(action.startsWith("pants:"))changed=handlePants(state,match,part);
-    const currentLog=changed?(shift?.log??match?.log??[]):[];
+    if(action.startsWith("final:"))changed=respondFinal(state,finalRound,part);
+    const currentLog=changed?(shift?.log??match?.log??finalRound?.log??[]):[];
     for(const line of currentLog)state.backlog.push({speaker:name(line.speaker),text:line.text,nodeId:state.nodeId});
     if(state.backlog.length>500)state.backlog.splice(0,state.backlog.length-500);
     render();
@@ -471,17 +534,17 @@ function renderWorkday(node){
 }
 
 function renderFeedback(node){
-  const pages=feedbackFor(state).flatMap(line=>line.split("。").filter(Boolean).map(sentence=>sentence+"。"));
+  const pages=staffConversation(state).flatMap(line=>dialoguePages(line.text).map(text=>({...line,text})));
   const index=Number.isInteger(state.feedbackPage)
     ? Math.max(0,Math.min(state.feedbackPage,pages.length-1))
     : 0;
   const stage=document.querySelector("#stage");
-  const speaker=CHARACTERS.breaker;
+  const speaker=CHARACTERS[pages[index].speaker];
   const pageId=`${state.nodeId}:${index}`;
   if(!state.applied?.includes(pageId)){
     state.applied ??= [];
     state.applied.push(pageId);
-    state.backlog.push({speaker:speaker.name,text:pages[index],nodeId:pageId});
+    state.backlog.push({speaker:speaker.name,text:pages[index].text,nodeId:pageId});
     if(state.backlog.length>500)state.backlog.shift();
   }
   updateHud();
@@ -499,28 +562,83 @@ function renderFeedback(node){
     }
     renderNode();
   };
-  startTyping(pages[index]);
+  startTyping(pages[index].text);
   persist();
 }
 function renderReport(node){
-  const {grades,overall}=normalizedGrades(state),lines=feedbackFor(state),stage=document.querySelector("#stage");
+  const {grades,overall}=normalizedGrades(state),stage=document.querySelector("#stage");
   const completion=Math.max(1,Math.round(state.progress));
-  stage.innerHTML=`<div class="modal-layer"><article class="modal report"><p class="eyebrow" style="color:#8b3040;text-align:center">NEXUS幼稚園</p><h2>職場体験評価表</h2><div class="report-grid">${Object.entries(grades).map(([k,v])=>`<span>${k}</span><b class="stars">${"★".repeat(v)}${"☆".repeat(5-v)}</b>`).join("")}<span>総合評価</span><b>${overall} / 5</b><span>クリスマス会の完成度</span><b>${completion}%</b></div><div class="comment">${lines.join("。")}。</div><button class="btn primary" id="report-next">手紙を読む</button></article></div>`;
+  stage.innerHTML=`<div class="modal-layer"><article class="modal report"><p class="eyebrow" style="color:#8b3040;text-align:center">NEXUS幼稚園</p><h2>職場体験評価表</h2><div class="report-grid">${Object.entries(grades).map(([k,v])=>`<span>${k}</span><b class="stars">${"★".repeat(v)}${"☆".repeat(5-v)}</b>`).join("")}<span>総合評価</span><b>${overall} / 5</b><span>クリスマス会の完成度</span><b>${completion}%</b></div><button class="btn primary" id="report-next">手紙を読む</button></article></div>`;
   stage.querySelector(".report-grid").insertAdjacentHTML("afterend",managementSummaryHTML(state));
   const shifts=Object.values(state.shifts??{}).filter(shift=>shift.result);
   if(shifts.length)stage.querySelector(".report-grid").insertAdjacentHTML("afterend",
     `<section class="management-summary"><h3>作業の記録</h3><ul>${shifts.map(shift=>`<li>${esc(SHIFT[shift.id].title)}　${shift.result.done} / ${shift.jobs.length} 完了</li>`).join("")}</ul></section>`);
   document.querySelector("#report-next").onclick=()=>{state.nodeId=node.next;renderNode()};persist();
 }
-function renderEndingLetters(){letterIndex=0;showLetter()}
-function showLetter(){
-  const l=ENDING_LETTERS[letterIndex];app.insertAdjacentHTML("beforeend",`<section class="letter-screen" id="letter"><div class="letter"><small>${esc(l.signature)}より</small><br><br>${esc(l.text)}</div><div class="letter-controls"><button class="btn gold" id="letter-next">${l.final?"手紙を閉じる":"次の手紙"}</button></div></section>`);
-  document.querySelector("#letter-next").onclick=()=>{document.querySelector("#letter").remove();if(++letterIndex<ENDING_LETTERS.length){showLetter()}else finishGame()};
+function renderEndingLetters(){
+  if(state.completed){stopLetterMusic();finishGame();return;}
+  const index=state.letterIndex??0;
+  const letter=ENDING_LETTERS[index];
+  const parts=letter.text.split("\n\n");
+  const page=letter.final?state.letterParagraph??0:parts.length-1;
+  const lastPage=page>=parts.length-1;
+  if(letter.final&&lastPage)stopLetterMusic();
+  else startLetterMusic();
+  app.insertAdjacentHTML("beforeend",`<section class="letter-screen" id="letter"><div class="letter"><small>${esc(letter.signature)}より</small><br><br>${esc(parts.slice(0,page+1).join("\n\n"))}</div><div class="letter-controls"><button class="btn gold" id="letter-next">${letter.final?(lastPage?"手紙を閉じる":"続きを読む"):"次の手紙"}</button></div></section>`);
+  document.querySelector("#letter-next").onclick=()=>{
+    document.querySelector("#letter").remove();
+    if(letter.final&&lastPage){finishGame();return;}
+    if(letter.final)state.letterParagraph=page+1;
+    else state.letterIndex=index+1;
+    renderEndingLetters();
+  };
+  persist();
+}
+function stopLetterMusic(){
+  if(letterLoop){
+    clearInterval(letterLoop.timer);
+    letterLoop.gain.disconnect();
+    letterLoop=null;
+  }
+  switchLoop("bgm",null);
+}
+function startLetterMusic(){
+  if(settings.mute||!settings.bgm)return;
+  if(audioPath("after_party")){switchLoop("bgm","after_party");return;}
+  try{
+    audioCtx??=new AudioContext();
+    audioCtx.resume().catch(()=>{});
+    if(letterLoop)return;
+    const gain=audioCtx.createGain();
+    gain.gain.value=settings.bgm*.11;
+    gain.connect(audioCtx.destination);
+    const melody=[523.25,659.25,587.33,440,493.88,392,440,0];
+    let index=0;
+    const note=()=>{
+      if(audioCtx.state!=="running")return;
+      const frequency=melody[index++%melody.length];
+      if(!frequency)return;
+      const now=audioCtx.currentTime,voice=audioCtx.createOscillator(),volume=audioCtx.createGain();
+      voice.frequency.value=frequency;
+      volume.gain.setValueAtTime(.001,now);
+      volume.gain.linearRampToValueAtTime(.32,now+.04);
+      volume.gain.exponentialRampToValueAtTime(.001,now+.75);
+      voice.connect(volume);volume.connect(gain);
+      voice.start(now);voice.stop(now+.76);
+    };
+    letterLoop={gain,timer:setInterval(note,560)};
+  }catch{}
 }
 function finishGame(){
   state.completed=true;state.progress=Math.min(100,state.progress);state.unlocked.album=true;state.unlocked.history=true;
-  const result=normalizedGrades(state),m=meta();m.unlocked={album:true,history:true};m.clears.push({id:state.playId,clearedAt:new Date().toISOString(),overall:result.overall,grades:result.grades,completion:state.progress,comments:feedbackFor(state),playTime:state.playTime});saveMeta(m);persist("クリアデータ保存済み");
-  app.insertAdjacentHTML("beforeend",`<section class="blackout"><div><h2>NEXUS幼稚園のクリスマス会<br><small>おしまい</small></h2>${episodeProgressHTML(EPISODES.length)}<button class="btn gold" id="back-title">タイトルへ</button></div></section>`);document.querySelector("#back-title").onclick=title;
+  const result=normalizedGrades(state),m=meta();
+  m.unlocked={album:true,history:true};
+  if(!m.clears.some(clear=>clear.id===state.playId))m.clears.push({id:state.playId,clearedAt:new Date().toISOString(),overall:result.overall,grades:result.grades,completion:state.progress,comments:staffConversation(state).map(line=>line.text.replace(/。$/,"")),playTime:state.playTime});
+  saveMeta(m);persist("クリアデータ保存済み");
+  app.insertAdjacentHTML("beforeend",`<section class="blackout"><div><h2>NEXUS幼稚園のクリスマス会<br><small>おしまい</small></h2>${episodeProgressHTML(EPISODES.length)}<button class="btn gold" id="back-title">タイトルへ</button> <button class="btn" id="credits">スタッフロール</button> <button class="btn" id="ending-album">元ネタ紹介</button></div></section>`);
+  document.querySelector("#back-title").onclick=title;
+  document.querySelector("#credits").onclick=()=>modal('<h2>スタッフロール</h2><p>原案・キャラクター設定・エピソード提供　作者</p><p>舞台・登場人物　NEXUS幼稚園</p><button class="btn" data-close>閉じる</button>');
+  document.querySelector("#ending-album").onclick=openAlbum;
 }
 
 function modal(content){app.insertAdjacentHTML("beforeend",`<div class="modal-layer" id="modal"><section class="modal">${content}</section></div>`);document.querySelector("#modal").addEventListener("click",e=>{if(e.target.id==="modal"||e.target.closest("[data-close]"))document.querySelector("#modal").remove()})}
@@ -544,7 +662,7 @@ function exportData(){const blob=new Blob([JSON.stringify({format:"nexus-christm
 importer.onchange=async()=>{try{const data=JSON.parse(await importer.files[0].text());if(data.format!=="nexus-christmas-save"||data.version!==1||!data.store)throw Error();localStorage.setItem(KEY,JSON.stringify(data.store));if(data.meta)saveMeta(data.meta);toast("バックアップを復元しました");title()}catch{alert("このファイルは有効なNEXUSセーブデータではありません。") }finally{importer.value=""}};
 function playSE(type){if(settings.mute||!settings.se)return;try{audioCtx??=new AudioContext();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);const heavy=type==="explosion";o.type=heavy?"sawtooth":"sine";o.frequency.setValueAtTime(heavy?85:type==="burst"?170:420,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(heavy?28:220,audioCtx.currentTime+(heavy ? .7 : .18));g.gain.setValueAtTime(settings.se*(heavy ? .45 : .14),audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(heavy ? .75 : .2));o.start();o.stop(audioCtx.currentTime+(heavy ? .8 : .22))}catch{}}
 document.addEventListener("keydown",e=>{
-  if(document.querySelector("#modal, #dialogue-review[open]")||e.defaultPrevented)return;
+  if(document.querySelector("#modal, #dialogue-review[open], #roster-dialog[open], #letter")||e.defaultPrevented)return;
   if(e.target.closest("button,input,select,textarea,[contenteditable]"))return;
   if(e.key==="Enter"&&state&&document.querySelector(".dialogue"))document.querySelector("#stage")?.click();
   if(/^[1-4]$/.test(e.key))document.querySelectorAll(".choice")[+e.key-1]?.click();

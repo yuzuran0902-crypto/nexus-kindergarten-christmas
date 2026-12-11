@@ -82,10 +82,10 @@ export const SCENES={
   calpis_scold_03:n("breaker","最後に拭くつもりだったかどうかじゃないよね？","calpis_scold_04"),
   calpis_scold_04:n("okuba","……はい","steak_01"),
 
-  steak_01:n("hustler","このステーキ、四千円なら悪くない。","steak_02",{bg:"レストラン",chars:["hustler","breaker","children"],meta:{eventId:"steak",period:"昼食"}}),
+  steak_01:n("hustler","このステーキ、一皿ください。","steak_02",{bg:"レストラン",chars:["hustler","breaker","children"],meta:{eventId:"steak",period:"昼食"}}),
   steak_02:n("volde","メニュー、ずいぶん長い数字に見えるけど。","steak_03"),
   steak_03:n("hustler","区切りが細かいだけ。これにする。","steak_04"),
-  steak_04:n("narrator","ハスラーくんは、メニューに書かれた金額を四千円だと思って注文した。","steak_05"),
+  steak_04:n("narrator","ハスラーくんは値段を見てうなずき、ステーキを一皿注文した。","steak_05"),
   steak_05:n("narrator","大きな皿に載ったステーキが運ばれてきた。","steak_06"),
   steak_06:n("hustler","焼き加減も温度も完璧。","steak_07"),
   steak_07:n("narrator","ハスラーくんは満足そうに、最後の一切れまで食べた。","steak_08"),
@@ -95,7 +95,7 @@ export const SCENES={
   steak_react_01:n("teaver","40万円！？","steak_react_02"),
   steak_react_02:n("obenjo","味噌汁、何杯ぶん？","steak_react_03"),
   steak_react_03:n("volde","だから数字が長いって言ったじゃん。","steak_react_04"),
-  steak_react_04:n("hustler","……四千円じゃない。","steak_react_05"),
+  steak_react_04:n("hustler","……ちょっと待って。ぼくが読んだのと違う。","steak_react_05"),
   steak_react_05:n("hustler","メニューの桁を読み間違えた。","steak_choice"),
   steak_choice:c("player","まず何をしよう。",[
     {id:"steak_report",label:"すぐブレーカー先生に報告して、お店と相談する",next:"steak_report",evaluate:{target:"hustler",points:{"協調性":3,"先回りする力":2}}},
@@ -297,7 +297,8 @@ export const ALBUM=[
   ["ズボン事件","ハムの太ももが発達しすぎてズボンがはち切れた実話が元ネタ。"],
   ["40万円のステーキ事件","ハスラーがメニューの金額の桁を見間違えて40万円のステーキを食べた実話が元ネタ。"],
   ["スポーツレクリエーション","あかねが企画したスポッチャ大会が元ネタ。ぼるでが怒る場面はゲーム用の脚色で、実際には怒っていない。"],
-  ["サンタさんへの手紙","準運営が知っている例の手紙が元ネタ。提供されていない詳細は補完していない。"]
+  ["サンタさんへの手紙","準運営が知っている例の手紙が元ネタ。提供されていない詳細は補完していない。"],
+  ["ゲーム内の創作","工作の巨大な星、作業中の掛け合い、クリスマス会の口論と仲直り、プレイヤーの対応による連鎖はゲーム内の創作。"]
 ];
 
 export const ASSETS={
