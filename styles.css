@@ -271,3 +271,59 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
   width: min(37.5vw, 347px);
 }
 .workday-portraits .illustrated-standee[data-character="ham"] { aspect-ratio: 360 / 416; }
+
+/* Background art stays mounted while the dialogue and work panels update. */
+.scene-background, .scene-content, .scene-picture { position: absolute; inset: 0; }
+.scene-background { pointer-events: none; overflow: hidden; background: linear-gradient(160deg,#e8cda4,#997355); }
+.scene-picture { overflow: hidden; }
+.scene-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.scene-picture[data-asset="kindergarten_exterior"] img { object-position: 39% 50%; }
+.scene-picture[data-asset="smoking_area_sunset"] img { object-position: 60% 50%; }
+.scene-fallback { display: grid; place-items: center; background: linear-gradient(140deg,#d9e8ed,#a2bdc9); color: #2c4b57; font-size: clamp(1.15rem,4vw,2.5rem); font-weight: 800; }
+.scene-fallback span { padding: .5em 1em; border-radius: 1em; background: #f4fbffdf; }
+.transition-card { background: linear-gradient(transparent 20%,#142a26a8); }
+.transition-card.exterior-opening { place-content: end center; padding-bottom: clamp(64px,15dvh,150px); background: linear-gradient(transparent 42%,#152b26b8); }
+.letter-screen { isolation: isolate; }
+.letter-screen .scene-background { z-index: -1; background: #403040; }
+.letter-screen .letter { box-shadow: 0 15px 40px #38222c69; }
+.workday-scene { background: linear-gradient(90deg,#4b34222a,transparent 25% 75%,#4b34222a); }
+.workday-scene .management-inner {
+  width: min(100%, 840px); padding: clamp(14px,3vw,28px);
+  border: 1px solid #fff8; border-radius: 20px;
+  background: #fff8e9ee; box-shadow: 0 8px 30px #44321e44;
+}
+.workday-scene[data-mode="match"] { padding-top: clamp(24px,12dvh,108px); }
+.scene-decor { position: absolute; inset: 0; pointer-events: none; }
+.scene-decor i { display: block; position: absolute; }
+.scene-star, .scene-giant {
+  aspect-ratio: 1;
+  clip-path: polygon(50% 0%,64% 33%,100% 38%,73% 63%,79% 100%,50% 81%,18% 100%,27% 64%,0% 38%,37% 33%);
+  background: #ffd16b;
+}
+.scene-star { left: calc(32% + var(--star-index) * 10%); top: calc(18% + var(--star-index) * 2%); width: clamp(16px,4vw,50px); transform: rotate(calc(-16deg + var(--star-index) * 8deg)); }
+.scene-star:nth-of-type(2n) { background: #f79682; }
+.scene-garland { top: 26%; left: 40%; width: 35%; height: 13%; border-bottom: clamp(4px,1vw,11px) dotted #eb8a68; border-radius: 50%; transform: rotate(-4deg); }
+.scene-lights { left: 32%; top: 11%; width: 51%; height: 13%; border-bottom: 6px dotted #fff1a8; border-radius: 50%; filter: drop-shadow(0 0 5px #ffae55) drop-shadow(0 0 10px #ffc77a); }
+.scene-giant { right: 11%; top: 28%; width: clamp(54px,12vw,152px); transform: rotate(12deg); }
+.scene-giant-floor { top: 59%; transform: rotate(66deg); }
+.scene-giant-lit { background: radial-gradient(circle at 48% 47%,#fffef3 12%,#ffed9a 38%,#ffc861 75%); }
+@media (max-aspect-ratio: 4/5) {
+  .scene-picture:has(img) { background: linear-gradient(162deg,var(--scene-light,#dfb780),var(--scene-dark,#9c6848)); }
+  .scene-picture[data-asset="kindergarten_exterior"] { --scene-light: #ebc58b; --scene-dark: #78634d; }
+  .scene-picture[data-asset="staff_room"] { --scene-light: #eac5a3; --scene-dark: #9f735f; }
+  .scene-picture[data-asset="restaurant_luxury"] { --scene-light: #b77c55; --scene-dark: #472b2a; }
+  .scene-picture[data-asset="gymnasium"] { --scene-light: #f0c894; --scene-dark: #ab7753; }
+  .scene-picture[data-asset="smoking_area_sunset"] { --scene-light: #97533f; --scene-dark: #573441; }
+  .scene-picture img { height: min(58%,85vw); object-position: center top; mask-image: linear-gradient(#000 0 84%,transparent); }
+  .scene-picture[data-asset="kindergarten_exterior"] img { object-position: 36% 42%; }
+  .scene-picture[data-asset="smoking_area_sunset"] img { object-position: 62% 40%; }
+  .scene-decor { bottom: auto; height: min(58%,85vw); }
+  .workday-scene[data-mode="match"] { padding-top: clamp(72px,19dvh,155px); }
+  .transition-card.exterior-opening { place-content: center; padding-top: 20dvh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .transition-card { animation: none; }
+}
+
+.scene-lights-white { border-color: #fff; filter: drop-shadow(0 0 5px #fff); }
+.scene-lights-partial { width: 29%; border-color: #ffd099; }

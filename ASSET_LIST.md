@@ -4,25 +4,21 @@
 
 外見の確定資料は `design-reference/adults.png`、`design-reference/older-children.png`、`design-reference/middle-children.png`。これらは確認資料でありゲーム用立ち絵には使用しません。個別立ち絵は資料と同じ髪型、顔立ち、眼鏡、服装、頭身、体格で制作してください。
 
-## 背景（16:9、1920×1080、透過不要）
+## 正式背景（1672×941、WebP）
 
-| 素材ID | 背景名 | 使用イベント | ファイル | 優先度 | 必須 |
-|---|---|---|---|---|---|
-| kindergarten_exterior | 幼稚園外観 | OP、DAY2朝 | `dist/assets/backgrounds/kindergarten_exterior.webp` | 高 | 必須 |
-| entrance | 玄関 | OP | `dist/assets/backgrounds/entrance.webp` | 中 | 任意 |
-| classroom | 年中組教室 | ケーキ計画、プレゼント | `dist/assets/backgrounds/classroom.webp` | 高 | 必須 |
-| craft_classroom | 工作中の教室 | DAY1飾り制作 | `dist/assets/backgrounds/craft_classroom.webp` | 高 | 必須 |
-| snack_time | 水分休憩 | カルピス事件 | `dist/assets/backgrounds/snack_time.webp` | 高 | 必須 |
-| restaurant | レストラン | ステーキ事件 | `dist/assets/backgrounds/restaurant.webp` | 中 | 必須 |
-| letter_classroom | 手紙を書く教室 | DAY1手紙 | `dist/assets/backgrounds/letter_classroom.webp` | 中 | 必須 |
-| kochi_flashback | 高知遠足の回想 | 忘れ物回想 | `dist/assets/backgrounds/kochi_flashback.webp` | 低 | 任意 |
-| tokushima_bus | 徳島バス乗換 | 忘れ物回想 | `dist/assets/backgrounds/tokushima_bus.webp` | 低 | 任意 |
-| gym | 園庭・体育館 | スポーツ | `dist/assets/backgrounds/gym.webp` | 高 | 必須 |
-| kitchen | 調理スペース | ケーキ作り | `dist/assets/backgrounds/kitchen.webp` | 高 | 必須 |
-| party_before | 飾り付け前会場 | DAY2飾り付け | `dist/assets/backgrounds/party_before.webp` | 高 | 必須 |
-| party_led | LED会場 | パーティー、大喧嘩 | `dist/assets/backgrounds/party_led.webp` | 最高 | 必須 |
-| smoking_sunset | 夕焼けの喫煙所 | DAY1終盤、ED | `dist/assets/backgrounds/smoking_sunset.webp` | 最高 | 必須 |
-| letter_paper | 手紙背景 | エンディング | `dist/assets/backgrounds/letter_paper.webp` | 高 | 必須 |
+背景は `assets/backgrounds/` に保存しています。
+
+| ファイル | 主な場面 |
+|---|---|
+| `kindergarten_exterior.webp` | 一・二日目の登園、園庭での休み時間、年長組との初対面、降園 |
+| `classroom_normal.webp` | 自己紹介、材料の相談、工作、手紙、飾り付け前・途中 |
+| `classroom_christmas.webp` | 入口と会場の飾り付けがそろった後、最終準備、出し物、サンタ登場から仲直りまで |
+| `staff_room.webp` | 名簿の受け取りと職場体験の説明 |
+| `restaurant_luxury.webp` | 到着、食事、ステーキの伝票と会計 |
+| `gymnasium.webp` | スポーツ大会、チーム編成、ミニサッカー、試合後 |
+| `smoking_area_sunset.webp` | 一・二日目の先生の会話、最終評価、エンディングの手紙 |
+
+会場の飾り付けが途中で終わったときは、通常の教室に進捗に応じた星や輪飾りを重ねます。LEDと巨大な星は作業結果・選択に連動します。専用の素材が未登録の廊下、調理スペース、遠足回想では、場所名つきの背景を表示します。
 
 ## キャラクター（推奨1600×2400、2:3、透過必須）
 

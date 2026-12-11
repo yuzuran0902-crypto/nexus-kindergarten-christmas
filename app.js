@@ -1,6 +1,7 @@
 import {CHARACTERS,EVENTS,SCENES,ENDING_LETTERS,ALBUM,ASSETS} from "./game-data.js";
 import {createState,saveChapterStart,chapterStart,progressStore,applyEffects,resolveCheck,addEvaluation,normalizedGrades} from "./engine.js";
 import {buildScenario} from "./expanded-scenes.js";
+import {preloadBackgrounds,sceneBackdrop,showBackdrop} from "./backgrounds.js";
 import {managementHTML,wireManagement,managementSummaryHTML} from "./management-ui.js";
 import {beginManagement,managementStoryBeat} from "./management.js";
 import {SHIFT,PERFORMANCES,ROSTER,ROSTER_FOOT,openShift,setJob,startShift,shiftOptions,advanceShift,contactFamilies,openMatch,matchField,matchPlayLabel,playMatch,handlePants,openFinalResponse,respondFinal,finalOptions,dialoguePages,staffConversation} from "./workday.js";
@@ -125,7 +126,7 @@ function showGame(){
       ${replaying?`<button class="icon-btn replay-mode" id="return-main">本編に戻る</button>`:""}
       <button class="icon-btn" id="menu">メニュー</button>
     </div>
-  </header><div class="stage" id="stage"></div><footer></footer></section>`;
+  </header><div class="stage" id="stage"><div class="scene-background" aria-hidden="true"></div><div class="scene-content"></div></div><footer></footer></section>`;
   document.querySelector("#review-dialogue").onclick=openDialogueReview;
   document.querySelector("#roster").onclick=()=>openRoster();
   document.querySelector("#chapters").onclick=openChapterList;
@@ -320,16 +321,19 @@ function renderChapter(node){
   updateHud();
   const completed=EPISODES.findIndex(([id])=>id===state.nodeId);
   const stage=document.querySelector("#stage");
-  stage.innerHTML=`<section class="chapter-screen">${screenArtwork(state.nodeId,completed?"chapter_end":"chapter")}
+  stage.querySelector(".scene-content").innerHTML=`<section class="chapter-screen">${screenArtwork(state.nodeId,completed?"chapter_end":"chapter")}
     <div class="chapter-card"><p class="chapter-kicker">DAY ${esc(node.day)} · ${esc(node.number)}</p>
     <h1>${esc(node.title)}</h1><p class="chapter-subtitle">${esc(node.subtitle)}</p>
     ${episodeProgressHTML(completed)}<button class="btn primary" id="chapter-next">この章を始める</button></div></section>`;
   stage.onclick=()=>{state.nodeId=node.next;renderNode()};
   persist();
 }
-function renderTransition(node){prepareSpecial(node);updateHud();const stage=document.querySelector("#stage");stage.innerHTML=`${backgroundHTML(node.bg||state.currentBg||"年中組教室")}<section class="transition-card"><p>${esc(node.title)}</p><strong>${esc(node.subtitle)}</strong><small>クリックして進む</small></section>`;stage.onclick=()=>{state.nodeId=node.next;renderNode()};persist()}
+function renderTransition(node){prepareSpecial(node);updateHud();const stage=document.querySelector("#stage");stage.querySelector(".scene-content").innerHTML=`<section class="transition-card${state.nodeId==="tr_day1_morning"?" exterior-opening":""}"><p>${esc(node.title)}</p><strong>${esc(node.subtitle)}</strong><small>クリックして進む</small></section>`;stage.onclick=()=>{state.nodeId=node.next;renderNode()};persist()}
 function renderNode(){
   const node=activeNode(); if(!node){toast("シナリオ読み込みエラー");title();return}
+  const stage=document.querySelector("#stage");
+  const background=node.bg||state.currentBg||"年中組教室";
+  if(node.type!=="chapter"&&node.round!=="decorate")setStageBackdrop(stage,background);
   if(node.type==="chapter")return renderChapter(node);if(node.type==="transition")return renderTransition(node);
   if(node.type==="management")return renderManagement(node);
   if(["briefing","contacts","shift","match","performance","finalResponse"].includes(node.type))return renderWorkday(node);
@@ -355,8 +359,8 @@ function renderNode(){
   }
   if(state.backlog.length>500)state.backlog.shift();
   updateHud();setSceneAudio(node);
-  const stage=document.querySelector("#stage");stage.classList.toggle("shake",firstVisit&&!!node.shake&&!settings.reducedMotion);if(firstVisit&&node.shake)setTimeout(()=>stage.classList.remove("shake"),600);if(firstVisit&&node.se)playSE(node.se);
-  const bg=node.bg||state.currentBg||"年中組教室";state.currentBg=bg;const chars=node.chars||state.currentChars||[];state.currentChars=chars;
+  stage.classList.toggle("shake",firstVisit&&!!node.shake&&!settings.reducedMotion);if(firstVisit&&node.shake)setTimeout(()=>stage.classList.remove("shake"),600);if(firstVisit&&node.se)playSE(node.se);
+  const chars=node.chars||state.currentChars||[];state.currentChars=chars;
   let visibleChars=chars;
   if(illustratedChildren.includes(node.speaker)){
     const id=node.speaker;
@@ -371,7 +375,7 @@ function renderNode(){
   }
   const choosing=Boolean(node.choices)&&cursor===pages.length-1;
   stage.onchange=null;
-  stage.innerHTML=`${backgroundHTML(bg)}<div class="character-layer">${visibleChars.map(characterHTML).join("")}</div>${node.hideProblemPanel?"":problemHTML()}${choosing?choicesHTML(node,pages[cursor]):dialogueHTML(speaker,node)}`;
+  stage.querySelector(".scene-content").innerHTML=`<div class="character-layer">${visibleChars.map(characterHTML).join("")}</div>${node.hideProblemPanel?"":problemHTML()}${choosing?choicesHTML(node,pages[cursor]):dialogueHTML(speaker,node)}`;
   stage.onclick=e=>{if(e.target.closest(".problem-panel"))return;const choice=e.target.closest(".choice");if(choice)return choose(node,choice.dataset.id);if(!choosing)advance(node,cursor,pages.length)};
   if(!choosing){
     stage.querySelector(".dialogue-review-btn").onclick=openDialogueReview;
@@ -379,7 +383,10 @@ function renderNode(){
   }
   persist();
 }
-function backgroundHTML(name){const entry=Object.values(assets.backgrounds||{}).find(x=>x.label===name);return `<div class="bg-placeholder"><div><div class="bg-label">${esc(name)}</div></div>${entry?.path?`<img src="${esc(entry.path)}" alt="${esc(name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">`:""}</div>`}
+function setStageBackdrop(stage,location){
+  state.currentBg=location;
+  showBackdrop(stage.querySelector(".scene-background"),sceneBackdrop(location,state),assets.backgrounds,settings.reducedMotion);
+}
 function characterHTML(character){
   const descriptor=typeof character==="string"?{id:character}:character;
   const {id,expressionAtBurden,anonymous=false}=descriptor;
@@ -432,7 +439,7 @@ function renderManagement(node){
   const stage=document.querySelector("#stage");
   stage.classList.remove("shake");
   stage.onclick=null;
-  stage.innerHTML='<section class="management-panel" aria-labelledby="management-title"></section>';
+  stage.querySelector(".scene-content").innerHTML='<section class="management-panel" aria-labelledby="management-title"></section>';
   const panel=stage.querySelector(".management-panel");
   const refresh=({focus,keepScroll=false,anger=false}={})=>{
     const scroll=keepScroll?panel.scrollTop:0;
@@ -491,6 +498,9 @@ function renderWorkday(node){
     akane:"段取りを覚えるのが得意。自分の出番も欲しい。"
   };
   function render(){
+    if(shift?.id==="decorate"){
+      setStageBackdrop(stage,shift.result?"飾り付け後のクリスマス会場":"飾り付け前のクリスマス会場");
+    }
     const scroll=stage.querySelector(".management-panel")?.scrollTop??0;
     let heading,body;
     if(node.type==="briefing"){
@@ -576,7 +586,7 @@ function renderWorkday(node){
         body+=`<p><strong>${match.score[0]===match.score[1]?"引き分け":match.score[0]>match.score[1]?"勝ち":"負け"}</strong></p>`+button("試合を終える","next");
       }
     }
-    stage.innerHTML=`<section class="management-panel" aria-label="${esc(heading)}"><div class="management-inner"><h2>${esc(heading)}</h2>${body}</div></section>`;
+    stage.querySelector(".scene-content").innerHTML=`<section class="management-panel workday-scene" data-mode="${node.type}" aria-label="${esc(heading)}"><div class="management-inner"><h2>${esc(heading)}</h2>${body}</div></section>`;
     stage.querySelector(".management-panel").scrollTop=scroll;
     updateHud();
     persist();
@@ -652,8 +662,7 @@ function renderFeedback(node){
     if(state.backlog.length>500)state.backlog.shift();
   }
   updateHud();
-  stage.innerHTML=`${backgroundHTML("夕焼けの喫煙所")}
-    <div class="character-layer">${characterHTML("breaker")}${characterHTML("takao")}</div>
+  stage.querySelector(".scene-content").innerHTML=`<div class="character-layer">${characterHTML("breaker")}${characterHTML("takao")}</div>
     ${dialogueHTML(speaker,node)}`;
   stage.querySelector(".dialogue-review-btn").onclick=openDialogueReview;
   stage.onclick=()=>{
@@ -672,7 +681,7 @@ function renderFeedback(node){
 function renderReport(node){
   const {grades,overall}=normalizedGrades(state),stage=document.querySelector("#stage");
   const completion=Math.max(1,Math.round(state.progress));
-  stage.innerHTML=`<div class="modal-layer"><article class="modal report"><p class="eyebrow" style="color:#8b3040;text-align:center">NEXUS幼稚園</p><h2>職場体験評価表</h2><div class="report-grid">${Object.entries(grades).map(([k,v])=>`<span>${k}</span><b class="stars">${"★".repeat(v)}${"☆".repeat(5-v)}</b>`).join("")}<span>総合評価</span><b>${overall} / 5</b><span>クリスマス会の完成度</span><b>${completion}%</b></div><div class="report-footer"><button class="btn primary" id="report-next">手紙を読む</button><span class="report-stamp">やまけん承認</span></div></article></div>`;
+  stage.querySelector(".scene-content").innerHTML=`<div class="modal-layer"><article class="modal report"><p class="eyebrow" style="color:#8b3040;text-align:center">NEXUS幼稚園</p><h2>職場体験評価表</h2><div class="report-grid">${Object.entries(grades).map(([k,v])=>`<span>${k}</span><b class="stars">${"★".repeat(v)}${"☆".repeat(5-v)}</b>`).join("")}<span>総合評価</span><b>${overall} / 5</b><span>クリスマス会の完成度</span><b>${completion}%</b></div><div class="report-footer"><button class="btn primary" id="report-next">手紙を読む</button><span class="report-stamp">やまけん承認</span></div></article></div>`;
   stage.querySelector(".report-grid").insertAdjacentHTML("afterend",managementSummaryHTML(state));
   const shifts=Object.values(state.shifts??{}).filter(shift=>shift.result);
   if(shifts.length)stage.querySelector(".report-grid").insertAdjacentHTML("afterend",
@@ -688,10 +697,19 @@ function renderEndingLetters(){
   const lastPage=page>=parts.length-1;
   if(letter.final&&lastPage)stopLetterMusic();
   else startLetterMusic();
-  app.insertAdjacentHTML("beforeend",`<section class="letter-screen" id="letter"><div class="letter"><small>${esc(letter.signature)}より</small><br><br>${esc(parts.slice(0,page+1).join("\n\n"))}</div><div class="letter-controls"><button class="btn gold" id="letter-next">${letter.final?(lastPage?"手紙を閉じる":"続きを読む"):"次の手紙"}</button></div></section>`);
-  document.querySelector("#letter-next").onclick=()=>{
-    document.querySelector("#letter").remove();
-    if(letter.final&&lastPage){finishGame();return;}
+  let screen=document.querySelector("#letter");
+  if(!screen){
+    app.insertAdjacentHTML("beforeend",`<section class="letter-screen" id="letter">
+      <div class="scene-background" aria-hidden="true"></div><div class="letter" id="letter-page"></div>
+      <div class="letter-controls"><button class="btn gold" id="letter-next"></button></div></section>`);
+    screen=document.querySelector("#letter");
+    showBackdrop(screen.querySelector(".scene-background"),sceneBackdrop("夕焼けの喫煙所",state),assets.backgrounds,true);
+  }
+  screen.querySelector("#letter-page").innerHTML=`<small>${esc(letter.signature)}より</small><br><br>${esc(parts.slice(0,page+1).join("\n\n"))}`;
+  const next=screen.querySelector("#letter-next");
+  next.textContent=letter.final?(lastPage?"手紙を閉じる":"続きを読む"):"次の手紙";
+  next.onclick=()=>{
+    if(letter.final&&lastPage){screen.remove();finishGame();return;}
     if(letter.final)state.letterParagraph=page+1;
     else state.letterIndex=index+1;
     renderEndingLetters();
@@ -784,4 +802,4 @@ document.addEventListener("keydown",e=>{
 });
 
 try{settings={...settings,...JSON.parse(localStorage.getItem("nexus-settings"))}}catch{}
-await loadAssets(); if(new URLSearchParams(location.search).has("assets"))renderAssetDev();else title();
+await loadAssets(); preloadBackgrounds(assets.backgrounds); if(new URLSearchParams(location.search).has("assets"))renderAssetDev();else title();

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {SCENES,LETTERS,ENDING_LETTERS} from "../game-data.js";
 import {createState} from "../engine.js";
 import {buildScenario} from "../expanded-scenes.js";
+import {sceneBackdrop} from "../backgrounds.js";
 
 const scenario=buildScenario(SCENES);
 
@@ -361,4 +362,41 @@ test("前田くんは普段の交流から余興まで場面に合った表情�
     assert.equal(scenario[id].speaker,"maeda",id);
     assert.equal(scenario[id].expression??"normal",expression,id);
   }
+});
+
+test("登園・職員室・教室・園庭・レストラン・体育館・夕暮れの背景を場面単位で選ぶ",()=>{
+  const state=createState(1);
+  const cases={
+    tr_day1_morning:"kindergarten_exterior",start_intro_09:"staff_room",start_intro_12:"staff_room",
+    start_class_01:"classroom_normal",older_recess_01:"kindergarten_exterior",
+    work_letters_01:"classroom_normal",tr_restaurant:"restaurant_luxury",
+    work_decor_morning_01:"kindergarten_exterior",work_decor_morning_09:"classroom_normal",
+    work_match:"gymnasium",work_sports_end:"gymnasium",final_before_19:"kindergarten_exterior",
+    smoking1_01:"smoking_area_sunset",ending_feedback:"smoking_area_sunset",letters_end:"smoking_area_sunset"
+  };
+  for(const [id,asset] of Object.entries(cases)){
+    assert.equal(sceneBackdrop(scenario[id].bg,state).asset,asset,id);
+  }
+  assert.equal(scenario.steak_09.bgm,null);
+  assert.equal(scenario.steak_09.next,"steak_pause");
+});
+
+test("保存した作業結果で飾り付けと照明を復元する",()=>{
+  const state=createState(1);
+  const location=scenario.work_decor_end.bg;
+  const decorate={result:{done:1},jobs:[
+    {id:"wall",count:4,target:8},{id:"hang",count:1,target:3},{id:"lights",count:3,target:3}
+  ]};
+  assert.equal(sceneBackdrop(location,state).asset,"classroom_normal");
+  state.shifts={decorate};
+  let view=sceneBackdrop(location,JSON.parse(JSON.stringify(state)));
+  assert.deepEqual([view.asset,view.stars,view.garland,view.lights],["classroom_normal",2,true,"full"]);
+  decorate.jobs[0].count=8;
+  decorate.jobs[1].count=3;
+  state.shifts.party={result:{},jobs:[{id:"lights",count:1,target:4}]};
+  state.flags.starMount=true;
+  view=sceneBackdrop(scenario.work_final_tidy.bg,JSON.parse(JSON.stringify(state)));
+  assert.deepEqual([view.asset,view.stars,view.lights,view.giant],["classroom_christmas",0,"partial","mounted"]);
+  state.flags.lightsWhite=true;
+  assert.equal(sceneBackdrop(location,state).lights,"white");
 });
