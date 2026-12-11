@@ -324,6 +324,8 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
   width: min(37.5vw, 347px);
 }
 .workday-portraits .illustrated-standee[data-character="ham"] { aspect-ratio: 360 / 416; }
+.character-layer .illustrated-standee[data-character="yamaken"] { width: min(43vw, 400px); height: min(72dvh, 560px); }
+.workday-portraits .illustrated-standee[data-character="yamaken"] { aspect-ratio: 480 / 520; }
 
 /* Background art stays mounted while the dialogue and work panels update. */
 .scene-background, .scene-content, .scene-picture { position: absolute; inset: 0; }

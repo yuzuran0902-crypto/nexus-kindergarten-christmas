@@ -899,7 +899,7 @@ const WORKDAY_SCENES={
   ...sequence("work_craft_intro",[
     line("yamaken","窓に並べる星が八個。輪飾りが二本。舞台に置く大きい飾りが一つ。"),
     line("momo","折り紙とのりは箱に入れておいたよ。机まで運んで使ってね。",{chars:["yamaken","momo","children"]}),
-    line("yamaken","壁はあした。今日は、お昼までにできた分を箱に入れよう。"),
+    line("yamaken","壁はあした。今日は、お昼までにできた分を箱に入れよう。",{chars:["yamaken","obenjo"]}),
     line("obenjo","もう折っていい？ ハスラーくん、そっちの紙も全部使う？"),
     line("player","待って。紙は一回置いて！ どの係をやるか決めよう。")
   ],"work_craft",{bg:"工作中の教室",chars:["yamaken","children"],ambient:"paper_scissors",meta:{eventId:"craft",period:"午前"}}),
@@ -1296,6 +1296,19 @@ export function buildScenario(baseScenes){
   for(const [bg,ids] of Object.entries(sceneLocations)){
     for(const id of ids)merged[id]={...merged[id],bg};
   }
+  const yamakenExpressions={
+    happy:["start_intro_07","c3_before_08","interlude_05"],
+    thinking:["work_craft_intro_01","c3_after_08"]
+  };
+  for(const [expression,ids] of Object.entries(yamakenExpressions)){
+    for(const id of ids)merged[id]={...merged[id],expression};
+  }
+  merged.work_craft_intro_04={...merged.work_craft_intro_04,
+    chars:[{id:"yamaken",expression:"surprised"},"obenjo"]};
+  merged.work_craft_intro_05={...merged.work_craft_intro_05,
+    chars:[{id:"yamaken",expression:"troubled"},"obenjo"]};
+  merged.c3_after_01={...merged.c3_after_01,
+    chars:[{id:"yamaken",expression:"surprised"}]};
   const maedaExpressions={
     laughing:["older_recess_12","older_recess_22","older_free_04","older_free_17","c3_before_17","work_show_05"],
     thinking:["older_recess_19","older_free_02","work_show_03"],

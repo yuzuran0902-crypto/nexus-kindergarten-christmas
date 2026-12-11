@@ -294,7 +294,7 @@ export function startShift(state,shift){
     if(state.flags.starReuse)shift.log.push(say("narrator","昨日の巨大な星が舞台袖につかえた。横にしても先っぽが出る。"));
     if(shift.rings>0&&!state.flags.starReuse)shift.log.push(say("akane","昨日の輪飾り、残ってたんだ。入口から見えるといいね。","thinking"));
     if(state.flags.starStencil)shift.log.push(say("obenjo","型で切った分、もう一枚貼っていい？ 窓に入る大きさだよ！"));
-    if(state.flags.yamakenStars)shift.log.push(say("yamaken","昨日預かったのは折りかけの箱にあるよ。入口には、先にできている星を持っていこう。"));
+    if(state.flags.yamakenStars)shift.log.push(say("yamaken","昨日預かったのは折りかけの箱にあるよ。入口には、先にできている星を持っていこう。","happy"));
   }
   if(shift.id==="party"&&shift.setback)shift.log.push(say("narrator",shift.setback+"で止まった場所は、まだ飾りが片側に寄っている。"));
   if(shift.id==="party"&&state.flags.starMount){
@@ -449,7 +449,7 @@ export function advanceShift(state,shift,key){
       for(const [key,incident] of Object.entries(shift.issues))if(incident.job===job.id)delete shift.issues[key];
       state.flags.yamakenStars=true;
       problem(state,"okuba",-14);
-      shift.log.push(say("yamaken","折りかけの分は箱に入れといて。明日、何枚足りないか数えよう。"),
+      shift.log.push(say("yamaken","折りかけの分は箱に入れといて。明日、何枚足りないか数えよう。","thinking"),
         say("okuba","じゃあ切れた分はこっち。折りかけとは混ぜないで。"));
     }else{
       const [,request,reply,miss]=i.kind==="wrong"?TASK_GUIDES[i.job]?.[a]??responses.wrong:

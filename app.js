@@ -60,7 +60,7 @@ function openNewGame(hasSave){
   input.focus();
 }
 
-const illustratedChildren=["okuba","obenjo","katana","teaver","ham","volde","hustler","akane","chigero","toshi","maeda"];
+const illustratedCharacters=["okuba","obenjo","katana","teaver","ham","volde","hustler","akane","chigero","toshi","maeda","yamaken"];
 
 function screenArtwork(key,fallback){
   const art=assets.artwork?.[key]?.path?assets.artwork[key]:assets.artwork?.[fallback];
@@ -372,7 +372,7 @@ function renderNode(){
   const idOf=character=>typeof character==="string"?character:character.id;
   const chars=cast.filter(character=>idOf(character)!=="children");
   let visibleChars=chars;
-  if(illustratedChildren.includes(node.speaker)){
+  if(illustratedCharacters.includes(node.speaker)){
     const id=node.speaker;
     const standing=chars.find(character=>idOf(character)===id);
     const portrait={id,expression:node.expression??standing?.expression??"normal",
@@ -406,8 +406,8 @@ function characterHTML(character){
   const registered=assets.characters?.[id]||{};
   const entry=registered[expression]||registered.normal;
   const labels={normal:"ふつう",happy:"喜び",frustrated:"悔しい",angry:["okuba","ham","volde","akane"].includes(id)?"激怒":"怒り",
-    surprised:"驚き",sorry:"申し訳ない",confident:"自信満々",laughing:"爆笑",laugh:"爆笑",excited:"わくわく",blank:"ぽかん",confused:"困惑",awkward:"苦笑い",eating:"食事中",crying:"大泣き",thinking:"思考中",mocking:"冷笑",embarrassed:"照れ",delighted:"ご満悦",scolding:"注意",kind:"優しい笑顔"};
-  if(illustratedChildren.includes(id)&&entry)return `<div class="standee illustrated-standee" data-character="${esc(id)}" data-expression="${esc(expression)}">
+    surprised:"驚き",sorry:"申し訳ない",confident:"自信満々",laughing:"爆笑",laugh:"爆笑",excited:"わくわく",blank:"ぽかん",confused:"困惑",awkward:"苦笑い",eating:"食事中",crying:"大泣き",thinking:"思考中",troubled:"困っている",mocking:"冷笑",embarrassed:"照れ",delighted:"ご満悦",scolding:"注意",kind:"優しい笑顔"};
+  if(illustratedCharacters.includes(id)&&entry)return `<div class="standee illustrated-standee" data-character="${esc(id)}" data-expression="${esc(expression)}">
     <img class="character-sprite" src="${esc(entry)}" alt="${esc(displayName)}（${esc(labels[expression]??labels.normal)}）" onerror="this.remove()">
     <span class="face">${ch.face}</span><b>${esc(displayName)}</b></div>`;
   return `<div class="standee" data-character="${esc(id)}" data-expression="${esc(expression)}">${entry?`<img src="${esc(entry)}" alt="${esc(displayName)}・${esc(expression)}" style="width:100%;height:100%;object-fit:contain" onerror="this.remove()">`:""}<span class="face">${ch.face}</span><b>${esc(displayName)}</b><small>${esc(expression)}</small></div>`;
@@ -485,7 +485,7 @@ function renderWorkday(node){
   const name=id=>CHARACTERS[id]?.name??id;
   const button=(label,action,disabled=false)=>`<button type="button" class="btn" data-act="${esc(action)}" ${disabled?"disabled":""}>${esc(label)}</button>`;
   const list=log=>{
-    const portraits=illustratedChildren.flatMap(id=>{
+    const portraits=illustratedCharacters.flatMap(id=>{
       if(!assets.characters?.[id]?.normal)return [];
       const reactions=log.flatMap(line=>line.portrait?.id===id?[line.portrait]:line.speaker===id?[line]:[]);
       const reaction=reactions.find(line=>line.anger)??reactions.findLast(line=>line.expression&&line.expression!=="normal")??reactions.at(-1);

@@ -40,7 +40,7 @@
 | chigero | 血反吐ちゃん | `chihedo_normal.png`, `chihedo_happy.png`, `chihedo_thinking.png`, `chihedo_scolding.png`, `chihedo_confident.png`, `chihedo_awkward.png` | 休み時間、飾り付け、大喧嘩の仲裁 | 中 |
 | breaker | ブレーカー先生 | `normal.webp`, `kind.webp`, `santa_happy.webp`, `santa_neutral.webp`, `santa_cough.webp` | 全編、サンタ | 最高 |
 | takao | たかお先生 | `normal.webp`, `coding.webp`, `moved.webp` | 喫煙所、LED、ED | 高 |
-| yamaken | やまけん園長 | `normal.webp`, `crafting.webp` | DAY1工作 | 低 |
+| yamaken | やまけん園長 | `yamaken_normal.png`, `yamaken_happy.png`, `yamaken_surprised.png`, `yamaken_thinking.png`, `yamaken_troubled.png`, `yamaken_angry.png` | 初対面、工作の説明・リアクション、引き継ぎ | 中 |
 | nishida | 西田先生 | `santa.webp`, `disappointed.webp` | クライマックス | 高 |
 
 ### 確定外見メモ

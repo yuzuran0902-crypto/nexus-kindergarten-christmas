@@ -404,3 +404,13 @@ test("保存した作業結果で飾り付けと照明を復元する",()=>{
   state.flags.lightsWhite=true;
   assert.equal(sceneBackdrop(location,state).lights,"white");
 });
+
+test("やまけん園長の表情は初対面・工作の説明・見守りに対応する",()=>{
+  assert.equal(scenario.start_intro_06.speaker,"yamaken");
+  assert.equal(scenario.start_intro_06.expression??"normal","normal");
+  assert.equal(scenario.work_craft_intro_01.expression,"thinking");
+  assert.equal(scenario.c3_before_08.expression,"happy");
+  assert.deepEqual(scenario.work_craft_intro_04.chars[0],{id:"yamaken",expression:"surprised"});
+  assert.deepEqual(scenario.work_craft_intro_05.chars[0],{id:"yamaken",expression:"troubled"});
+  assert.equal(scenario.work_craft_intro_05.next,"work_craft");
+});
