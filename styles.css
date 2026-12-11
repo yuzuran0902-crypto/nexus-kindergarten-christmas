@@ -266,3 +266,8 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
   height: clamp(60px, 16vw, 98px);
   aspect-ratio: 480 / 520;
 }
+
+.character-layer .illustrated-standee[data-character="ham"] {
+  width: min(37.5vw, 347px);
+}
+.workday-portraits .illustrated-standee[data-character="ham"] { aspect-ratio: 360 / 416; }

@@ -582,7 +582,7 @@ export function playMatch(state,match,call){
   else if(call==="teaver"&&match.turn===1)match.log.push(say("narrator","ティーバーちゃんが右へ走り出した味方の一歩先にパスを通した。相手が追いつく前に、味方の足元へ届く。"));
   else if(call==="ham"&&!defending)match.log.push(say("narrator","ハムくんが肩を入れた。相手が回り込む前に、ボールを味方へ転がした。"));
   else match.log.push(say("narrator",lines[call]));
-  if(call==="teaver")match.log[0].portrait={id:"teaver",expression:success?"confident":"normal"};
+  if(call==="teaver"||call==="ham")match.log[0].portrait={id:call,expression:success?"confident":"normal"};
   if(call==="katana"&&result.specificSuccess)match.log[0].portrait={id:"katana",expression:success?"happy":"normal"};
   record(state,"match","call-"+match.turn,"試合中の指示",{"観察力":fit?2:1});
   if(success&&defending)match.log.push(say("narrator","ゴール前で止めた。相手に得点は入らない。"));
@@ -596,7 +596,7 @@ export function playMatch(state,match,call){
     match.phase="pants";
     const side=match.team.includes("ham")?"":"相手チームの";
     match.log.push({...say("narrator",side+"ハムくんがゴール前のボールに足を伸ばした。太ももの縫い目がパァンと鳴った。"),se:"burst",portrait:{id:"teaver",expression:"surprised"}},
-      say("ham","……座ってるほうが、目立たないかな。"));
+      say("ham","……座ってるほうが、目立たないかな。","surprised"));
   }else if(match.turn===4){
     match.phase="result";
     if(!match.changed)match.log.push(say("narrator","試合後、ハムくんはたかお先生に替えのズボンをもらって着替えた。"));

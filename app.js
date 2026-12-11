@@ -59,7 +59,7 @@ function openNewGame(hasSave){
   input.focus();
 }
 
-const illustratedChildren=["okuba","obenjo","katana","teaver"];
+const illustratedChildren=["okuba","obenjo","katana","teaver","ham"];
 
 function screenArtwork(key,fallback){
   const art=assets.artwork?.[key]?.path?assets.artwork[key]:assets.artwork?.[fallback];
@@ -201,7 +201,11 @@ function resolveNodeText(node){
       if(state.flags.performance==="quiz")return "前田くんが客席に向かって手を上げた。";
       return "全員で歌い終わり、前田くんがマイクを下ろした。ティーバーちゃんのところだけ二番が始まった。";
     }
-    if(node.dynamic==="ham"&&state.flags.hamWork&&state.burden.ham>=14)return `「${state.flags.hamWork}」のときから、ずっと何か持ってるよ。`;
+    if(node.dynamic==="ham"&&state.burden.ham>=14){
+      return state.flags.hamWork
+        ?`「${state.flags.hamWork}」のときから、ずっと何か持ってるよ！ ぼくだって休みたいんだよ！`
+        :"お皿も台も袋も、なんで全部ぼくなの！";
+    }
     if(node.dynamic==="akane"&&state.flags.akaneWork&&state.burden.akane>=12)return `「${state.flags.akaneWork}」もぼくがやったよ。今くらい座って見ていい？`;
     if(node.dynamic==="dispute"){
       const pending=state.shifts?.decorate?.result?.pending.some(i=>i.kind==="tease");
@@ -355,6 +359,7 @@ function renderNode(){
     const idOf=character=>typeof character==="string"?character:character.id;
     const standing=chars.find(character=>idOf(character)===id);
     const portrait={id,expression:node.expression??standing?.expression??"normal",
+      expressionAtBurden:node.expressionAtBurden??standing?.expressionAtBurden,
       anonymous:node.anonymousSpeaker||standing?.anonymous};
     visibleChars=standing
       ?chars.map(character=>idOf(character)===id?portrait:character)
@@ -373,13 +378,15 @@ function renderNode(){
 function backgroundHTML(name){const entry=Object.values(assets.backgrounds||{}).find(x=>x.label===name);return `<div class="bg-placeholder"><div><div class="bg-label">${esc(name)}</div></div>${entry?.path?`<img src="${esc(entry.path)}" alt="${esc(name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">`:""}</div>`}
 function characterHTML(character){
   const descriptor=typeof character==="string"?{id:character}:character;
-  const {id,expression="normal",anonymous=false}=descriptor;
+  const {id,expressionAtBurden,anonymous=false}=descriptor;
+  const expression=expressionAtBurden&&(state?.burden?.[id]??0)>=expressionAtBurden.minimum
+    ?expressionAtBurden.expression:descriptor.expression??"normal";
   const ch=CHARACTERS[id]||{name:id,face:"◇"};
   const displayName=anonymous?"？":ch.name;
   const registered=assets.characters?.[id]||{};
   const entry=registered[expression]||registered.normal;
-  const labels={normal:"ふつう",happy:"喜び",frustrated:"悔しい",angry:id==="okuba"?"激怒":"怒り",
-    surprised:"驚き",sorry:"申し訳ない",confident:"自信満々",laughing:"爆笑",laugh:"爆笑",excited:"わくわく",blank:"ぽかん",confused:"困惑",awkward:"苦笑い"};
+  const labels={normal:"ふつう",happy:"喜び",frustrated:"悔しい",angry:["okuba","ham"].includes(id)?"激怒":"怒り",
+    surprised:"驚き",sorry:"申し訳ない",confident:"自信満々",laughing:"爆笑",laugh:"爆笑",excited:"わくわく",blank:"ぽかん",confused:"困惑",awkward:"苦笑い",eating:"食事中",crying:"大泣き"};
   if(illustratedChildren.includes(id)&&entry)return `<div class="standee illustrated-standee" data-character="${esc(id)}" data-expression="${esc(expression)}">
     <img class="character-sprite" src="${esc(entry)}" alt="${esc(displayName)}（${esc(labels[expression]??labels.normal)}）" onerror="this.remove()">
     <span class="face">${ch.face}</span><b>${esc(displayName)}</b></div>`;

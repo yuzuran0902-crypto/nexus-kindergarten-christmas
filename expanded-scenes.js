@@ -1234,6 +1234,23 @@ export function buildScenario(baseScenes){
     for(const id of ids)merged[id]={...merged[id],expression};
   }
   merged.start_class_08={...merged.start_class_08,chars:["breaker",{id:"katana",expression:"blank"},"children"]};
+  const hamExpressions={
+    surprised:["fight_06"],
+    confident:["calpis_ham","work_makeup_09"]
+  };
+  for(const [expression,ids] of Object.entries(hamExpressions)){
+    for(const id of ids)merged[id]={...merged[id],expression};
+  }
+  for(const id of ["steak_05","steak_06","steak_07"]){
+    merged[id]={...merged[id],chars:["hustler",{id:"ham",expression:"eating"},"breaker"]};
+  }
+  merged.steak_08={...merged.steak_08,chars:["hustler","ham","breaker"]};
+  merged.fight_06b={...merged.fight_06b,expressionAtBurden:{minimum:14,expression:"angry"}};
+  merged.fight_again_noise={...merged.fight_again_noise,
+    chars:["obenjo","okuba",{id:"ham",expressionAtBurden:{minimum:14,expression:"crying"}}],
+    variants:[{minBurden:{id:"ham",value:14},
+      text:"おべんじょちゃんが言い返した。ハムくんは涙声で「まだ話してるよ」と言ったが、その声もかき消された。"}]
+  };
   merged.steak_09={...merged.steak_09,chars:["hustler","breaker",{id:"teaver",expression:"surprised"}]};
   merged.work_makeup_12={...merged.work_makeup_12,chars:["okuba","volde","teaver"]};
   merged.calpis_later={...merged.calpis_later,chars:["breaker",{id:"obenjo",expression:"sorry"},"okuba"]};

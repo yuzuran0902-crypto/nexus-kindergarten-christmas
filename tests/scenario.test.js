@@ -291,3 +291,13 @@ test("カタナちゃんは聞いている場面と理解できなかった場�
     assert.equal(scenario[id].expression,expression);
   }
 });
+
+test("ハムくんの食事差分と、クリスマス会で負担が重なったときの表情が設定されている",()=>{
+  assert.deepEqual(scenario.steak_07.chars.find(character=>character.id==="ham"),{id:"ham",expression:"eating"});
+  assert.equal(scenario.fight_06.expression,"surprised");
+  assert.equal(scenario.fight_06b.speaker,"ham");
+  assert.deepEqual(scenario.fight_06b.expressionAtBurden,{minimum:14,expression:"angry"});
+  assert.deepEqual(scenario.fight_again_noise.chars.find(character=>character.id==="ham").expressionAtBurden,
+    {minimum:14,expression:"crying"});
+  assert.deepEqual(Object.entries(scenario).filter(([,node])=>node.speaker==="ham"&&node.expressionAtBurden?.expression==="angry").map(([id])=>id),["fight_06b"]);
+});
