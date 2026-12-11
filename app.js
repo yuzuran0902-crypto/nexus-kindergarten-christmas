@@ -140,11 +140,18 @@ function openRoster(selected){
   const dialog=document.createElement("dialog");
   dialog.id="roster-dialog";
   dialog.className="modal roster-dialog";
-  dialog.innerHTML=`<header><h2>年中組の名簿</h2><button type="button" class="btn" autofocus>閉じる</button></header>
-    <div class="roster-list">${Object.entries(ROSTER).map(([id,[character,strength,weakness,note,behavior]],index)=>`<article class="roster-card" data-roster-id="${id}">
-    <div class="roster-photo" style="--position:${index*100/7}%"><img src="./assets/middle-children.png" alt="" onerror="this.hidden=true"></div>
-    <div><h3>${esc(CHARACTERS[id].name)}</h3><p>${esc(character)}</p><p>得意　${esc(strength)} ／ 苦手　${esc(weakness)}</p>
-    <p><strong>ブレーカー先生のメモ</strong>　${esc(note)}</p><p><strong>ゲーム中の行動</strong>　${esc(behavior)}</p></div></article>`).join("")}</div>
+  dialog.setAttribute("aria-labelledby","roster-heading");
+  dialog.innerHTML=`<header><h2 id="roster-heading">年中組の名簿</h2><button type="button" class="btn" autofocus>閉じる</button></header>
+    <div class="roster-list">${Object.entries(ROSTER).map(([id,[character,strength,weakness,note,behavior]])=>{
+      const child=CHARACTERS[id];
+      const portrait=assets.characters?.[id]?.normal;
+      return `<article class="roster-card" data-roster-id="${id}">
+        <div class="roster-photo" aria-hidden="true">
+          ${portrait?`<img src="${esc(portrait)}" alt="" onerror="this.hidden=true">`:""}<span>${child.face}</span>
+        </div>
+        <div><h3>${esc(child.name)}</h3><p>${esc(character)}</p><p>得意　${esc(strength)} ／ 苦手　${esc(weakness)}</p>
+        <p><strong>ブレーカー先生のメモ</strong>　${esc(note)}</p><p><strong>ゲーム中の行動</strong>　${esc(behavior)}</p></div></article>`;
+    }).join("")}</div>
     <p>${esc(ROSTER_FOOT)}　— ブレーカー先生</p>`;
   app.append(dialog);
   dialog.querySelector("button").onclick=()=>dialog.close();
@@ -360,18 +367,20 @@ function renderNode(){
   if(state.backlog.length>500)state.backlog.shift();
   updateHud();setSceneAudio(node);
   stage.classList.toggle("shake",firstVisit&&!!node.shake&&!settings.reducedMotion);if(firstVisit&&node.shake)setTimeout(()=>stage.classList.remove("shake"),600);if(firstVisit&&node.se)playSE(node.se);
-  const chars=node.chars||state.currentChars||[];state.currentChars=chars;
+  const cast=node.chars||state.currentChars||[];
+  state.currentChars=cast;
+  const idOf=character=>typeof character==="string"?character:character.id;
+  const chars=cast.filter(character=>idOf(character)!=="children");
   let visibleChars=chars;
   if(illustratedChildren.includes(node.speaker)){
     const id=node.speaker;
-    const idOf=character=>typeof character==="string"?character:character.id;
     const standing=chars.find(character=>idOf(character)===id);
     const portrait={id,expression:node.expression??standing?.expression??"normal",
       expressionAtBurden:node.expressionAtBurden??standing?.expressionAtBurden,
       anonymous:node.anonymousSpeaker||standing?.anonymous};
     visibleChars=standing
       ?chars.map(character=>idOf(character)===id?portrait:character)
-      :[portrait,...chars.filter(character=>idOf(character)!=="children").slice(0,2)];
+      :[portrait,...chars.slice(0,2)];
   }
   const choosing=Boolean(node.choices)&&cursor===pages.length-1;
   stage.onchange=null;
@@ -407,8 +416,10 @@ function dialogueHTML(s,node){
   return `<div class="dialogue-shell">${s.name?`<div class="nameplate">${esc(s.name)}</div>`:""}
     <div class="dialogue ${node.thought?"thought":""}">
       <span class="dialogue-text${node.letterText?" letter-excerpt":""}"></span>
-      <button type="button" class="dialogue-review-btn" ${previousDialogue().length?"":"disabled"}>← 前のセリフ</button>
-      <span class="advance-hint">クリック / Enter</span>
+      <div class="dialogue-controls">
+        <button type="button" class="dialogue-review-btn" ${previousDialogue().length?"":"disabled"}>← 前のセリフ</button>
+        <span class="advance-hint">クリック / Enter</span>
+      </div>
     </div></div>`;
 }
 function choicesHTML(node,context){return `<div class="choices" role="group" aria-label="選択肢">${context?`<p class="choice-context">${esc(context)}</p>`:""}${node.choices.map((x,i)=>`<button class="choice" data-id="${x.id}"><small>${i+1}</small>　${esc(x.label)}</button>`).join("")}</div>`}

@@ -164,8 +164,8 @@ export const EXPANDED_SCENES={
 
   ...sequence("c1_hall_questions",[
     line("narrator","教室へ向かっていると、廊下の角から園児が二人のぞき込んできた。"),
-    line("volde","彼女いるの〜？",{anonymousSpeaker:true}),
-    line("obenjo","好きな味噌は〜？",{anonymousSpeaker:true}),
+    line("volde","彼女いるの〜？",{anonymousSpeaker:true,chars:[{id:"volde",anonymous:true}]}),
+    line("obenjo","好きな味噌は〜？",{anonymousSpeaker:true,chars:[{id:"obenjo",anonymous:true}]}),
     line("player","えっと、どっちから答えたらいい？"),
     line("narrator","二人は顔を見合わせて笑うと、先に教室へ駆けていった。",{chars:[]})
   ],"tr_to_classroom",{bg:"幼稚園の廊下",chars:[{id:"volde",anonymous:true},{id:"obenjo",anonymous:true}],hideProblemPanel:true}),
