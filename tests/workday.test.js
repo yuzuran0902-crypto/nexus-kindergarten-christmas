@@ -4,7 +4,7 @@ import {createState, CHILDREN} from "../engine.js";
 import {SCENES} from "../game-data.js";
 import {buildScenario} from "../expanded-scenes.js";
 import {contactFamilies,openShift,setJob,startShift,shiftOptions,advanceShift,openMatch,playMatch,handlePants,
-  ROSTER,FINAL_CHOICES,openFinalResponse,respondFinal,dialoguePages,staffConversation,matchField,matchPlayLabel} from "../workday.js";
+  ROSTER,SHIFT,FINAL_CHOICES,openFinalResponse,respondFinal,dialoguePages,staffConversation,matchField,matchPlayLabel} from "../workday.js";
 
 const game=buildScenario(SCENES);
 const progress=(shift,id)=>shift.jobs.find(job=>job.id===id).count;
@@ -48,7 +48,7 @@ test("巨大な星を舞台に回すと星係が再開し、同じ時間に箱�
   assign(shift,{stars:"obenjo",rings:"hustler",stage:"volde",boxes:"okuba"});
   assert.equal(setJob(shift,"boxes","helper","obenjo"),false);
   assert.ok(startShift(state,shift));
-  assert.equal(shift.left,6);
+  assert.equal(shift.left,5);
   assert.ok(shiftOptions(state,shift).some(option=>option.key==="reuse:obenjo:stars"));
   const before=progress(shift,"boxes");
   assert.ok(advanceShift(state,shift,"reuse:obenjo:stars"));
@@ -263,12 +263,15 @@ test("白一色を選ぶと点灯確認を切り上げ、出し物に時間を�
 test("作業時間の変更は旧版の途中セーブにも一度だけ足され、完了済みの結果は開き直さない",()=>{
   const state=createState(2);
   const craft=openShift(state,"craft");
-  assert.equal(craft.left,7);
-  assert.equal(openShift(state,"decorate").left,5);
+  assert.equal(craft.left,6);
+  assert.equal(openShift(state,"decorate").left,6);
+  assert.equal(craft.left*SHIFT.craft.stepMinutes,60);
+  assert.equal(openShift(state,"decorate").left*SHIFT.decorate.stepMinutes,60);
   assert.equal(openShift(state,"party").left,4);
+  delete craft.turnLimit;
   Object.assign(craft,{turn:3,left:2,phase:"work"});
-  assert.equal(openShift(state,"craft").left,4);
-  assert.equal(openShift(state,"craft").left,4);
+  assert.equal(openShift(state,"craft").left,3);
+  assert.equal(openShift(state,"craft").left,3);
   Object.assign(craft,{turn:5,left:0,phase:"result"});
   assert.equal(openShift(state,"craft").left,0);
 });

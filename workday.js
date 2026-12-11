@@ -5,15 +5,15 @@ import {STRENGTHS} from "./management-data.js";
 const task=(id,title,target,skill,lead=null)=>({id,title,target,skill,lead});
 const credit={craft:24,decorate:24,party:32};
 export const SHIFT={
-  craft:{title:"クリスマス工作",minutes:7,jobs:[
+  craft:{title:"クリスマス工作",minutes:60,stepMinutes:10,jobs:[
     task("stars","窓の星",8,"make"),task("rings","輪飾り",2,"make"),
     task("stage","舞台の大飾り",1,"creative"),task("boxes","材料を机に届ける",2,"carry")
   ]},
-  decorate:{title:"会場の飾り付け",minutes:5,jobs:[
+  decorate:{title:"会場の飾り付け",minutes:60,stepMinutes:10,jobs:[
     task("wall","入口に星と輪飾りをつける",8,"make"),task("lights","LEDの試験点灯",3,"tech","hustler"),
     task("hang","舞台と客席に飾りを運ぶ",3,"carry")
   ]},
-  party:{title:"開演までの最終準備",minutes:4,jobs:[
+  party:{title:"開演までの最終準備",minutes:4,stepMinutes:1,jobs:[
     task("kitchen","調理台とボウルを用意",3,"cook","okuba"),
     task("lights","たかお先生とLEDを最終確認",4,"tech","hustler"),
     task("gift","プレゼント台と客席を準備",3,"plan","akane"),
@@ -56,10 +56,14 @@ export function contactFamilies(state,children){
 
 export function openShift(state,id){
   const shifts=state.shifts??={};
-  const {minutes,jobs}=SHIFT[id];
+  const {minutes,stepMinutes,jobs}=SHIFT[id];
+  const turnLimit=minutes/stepMinutes;
   if(shifts[id]){
     const shift=shifts[id];
-    if(shift.phase!=="result"&&shift.left+shift.turn<minutes)shift.left=minutes-shift.turn;
+    if(shift.phase!=="result"&&shift.turnLimit!==turnLimit){
+      shift.left=Math.max(1,turnLimit-shift.turn);
+      shift.turnLimit=turnLimit;
+    }
     return shift;
   }
   const craft=shifts.craft;
@@ -73,7 +77,7 @@ export function openShift(state,id){
     show:planReady+(decor?.result&&byId(decor,"hang").count===3?1:0)
   }:id==="decorate"&&state.flags.starStencil?{wall:Math.min(1,available)}:{};
   const salt=Object.keys(SHIFT).indexOf(id)+1;
-  return shifts[id]={id,phase:"assign",turn:0,left:minutes,jobs:jobs.map(j=>({
+  return shifts[id]={id,phase:"assign",turn:0,left:turnLimit,turnLimit,jobs:jobs.map(j=>({
     ...j,owner:j.lead??(id==="party"?j.id==="show"?"teaver":j.id==="gift"?"akane":"":""),helper:"",count:carry[j.id]??0
   })),available,rings,layout:"広げる",priority:jobs[0].id,issues:{},incidents:[],used:{},
     setback:decor?.result?.pending.some(i=>i.kind==="tease")?"入口の飾りの言い合い":null,
@@ -285,8 +289,8 @@ const PAIR_REPLIES={
 };
 
 const waiting={
-  craft:["時計を進めて、折り始めた分を待つ","のりのふたが閉まる音の隣で、はさみの音だけが続いている。"],
-  decorate:["取り付け中の飾りをそのまま進める","時計の針が進むあいだ、脚立のそばで子どもたちの声がした。"],
+  craft:["今の担当のまま、工作を10分進める","のりのふたが閉まる音の隣で、はさみの音だけが続いている。"],
+  decorate:["貼り始めた場所から、飾り付けを10分進める","時計の針が進むあいだ、脚立のそばで子どもたちの声がした。"],
   party:["今の順番で開演まで一分進める","時計が一目盛り進んだ。会場の扉の向こうで人の声がする。"]
 };
 const priorities={

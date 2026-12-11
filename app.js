@@ -461,17 +461,20 @@ function renderWorkday(node){
       <section aria-live="polite">${list(finalRound.log)}</section>`;
       body+=finalRound.left?`<div class="workday-controls">${Object.entries(FINAL_CHOICES).filter(([id])=>!finalRound.used.includes(id)).map(([id,label])=>button(label,"final:"+id)).join("")}</div>`:button("サンタさんに任せる","next");
     }else if(shift){
-      heading=SHIFT[shift.id].title;
+      const {title,minutes,stepMinutes}=SHIFT[shift.id];
+      heading=title;
       const roster=(role,job)=>`<label>${role==="owner"?"担当":"補助"} <select data-job="${job.id}" data-role="${role}">
         <option value="">${role==="owner"?"園児を選ぶ":"なし"}</option>
         ${children.map(id=>`<option value="${id}" ${job[role]===id?"selected":""} ${job[role]!==id&&shift.jobs.some(j=>j.owner===id||j.helper===id)?"disabled":""}>${name(id)}</option>`).join("")}</select></label>`;
-      body=`<p><strong>残り ${shift.left} 分</strong>　${shift.jobs.filter(j=>j.count>=j.target).length} / ${shift.jobs.length} 作業完了</p>`;
+      body=`<p><strong>園内時間　残り ${shift.left*stepMinutes} 分</strong> / ${minutes} 分　${shift.jobs.filter(j=>j.count>=j.target).length} / ${shift.jobs.length} 作業完了</p>`;
       if(shift.id==="decorate")body+=`<p>使える星 ${shift.available} 個 ／ 輪飾り ${shift.rings} 本</p>`;
       body+=`<p>${shift.id==="craft"?"窓と舞台に使う飾りを用意。時間切れか全作業の完了で終了。":shift.id==="decorate"?"昨日の飾りを取り付け、LEDを確認。時間切れか全作業の完了で終了。":"開演までに残った準備を処理。時間切れか全作業の完了で終了。"}</p>`;
       if(shift.setback)body+=`<p>持ち越し　${esc(shift.setback)}</p>`;
       if(shift.id==="party"&&state.flags.starMount&&shift.jobs.find(j=>j.id==="lights").count<4)body+="<p>持ち越し　巨大な星の照明。配線を増やしたため、照明を優先して合図を合わせる必要があります。</p>";
       if(shift.phase==="assign"){
-        body+="<p>得意な園児を担当に。作業開始から時計が進みます。</p>";
+        body+=stepMinutes>1
+          ?`<p>担当を決めている間は時間が進みません。作業開始で最初の ${stepMinutes} 分が進みます。</p>`
+          :"<p>担当を決めている間は時間が進みません。</p>";
         if(shift.id==="craft")body+="<p>星は形をそろえる作業。輪飾りは同じ手順の繰り返し。舞台の飾りは自由に作れます。</p>";
         if(shift.id==="decorate")body+="<p>LED担当はハスラーくんとたかお先生。最初に優先する作業を選べます。</p>";
         body+=`<details><summary>園児たちの得意なこと</summary><ul>${children.map(id=>`<li><strong>${name(id)}</strong>　${skillHint[id]}</li>`).join("")}</ul></details>`;
@@ -493,7 +496,7 @@ function renderWorkday(node){
             <p>残った困りごと　${esc(shift.result.pending.map(i=>name(i.id)).join("、")||"なし")}</p>
             <p>主な事件　${esc(shift.incidents.join(" ／ ")||"なし")}</p>`+button("物語を進める","next");
         }else{
-          body+="<p>一回対応すると全員の作業が進みます。</p>";
+          body+=`<p>あと ${shift.left} 回行動できます。1回につき園内時間が ${stepMinutes} 分進み、その間も全員が作業します。</p>`;
           if(shift.id==="decorate"&&!shift.senior)body+="<p>年長組へのお願いは一度だけ。助けてもらっても、指示の受け取り方までは変わりません。</p>";
           const options=shiftOptions(state,shift);
           const targets=[...new Set(options.map(o=>o.child).filter(Boolean))];
