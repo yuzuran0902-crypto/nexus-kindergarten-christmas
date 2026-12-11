@@ -452,3 +452,14 @@ test("LEDが完成したときだけ、たかお先生との成功とハスラ�
   assert.ok(shift.log.some(line=>line.speaker==="hustler"&&line.expression==="happy"));
   assert.equal(progress(shift,"lights"),3);
 });
+
+test("あかねくんの試合終了時の喜び顔は勝利時に表示される",()=>{
+  for(const goals of [0,2]){
+    const state=createState(42),match=openMatch(state);
+    Object.assign(match,{phase:"play",turn:3,pants:"teacher",changed:true,score:[goals,1]});
+    match.rolls["kick:3"]={success:false,specificSuccess:true};
+    match.rolls["counter:3"]={success:false,specificSuccess:true};
+    assert.ok(playMatch(state,match,"teaver"));
+    assert.equal(match.log.some(line=>line.speaker==="akane"&&line.expression==="happy"),goals===2);
+  }
+});

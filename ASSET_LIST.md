@@ -26,7 +26,7 @@
 
 ## キャラクター（推奨1600×2400、2:3、透過必須）
 
-保存先はすべて `dist/assets/characters/{素材ID}/`。奥歯くん（320×512）、おべんじょちゃん（448×512）、カタナちゃん・ティーバーちゃん・ぼるでちゃん・ハスラーくん（480×520）、ハムくん（360×416）は透過PNGを登録済み。他の園児の通常画像は `normal.webp` を使用します。
+保存先はすべて `dist/assets/characters/{素材ID}/`。奥歯くん（320×512）、おべんじょちゃん（448×512）、カタナちゃん・ティーバーちゃん・ぼるでちゃん・ハスラーくん・あかねくん（480×520）、ハムくん（360×416）は透過PNGを登録済み。他の園児の通常画像は `normal.webp` を使用します。
 
 | 素材ID | キャラクター | 表情・ポーズ（正確なファイル名） | 主な使用イベント | 優先度 |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@
 | ham | ハムくん | `hamu_normal.png`, `hamu_eating.png`, `hamu_surprised.png`, `hamu_angry.png`, `hamu_confident.png`, `hamu_crying.png` | カルピス、スポーツ、大喧嘩 | 高 |
 | volde | ぼるでちゃん | `bolde_normal.png`, `bolde_happy.png`, `bolde_thinking.png`, `bolde_angry.png`, `bolde_mocking.png`, `bolde_embarrassed.png` | 工作、飾り付け、スポーツ、大喧嘩 | 高 |
 | hustler | ハスラーくん | `hustler_normal.png`, `hustler_happy.png`, `hustler_thinking.png`, `hustler_angry.png`, `hustler_mocking.png`, `hustler_delighted.png` | ステーキ、LED | 中 |
-| akane | あかねくん | `normal.webp`, `happy.webp`, `speaking_up.webp` | スポーツ、プレゼント、大喧嘩 | 高 |
+| akane | あかねくん | `akane_normal.png`, `akane_happy.png`, `akane_thinking.png`, `akane_angry.png`, `akane_confident.png`, `akane_awkward.png` | スポーツ、プレゼント、大喧嘩 | 高 |
 | toshi | としくん | `normal.webp`, `advising.webp` | DAY2飾り付け | 中 |
 | maeda | 前田くん | `normal.webp`, `smile.webp` | DAY2飾り付け | 中 |
 | chigero | 血反吐ちゃん | `normal.webp`, `mediating.webp` | DAY2飾り付け | 中 |

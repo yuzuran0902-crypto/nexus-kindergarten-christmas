@@ -1252,6 +1252,18 @@ export function buildScenario(baseScenes){
   for(const [expression,ids] of Object.entries(hustlerExpressions)){
     for(const id of ids)merged[id]={...merged[id],expression};
   }
+  const akaneExpressions={
+    happy:["start_class_23","work_sports_intro_01","work_sports_intro_02"],
+    thinking:["work_party_intro_03"],
+    confident:["work_cake_plan_03","work_cake_finish_05","gift_02","party_04"]
+  };
+  for(const [expression,ids] of Object.entries(akaneExpressions)){
+    for(const id of ids)merged[id]={...merged[id],expression};
+  }
+  merged.work_letters_06={...merged.work_letters_06,chars:[
+    {id:"akane",expression:"awkward"},"katana","obenjo"
+  ]};
+  merged.fight_07b={...merged.fight_07b,expressionAtBurden:{minimum:12,expression:"angry"}};
   const hamExpressions={
     surprised:["fight_06"],
     confident:["calpis_ham","work_makeup_09"]

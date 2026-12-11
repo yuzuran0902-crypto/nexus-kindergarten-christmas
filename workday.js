@@ -292,7 +292,7 @@ export function startShift(state,shift){
     shift.log.push(say("volde","カタナちゃん、背が低いね〜〜。","mocking"),say("volde","あれ、カタナちゃんどこいった〜？ 見えな〜い。","mocking"),say("katana","ここにいるよ。下のリボンはこっちから届くし。","angry"));
     shift.log.push(say("narrator",shift.layout==="集める"?"担当の子が入口の真ん中に飾りを集め始めた。":"担当の子が入口の左右に飾りを分け始めた。"));
     if(state.flags.starReuse)shift.log.push(say("narrator","昨日の巨大な星が舞台袖につかえた。横にしても先っぽが出る。"));
-    if(shift.rings>0&&!state.flags.starReuse)shift.log.push(say("akane","昨日の輪飾り、残ってたんだ。入口から見えるといいね。"));
+    if(shift.rings>0&&!state.flags.starReuse)shift.log.push(say("akane","昨日の輪飾り、残ってたんだ。入口から見えるといいね。","thinking"));
     if(state.flags.starStencil)shift.log.push(say("obenjo","型で切った分、もう一枚貼っていい？ 窓に入る大きさだよ！"));
     if(state.flags.yamakenStars)shift.log.push(say("yamaken","昨日預かったのは折りかけの箱にあるよ。入口には、先にできている星を持っていこう。"));
   }
@@ -510,7 +510,8 @@ export function advanceShift(state,shift,key){
     shift.priority=a;job.boost=1;
     const [,request,reply]=priorities[a];
     const expression=job.owner==="hustler"&&job.id==="lights"||job.owner==="volde"&&shift.id==="decorate"?"thinking":"normal";
-    shift.log.push(say("player",request),say(job.owner,reply,expression));
+    shift.log.push(say("player",request),say(job.owner,reply,
+      job.owner==="akane"&&job.id==="gift"?"confident":expression));
   }else if(action==="delegate"){
     const job=byId(shift,a);
     job.released="staff";
@@ -596,6 +597,7 @@ export function playMatch(state,match,call){
   else match.log.push(say("narrator",lines[call]));
   if(call==="teaver"||call==="ham")match.log[0].portrait={id:call,expression:success?"confident":"normal"};
   if(call==="volde")match.log[0].portrait={id:"volde",expression:success?"thinking":"angry"};
+  if(call==="akane")match.log[0].portrait={id:"akane",expression:success?"happy":"normal"};
   if(call==="katana"&&result.specificSuccess)match.log[0].portrait={id:"katana",expression:success?"happy":"normal"};
   record(state,"match","call-"+match.turn,"試合中の指示",{"観察力":fit?2:1});
   if(success&&defending)match.log.push(say("narrator","ゴール前で止めた。相手に得点は入らない。"));
@@ -612,6 +614,9 @@ export function playMatch(state,match,call){
       say("ham","……座ってるほうが、目立たないかな。","surprised"));
   }else if(match.turn===4){
     match.phase="result";
+    if(match.score[0]>match.score[1]){
+      match.log.push(say("akane","やった！ 四回とも最後までできたね！","happy"));
+    }
     if(!match.changed)match.log.push(say("narrator","試合後、ハムくんはたかお先生に替えのズボンをもらって着替えた。"));
     applyEffects(state,{progress:match.score[0]});
   }
@@ -718,7 +723,7 @@ export function handlePants(state,match,action){
   match.pants=action;match.changed=action!=="after";match.phase="play";
   const id=action==="akane"?"akane":"takao";
   match.log=[action==="after"?say("ham","じゃあ終わるまでここ座ってるね。"):
-    say(id,action==="teacher"?"替えがあったよ〜。教室で着替えておいで。":"替えがあったよ！ 教室で着替えておいで。")];
+    say(id,action==="teacher"?"替えがあったよ〜。教室で着替えておいで。":"替えがあったよ！ 教室で着替えておいで。",action==="akane"?"awkward":"normal")];
   if(match.changed)match.log.push(say("narrator","ハムくんはズボンをはき替えて戻ってきた。"));
   if(action==="akane"){
     match.log.push(say("narrator",match.team.includes("akane")?"探していたあかねくんが戻るまで、味方の守備に一人分の穴ができた。":"あかねくんは笛を前田くんに預けた。前田くんが笛を吹くと、まだ休憩なのに全員が走り出した。"));

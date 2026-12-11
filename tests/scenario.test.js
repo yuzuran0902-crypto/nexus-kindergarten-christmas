@@ -317,3 +317,15 @@ test("ハスラーくんは食事の喜びから伝票への困惑を経て怒�
   assert.equal(scenario.steak_react_05.expression,"angry");
   assert.equal(scenario.fight_led_hustler.expression,"thinking");
 });
+
+test("あかねくんの激怒はクリスマス会で負担が重なったときに限られる",()=>{
+  for(const [id,expression] of [["work_sports_intro_01","happy"],["work_party_intro_03","thinking"],["party_04","confident"]]){
+    assert.equal(scenario[id].speaker,"akane");
+    assert.equal(scenario[id].expression,expression);
+  }
+  assert.deepEqual(scenario.work_letters_06.chars.find(character=>character.id==="akane"),{id:"akane",expression:"awkward"});
+  assert.equal(scenario.fight_07b.speaker,"akane");
+  assert.deepEqual(scenario.fight_07b.expressionAtBurden,{minimum:12,expression:"angry"});
+  assert.deepEqual(Object.entries(scenario).filter(([,node])=>node.speaker==="akane"&&
+    (node.expression==="angry"||node.expressionAtBurden?.expression==="angry")).map(([id])=>id),["fight_07b"]);
+});

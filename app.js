@@ -59,7 +59,7 @@ function openNewGame(hasSave){
   input.focus();
 }
 
-const illustratedChildren=["okuba","obenjo","katana","teaver","ham","volde","hustler"];
+const illustratedChildren=["okuba","obenjo","katana","teaver","ham","volde","hustler","akane"];
 
 function screenArtwork(key,fallback){
   const art=assets.artwork?.[key]?.path?assets.artwork[key]:assets.artwork?.[fallback];
@@ -206,7 +206,11 @@ function resolveNodeText(node){
         ?`「${state.flags.hamWork}」のときから、ずっと何か持ってるよ！ ぼくだって休みたいんだよ！`
         :"お皿も台も袋も、なんで全部ぼくなの！";
     }
-    if(node.dynamic==="akane"&&state.flags.akaneWork&&state.burden.akane>=12)return `「${state.flags.akaneWork}」もぼくがやったよ。今くらい座って見ていい？`;
+    if(node.dynamic==="akane"&&state.burden.akane>=12){
+      return state.flags.akaneWork
+        ?`「${state.flags.akaneWork}」もぼくがやったよ！ ぼくだって座って見たいんだよ！`
+        :"ぼくだって、みんなと一緒に座って見たかったんだよ！";
+    }
     if(node.dynamic==="dispute"){
       const pending=state.shifts?.decorate?.result?.pending.some(i=>i.kind==="tease");
       return pending?"星のときも勝手に並びを変えたじゃんか！ 今度はケーキまで変えるのかよ！":"聞いてよ！ ぼく抜きで直そうとしないで！";
@@ -385,7 +389,7 @@ function characterHTML(character){
   const displayName=anonymous?"？":ch.name;
   const registered=assets.characters?.[id]||{};
   const entry=registered[expression]||registered.normal;
-  const labels={normal:"ふつう",happy:"喜び",frustrated:"悔しい",angry:["okuba","ham","volde"].includes(id)?"激怒":"怒り",
+  const labels={normal:"ふつう",happy:"喜び",frustrated:"悔しい",angry:["okuba","ham","volde","akane"].includes(id)?"激怒":"怒り",
     surprised:"驚き",sorry:"申し訳ない",confident:"自信満々",laughing:"爆笑",laugh:"爆笑",excited:"わくわく",blank:"ぽかん",confused:"困惑",awkward:"苦笑い",eating:"食事中",crying:"大泣き",thinking:"思考中",mocking:"冷笑",embarrassed:"照れ",delighted:"ご満悦"};
   if(illustratedChildren.includes(id)&&entry)return `<div class="standee illustrated-standee" data-character="${esc(id)}" data-expression="${esc(expression)}">
     <img class="character-sprite" src="${esc(entry)}" alt="${esc(displayName)}（${esc(labels[expression]??labels.normal)}）" onerror="this.remove()">
