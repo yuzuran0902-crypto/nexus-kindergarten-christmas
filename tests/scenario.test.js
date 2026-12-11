@@ -46,6 +46,17 @@ test("サンタの説教は省略せず七つの意味単位に分割されて�
   assert.match(speech.join(""),/ふぉっふぉっふぉ/);
 });
 
+test("サンタの演説のあとに静かな間を取り、戸が開いてから西田先生が登場する",()=>{
+  assert.equal(scenario.santa_words_07.next,"santa_pause");
+  assert.equal(scenario.santa_pause.bgm,null);
+  assert.equal(scenario.santa_pause.ambient,null);
+  assert.equal(scenario.santa_pause.next,"santa_pause_room");
+  assert.equal(scenario.santa_pause_room.next,"nishida_door");
+  assert.match(scenario.nishida_door.text,/ガチャリ。会場の戸が開いた。/);
+  assert.equal(scenario.nishida_door.next,"nishida_santa_entrance");
+  assert.deepEqual(scenario.nishida_santa_entrance.chars,["nishida"]);
+});
+
 test("二人が気持ちを伝えた後も口論が続き、主人公の制止を経てサンタが話す",()=>{
   const expected=[
     "fight_06","fight_06b","fight_07","fight_07b","fight_again_pause","fight_again_obenjo",
