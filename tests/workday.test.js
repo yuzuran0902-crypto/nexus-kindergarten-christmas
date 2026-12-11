@@ -50,6 +50,7 @@ test("巨大な星を舞台に回すと星係が再開し、同じ時間に箱�
   assert.ok(startShift(state,shift));
   assert.equal(shift.left,5);
   assert.ok(shiftOptions(state,shift).some(option=>option.key==="reuse:obenjo:stars"));
+  assert.ok(shift.log.some(line=>line.speaker==="obenjo"&&line.expression==="confident"&&line.text.includes("八個分")));
   const before=progress(shift,"boxes");
   assert.ok(advanceShift(state,shift,"reuse:obenjo:stars"));
   assert.equal(progress(shift,"stage"),1);

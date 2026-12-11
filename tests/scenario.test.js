@@ -259,3 +259,14 @@ test("奥歯くんの表情は場面に対応し、激怒シーンは専用音�
   assert.equal(anger.se,"okuba_anger");
   assert.equal(anger.shake,true);
 });
+
+test("おべんじょちゃんはカルピス、歌舞伎揚げ、反論の場面で表情を切り替える",()=>{
+  for(const [id,expression] of [
+    ["calpis_01","surprised"],["work_calpis_own_miss","confident"],["work_calpis_realize","sorry"],
+    ["work_ingredients_01","confident"],["fight_02","confident"],["fight_crumb_obenjo","angry"],["start_class_03","laughing"]
+  ]){
+    assert.equal(scenario[id].speaker,"obenjo",id);
+    assert.equal(scenario[id].expression,expression,id);
+  }
+  assert.deepEqual(scenario.calpis_later.chars.find(character=>character.id==="obenjo"),{id:"obenjo",expression:"sorry"});
+});

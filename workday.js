@@ -101,7 +101,7 @@ function issue(shift,job,id,kind,text){
   shift.used[key]=true;
   shift.issues[key]={job:job.id,id,kind};
   shift.incidents.push(text);
-  shift.log.push(say(id,text,kind==="fold"?"frustrated":kind==="load"?"troubled":"normal"));
+  shift.log.push(say(id,text,id==="obenjo"?"confident":kind==="fold"?"frustrated":kind==="load"?"troubled":"normal"));
   if(kind==="wrong"||kind==="giant")shift.log.push(say("narrator",kidName(id)+(id==="obenjo"?"は指示と違うものを作った。":"は指示を別の意味に受け取った。")));
 }
 const deviations={
@@ -237,7 +237,7 @@ function tick(state,shift){
       shift.log.push(say("okuba","頼んだ数と違うだろ！ ぼくの方もやり直しになるじゃん！","frustrated"));
       problem(state,"okuba",12);
     }else if(voldeDone&&i.id==="obenjo"){
-      shift.log.push(say("volde","何を頼まれたか言ってみて？"),say("obenjo","ちゃんと聞いたよ！ こっちの方がいいと思ったの！"),say("volde","あ、分かってやったんだ。"));
+      shift.log.push(say("volde","何を頼まれたか言ってみて？"),say("obenjo","ちゃんと聞いたよ！ こっちの方がいいと思ったの！","confident"),say("volde","あ、分かってやったんだ。"));
     }else if(voldeDone&&i.id==="katana"){
       shift.log.push(say("volde","わかったって言ってたの、あれ誰の話だったの〜？"),say("katana","私の。できたよ。"));
     }else continue;
@@ -449,7 +449,7 @@ export function advanceShift(state,shift,key){
         i.kind==="pair"?PAIR_REPLIES[i.job]:responses[i.kind];
       effective=!["obenjo","katana"].includes(a)||!["wrong","giant"].includes(i.kind)||
         rand(shift,"retry:"+shift.turn+":"+issueKey,{specific:a}).specificSuccess;
-      shift.log.push(say("player",request),say(a,effective?reply:miss??"もう一個、大きいの作った！"));
+      shift.log.push(say("player",request),say(a,effective?reply:miss??"もう一個、大きいの作った！",a==="obenjo"&&!effective?"confident":"normal"));
       if(i.kind==="bored")job.boost=1;
       if(i.kind==="load"){burden(state,a,-12);tags=["ham_noticed"];}
       if(i.kind==="fold"){problem(state,a,-29);tags=["okuba_listened"];}
@@ -575,7 +575,7 @@ export function playMatch(state,match,call){
   const result=rand(match,"kick:"+match.turn,{baseRate:rate,specific:["katana","obenjo"].includes(call)?call:null});
   const success=result.success;
   if(call==="katana"&&!result.specificSuccess)match.log.push(say("katana","前ってこっちだよね！"),say("narrator","猛スピードで駆けた先は、相手のゴールの裏だった。"));
-  else if(call==="obenjo"&&!result.specificSuccess)match.log.push(say("obenjo","みんなに回したほうが楽しいよね！"),say("narrator","シュートを打たずに横へ回した。"));
+  else if(call==="obenjo"&&!result.specificSuccess)match.log.push(say("obenjo","みんなに回したほうが楽しいよね！","confident"),say("narrator","シュートを打たずに横へ回した。"));
   else if(call==="teaver"&&match.turn===1)match.log.push(say("narrator","ティーバーちゃんが右へ走り出した味方の一歩先にパスを通した。相手が追いつく前に、味方の足元へ届く。"));
   else if(call==="ham"&&!defending)match.log.push(say("narrator","ハムくんが肩を入れた。相手が回り込む前に、ボールを味方へ転がした。"));
   else match.log.push(say("narrator",lines[call]));

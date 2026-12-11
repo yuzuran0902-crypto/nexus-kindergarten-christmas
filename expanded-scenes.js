@@ -912,7 +912,8 @@ const WORKDAY_SCENES={
   calpis_cloth:n("momo","雑巾持ってきたよ。ここ置いておくね。","calpis_03",{chars:["momo","obenjo","okuba"]}),
   calpis_visitor:n("narrator","明日の会に使う紙コップを届けに来た保護者が、置いてあった雑巾で床を拭いた。","calpis_later"),
   work_calpis_own_ok:n("obenjo","自分で拭いたよ〜！ 雑巾も洗い場ね。","work_restaurant_intro"),
-  work_calpis_own_miss:n("obenjo","乾くように紙を一枚ずつ並べといたよ！ ……あれ、まだ床白いね。","work_calpis_rescue"),
+  work_calpis_own_miss:n("obenjo","乾くように紙を一枚ずつ並べといたよ！","work_calpis_realize"),
+  work_calpis_realize:n("obenjo","……あれ。紙までびしょびしょにしちゃった。","work_calpis_rescue",{expression:"sorry"}),
   work_calpis_rescue:n("momo","紙はよけるね。雑巾はこっち。出発前に一緒に拭いちゃおう。","work_restaurant_intro"),
   work_restaurant_intro:n("breaker","靴を履いたら行こう。今日は厨房を使うから、お昼だけ近くのレストランにしてあるよ。","tr_restaurant"),
   work_bill:n("breaker","お店には俺が話すよ。保護者にも連絡するから、みんなは先に玄関で待ってて。","work_back_01"),
@@ -1204,6 +1205,16 @@ export function buildScenario(baseScenes){
   for(const [expression,ids] of Object.entries(expressions)){
     for(const id of ids)merged[id]={...merged[id],expression};
   }
+  const obenjoExpressions={
+    surprised:["calpis_01"],
+    confident:["work_calpis_own_miss","work_ingredients_01","cake_contact_2","fight_02","fight_again_obenjo"],
+    angry:["fight_crumb_obenjo","work_letters_10"],
+    laughing:["start_class_03","start_class_18","older_recess_10"]
+  };
+  for(const [expression,ids] of Object.entries(obenjoExpressions)){
+    for(const id of ids)merged[id]={...merged[id],expression};
+  }
+  merged.calpis_later={...merged.calpis_later,chars:["breaker",{id:"obenjo",expression:"sorry"},"okuba"]};
   const worried=merged.party_santa_worry;
   merged.party_santa_worry={...worried,chars:["santa",{id:"okuba",expression:"surprised"},"children"]};
   for(const [id,node] of Object.entries(merged)){

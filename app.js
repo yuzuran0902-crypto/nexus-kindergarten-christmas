@@ -59,6 +59,8 @@ function openNewGame(hasSave){
   input.focus();
 }
 
+const illustratedChildren=["okuba","obenjo"];
+
 function screenArtwork(key,fallback){
   const art=assets.artwork?.[key]?.path?assets.artwork[key]:assets.artwork?.[fallback];
   return art?.path?`<img class="screen-art" src="${esc(art.path)}" alt="" onerror="this.hidden=true">`:"";
@@ -348,12 +350,15 @@ function renderNode(){
   const stage=document.querySelector("#stage");stage.classList.toggle("shake",firstVisit&&!!node.shake&&!settings.reducedMotion);if(firstVisit&&node.shake)setTimeout(()=>stage.classList.remove("shake"),600);if(firstVisit&&node.se)playSE(node.se);
   const bg=node.bg||state.currentBg||"年中組教室";state.currentBg=bg;const chars=node.chars||state.currentChars||[];state.currentChars=chars;
   let visibleChars=chars;
-  if(node.speaker==="okuba"){
-    const expression=node.expression??"normal";
-    const idOf=ch=>typeof ch==="string"?ch:ch.id;
-    visibleChars=chars.some(ch=>idOf(ch)==="okuba")
-      ?chars.map(ch=>idOf(ch)==="okuba"?{id:"okuba",expression}:ch)
-      :[{id:"okuba",expression},...chars.filter(ch=>idOf(ch)!=="children").slice(0,2)];
+  if(illustratedChildren.includes(node.speaker)){
+    const id=node.speaker;
+    const idOf=character=>typeof character==="string"?character:character.id;
+    const standing=chars.find(character=>idOf(character)===id);
+    const portrait={id,expression:node.expression??standing?.expression??"normal",
+      anonymous:node.anonymousSpeaker||standing?.anonymous};
+    visibleChars=standing
+      ?chars.map(character=>idOf(character)===id?portrait:character)
+      :[portrait,...chars.filter(character=>idOf(character)!=="children").slice(0,2)];
   }
   const choosing=Boolean(node.choices)&&cursor===pages.length-1;
   stage.onchange=null;
@@ -373,9 +378,10 @@ function characterHTML(character){
   const displayName=anonymous?"？":ch.name;
   const registered=assets.characters?.[id]||{};
   const entry=registered[expression]||registered.normal;
-  const labels={normal:"ふつう",happy:"喜び",frustrated:"悔しい",angry:"激怒",surprised:"驚き",sorry:"申し訳ない"};
-  if(id==="okuba"&&entry)return `<div class="standee okuba-standee" data-character="okuba" data-expression="${esc(expression)}">
-    <img class="okuba-sprite" src="${esc(entry)}" alt="${esc(displayName)}（${esc(labels[expression]??labels.normal)}）" onerror="this.remove()">
+  const labels={normal:"ふつう",happy:"喜び",frustrated:"悔しい",angry:id==="okuba"?"激怒":"怒り",
+    surprised:"驚き",sorry:"申し訳ない",confident:"自信満々",laughing:"爆笑"};
+  if(illustratedChildren.includes(id)&&entry)return `<div class="standee illustrated-standee" data-character="${esc(id)}" data-expression="${esc(expression)}">
+    <img class="character-sprite" src="${esc(entry)}" alt="${esc(displayName)}（${esc(labels[expression]??labels.normal)}）" onerror="this.remove()">
     <span class="face">${ch.face}</span><b>${esc(displayName)}</b></div>`;
   return `<div class="standee" data-character="${esc(id)}" data-expression="${esc(expression)}">${entry?`<img src="${esc(entry)}" alt="${esc(displayName)}・${esc(expression)}" style="width:100%;height:100%;object-fit:contain" onerror="this.remove()">`:""}<span class="face">${ch.face}</span><b>${esc(displayName)}</b><small>${esc(expression)}</small></div>`;
 }
@@ -450,11 +456,14 @@ function renderWorkday(node){
   const name=id=>CHARACTERS[id]?.name??id;
   const button=(label,action,disabled=false)=>`<button type="button" class="btn" data-act="${esc(action)}" ${disabled?"disabled":""}>${esc(label)}</button>`;
   const list=log=>{
-    const reaction=log.find(line=>line.speaker==="okuba"&&line.anger)??log.findLast(line=>line.speaker==="okuba");
+    const portraits=illustratedChildren.flatMap(id=>{
+      if(!assets.characters?.[id]?.normal)return [];
+      const spoken=log.filter(line=>line.speaker===id);
+      const reaction=spoken.find(line=>line.anger)??spoken.findLast(line=>line.expression&&line.expression!=="normal")??spoken.at(-1);
+      return reaction?[characterHTML({id,expression:reaction.anger?"angry":reaction.expression??"normal"})]:[];
+    });
     const lines=log.map(line=>`<p class="workday-line">${line.speaker!=="narrator"?`<strong>${esc(name(line.speaker))}</strong>　`:""}${esc(line.text)}</p>`).join("");
-    if(!reaction||!assets.characters?.okuba?.normal)return lines;
-    const expression=reaction.anger?"angry":reaction.expression??"normal";
-    return `<div class="workday-reaction">${characterHTML({id:"okuba",expression})}<div>${lines}</div></div>`;
+    return portraits.length?`<div class="workday-reaction"><div class="workday-portraits">${portraits.join("")}</div><div>${lines}</div></div>`:lines;
   };
   const shift=node.type==="shift"?openShift(state,node.round):null;
   const match=node.type==="match"?openMatch(state):null;

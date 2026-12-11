@@ -222,15 +222,15 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
 .roster-photo img { position: absolute; height: 100%; width: 800%; max-width: none; left: calc(var(--position) * -7); object-fit: fill; }
 .choice-context { background: #fff8ed; color: #392437; padding: .6rem .85rem; border-radius: .6rem; }
 
-.okuba-standee:has(> .okuba-sprite) {
+.illustrated-standee:has(> .character-sprite) {
   background: none;
   border: 0;
   border-radius: 0;
   box-shadow: none;
   transform: none;
 }
-.okuba-standee:has(> .okuba-sprite) > :is(.face,b) { display: none; }
-.okuba-sprite {
+.illustrated-standee:has(> .character-sprite) > :is(.face,b) { display: none; }
+.character-sprite {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -239,12 +239,17 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
 }
 .workday-reaction {
   display: grid;
-  grid-template-columns: clamp(64px, 14vw, 110px) minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 1fr);
   align-items: start;
   gap: 1rem;
 }
-.workday-reaction .okuba-standee {
-  width: 100%;
-  height: auto;
+.character-layer .illustrated-standee[data-character="obenjo"] {
+  width: min(37.8vw, 350px);
+}
+.workday-portraits { display: flex; align-items: end; }
+.workday-portraits .illustrated-standee {
+  width: auto;
+  height: clamp(68px, 18vw, 110px);
   aspect-ratio: 320 / 512;
 }
+.workday-portraits .illustrated-standee[data-character="obenjo"] { aspect-ratio: 448 / 512; }
