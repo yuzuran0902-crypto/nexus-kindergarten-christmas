@@ -930,7 +930,7 @@ const WORKDAY_SCENES={
     line("teaver","スーツケースも？"),
     line("volde","今日スーツケース持ってきてないから！")
   ],"belong_choice",{bg:"年中組教室",chars:["teaver","volde"],meta:{eventId:"belongings",period:"夕方"}}),
-  work_belong_late:n("narrator","今朝床を拭いている間、かばんは玄関に運ばれていた。まずは全員分を教室に戻した。","work_belong_01",{condition:"snackLate"}),
+  work_belong_late:n("narrator","今朝床を拭いている間、かばんは玄関に運ばれていた。まずは全員分を教室に戻した。","work_belong_01",{condition:"snackLate",bg:"年中組教室"}),
   work_belong_pair:n("narrator","二人組で名前を読み合わせると、ティーバーちゃんの手袋が椅子の下から出てきた。","chapter_5"),
   work_belong_self:n("narrator","自分で全員分を確かめた。手袋が見つかるころには、園児たちは先に机へ集まっていた。","chapter_5"),
   work_belong_ham:n("narrator","ハムくんは全員分のかばんを見た。自分の上着は、最後まで椅子の背に残っていた。","chapter_5"),
@@ -1046,7 +1046,7 @@ const WORKDAY_SCENES={
     {flag:"showPose",text:"ポーズ大会、奥歯くんが笑ったの見た？ あの顔こそ舞台でやればよかったのに。"},
     {flag:"seniorMaeda",text:"飾り付けのとき呼んでくれたから、ぼくも出番あったよ！ じゃあまたね。"}
   ]}),
-  work_final_return:n("narrator","年長組が帰ったあと、ブレーカー先生がいつもの服で顔を出した。","final_before_16",{chars:["breaker","momo"]})
+  work_final_return:n("narrator","年長組が帰ったあと、ブレーカー先生がいつもの服で顔を出した。","final_before_16",{bg:"飾り付け後のクリスマス会場",chars:["breaker","momo"]})
 };
 
 function integrateWorkday(scenes){
@@ -1093,7 +1093,7 @@ function integrateWorkday(scenes){
     ["chigero","あのあと先生が焦って探しにきたよ。門の横にいたのに。"]
   ];
   recess.forEach(([speaker,text],index)=>update("older_recess_"+String(index+1).padStart(2,"0"),{speaker,text}));
-  update("older_recess_28",{text:"奥歯くんと血反吐ちゃんがボールをかごへ戻した。教室に向かう途中も、前田くんは変な顔を試していた。"});
+  update("older_recess_28",{text:"奥歯くんと血反吐ちゃんがボールをかごへ戻した。教室に向かう途中も、前田くんは変な顔を試していた。",bg:"幼稚園の廊下"});
   update("older_free_01",{text:"レストランから園に戻ると、廊下の長机に年長組が集まっていた。"});
   const free=Object.keys(scenes).filter(id=>/^older_free_\d+$/.test(id)).at(-1);
   update(free,{next:"work_belong_late"});
@@ -1284,6 +1284,7 @@ export function buildScenario(baseScenes){
   }
   const sceneLocations={
     "職員室":["start_intro_10","start_intro_11","start_intro_12"],
+    "幼稚園の廊下":["older_farewell_01","older_farewell_02","older_farewell_03"],
     "飾り付け前のクリスマス会場":[
       "work_decor_morning_04","work_decor_morning_05","work_decor_morning_06",
       "work_decor_morning_07","work_decor_morning_08","work_decor_morning_09"

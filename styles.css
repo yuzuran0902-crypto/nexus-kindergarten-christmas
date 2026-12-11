@@ -331,6 +331,7 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
 .scene-picture { overflow: hidden; }
 .scene-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .scene-picture[data-asset="kindergarten_exterior"] img { object-position: 39% 50%; }
+.scene-picture[data-asset="hallway"] img { object-position: 43% 50%; }
 .scene-picture[data-asset="smoking_area_sunset"] img { object-position: 60% 50%; }
 .scene-fallback { display: grid; place-items: center; background: linear-gradient(140deg,#d9e8ed,#a2bdc9); color: #2c4b57; font-size: clamp(1.15rem,4vw,2.5rem); font-weight: 800; }
 .scene-fallback span { padding: .5em 1em; border-radius: 1em; background: #f4fbffdf; }
@@ -364,6 +365,7 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
   .scene-picture:has(img) { background: linear-gradient(162deg,var(--scene-light,#dfb780),var(--scene-dark,#9c6848)); }
   .scene-picture[data-asset="kindergarten_exterior"] { --scene-light: #ebc58b; --scene-dark: #78634d; }
   .scene-picture[data-asset="staff_room"] { --scene-light: #eac5a3; --scene-dark: #9f735f; }
+  .scene-picture[data-asset="hallway"] { --scene-light: #edbd90; --scene-dark: #ae7758; }
   .scene-picture[data-asset="restaurant_luxury"] { --scene-light: #b77c55; --scene-dark: #472b2a; }
   .scene-picture[data-asset="gymnasium"] { --scene-light: #f0c894; --scene-dark: #ab7753; }
   .scene-picture[data-asset="smoking_area_sunset"] { --scene-light: #97533f; --scene-dark: #573441; }

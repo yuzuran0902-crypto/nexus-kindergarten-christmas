@@ -369,6 +369,9 @@ test("登園・職員室・教室・園庭・レストラン・体育館・夕�
   const cases={
     tr_day1_morning:"kindergarten_exterior",start_intro_09:"staff_room",start_intro_12:"staff_room",
     start_class_01:"classroom_normal",older_recess_01:"kindergarten_exterior",
+    tr_intro_hall:"hallway",c1_hall_questions_02:"hallway",older_recess_28:"hallway",
+    older_free_01:"hallway",older_farewell_01:"hallway",work_belong_01:"classroom_normal",
+    tr_kitchen:"classroom_normal",cake_01:"classroom_normal",
     work_letters_01:"classroom_normal",tr_restaurant:"restaurant_luxury",
     work_decor_morning_01:"kindergarten_exterior",work_decor_morning_09:"classroom_normal",
     work_match:"gymnasium",work_sports_end:"gymnasium",final_before_19:"kindergarten_exterior",
@@ -377,6 +380,7 @@ test("登園・職員室・教室・園庭・レストラン・体育館・夕�
   for(const [id,asset] of Object.entries(cases)){
     assert.equal(sceneBackdrop(scenario[id].bg,state).asset,asset,id);
   }
+  assert.equal(sceneBackdrop("年長組教室",state).asset,"classroom_normal");
   assert.equal(scenario.steak_09.bgm,null);
   assert.equal(scenario.steak_09.next,"steak_pause");
 });
