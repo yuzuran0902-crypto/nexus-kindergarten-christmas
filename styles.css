@@ -246,10 +246,13 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
 .character-layer .illustrated-standee[data-character="obenjo"] {
   width: min(37.8vw, 350px);
 }
-.workday-portraits { display: flex; align-items: end; }
+.workday-portraits { display: flex; align-items: end; max-width: min(45vw, 240px); }
 .workday-portraits .illustrated-standee {
   width: auto;
   height: clamp(68px, 18vw, 110px);
   aspect-ratio: 320 / 512;
 }
 .workday-portraits .illustrated-standee[data-character="obenjo"] { aspect-ratio: 448 / 512; }
+
+.character-layer .illustrated-standee[data-character="teaver"] { width: min(39.9vw, 369px); }
+.workday-portraits .illustrated-standee[data-character="teaver"] { aspect-ratio: 480 / 520; }

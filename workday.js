@@ -137,7 +137,7 @@ const WORK_PAIRS=[
   {kids:["katana","volde"],jobs:["stars","rings","wall"],lines:[
     ["volde","カタナちゃん、どこまでできた？"],["katana","あと一個。今聞かれたから何個目だったか忘れた。"],["volde","じゃあ数えるのは私ね。手は止めないで。"]],boost:1},
   {kids:["teaver","volde"],jobs:["stars","rings","stage","wall"],lines:[
-    ["teaver","ドラマでさ、寝たふりしたままお腹が鳴ったの！"],["volde","続き教えて！ ……いま私、何枚切った？"]],boost:-1},
+    ["teaver","ドラマでさ、寝たふりしたままお腹が鳴ったの！","laugh"],["volde","続き教えて！ ……いま私、何枚切った？"]],boost:-1},
   {kids:["hustler","obenjo"],jobs:["rings","stage"],lines:[
     ["obenjo","紙がもうないよ〜！"],["hustler","半分に折ってから切ろう。一回で二枚できる。"],["obenjo","じゃあ色違いで二枚にしよ！"]],boost:1},
   {kids:["ham","akane"],jobs:["boxes","hang","gift"],lines:[
@@ -167,7 +167,7 @@ function stepJob(state,shift,job){
     if(team(job).includes("teaver")&&job.id!=="stage"){
       const activity={stars:"星の角は折ったよ！",rings:"輪飾りの端は押さえてるよ！",boxes:"こっちの箱は運んだよ！"};
       const chat={stars:"帰り道で白い猫見たよ。",rings:"今日の靴下、左右で柄が違った！",boxes:"お昼、何出るかな。"};
-      if(!team(job).includes("volde"))shift.log.push(say("teaver",chat[job.id]+" "+activity[job.id]));
+      if(!team(job).includes("volde"))shift.log.push(say("teaver",chat[job.id]+" "+activity[job.id],"excited"));
       shift.used.teaverChat=true;
     }
   }
@@ -186,7 +186,7 @@ function stepJob(state,shift,job){
   const pair=WORK_PAIRS.find(entry=>entry.jobs.includes(job.id)&&entry.kids.every(id=>team(job).includes(id)));
   if(pair&&!shift.used["team:"+job.id]){
     shift.used["team:"+job.id]=true;
-    shift.log.push(...pair.lines.map(([speaker,text])=>say(speaker,text)));
+    shift.log.push(...pair.lines.map(([speaker,text,expression])=>say(speaker,text,expression)));
     job.boost=(job.boost??0)+(pair.boost??0);
     if(pair.kids.includes("teaver"))state.flags.dramaDuo=true;
   }
@@ -201,7 +201,7 @@ function stepJob(state,shift,job){
     Number(team(job).includes("volde")&&shift.resting!=="volde")+Number(team(job).includes("ham")&&job.skill==="carry"&&shift.resting!=="ham");
   job.count=Math.min(cap,job.count+Math.max(0,speed));
   job.boost=0;
-  if(job.count>=job.target)shift.log.push(say(job.owner,"「"+job.title+"」、できたよ！","happy"));
+  if(job.count>=job.target)shift.log.push(say(job.owner,"「"+job.title+"」、できたよ！",job.owner==="teaver"?"confident":"happy"));
 }
 
 function tick(state,shift){
@@ -212,7 +212,7 @@ function tick(state,shift){
       neighbor.boost=(neighbor.boost??0)-1;
       shift.log.push(say("narrator","隣の係までティーバーちゃんの話を聞き始めて、手が遅くなった。"));
       if(team(neighbor).includes("volde")){
-        shift.log.push(say("volde","さっき話してたの、何のドラマ？"),say("teaver","帰りに教える！ 今はそこ押さえてて。"));
+        shift.log.push(say("volde","さっき話してたの、何のドラマ？"),say("teaver","帰りに教える！ 今はそこ押さえてて。","confident"));
         state.flags.dramaDuo=true;
       }
     }
@@ -579,6 +579,7 @@ export function playMatch(state,match,call){
   else if(call==="teaver"&&match.turn===1)match.log.push(say("narrator","ティーバーちゃんが右へ走り出した味方の一歩先にパスを通した。相手が追いつく前に、味方の足元へ届く。"));
   else if(call==="ham"&&!defending)match.log.push(say("narrator","ハムくんが肩を入れた。相手が回り込む前に、ボールを味方へ転がした。"));
   else match.log.push(say("narrator",lines[call]));
+  if(call==="teaver")match.log[0].portrait={id:"teaver",expression:success?"confident":"normal"};
   record(state,"match","call-"+match.turn,"試合中の指示",{"観察力":fit?2:1});
   if(success&&defending)match.log.push(say("narrator","ゴール前で止めた。相手に得点は入らない。"));
   else if(success){match.score[0]++;match.log.push(say("children","入ったー！"));}
@@ -590,7 +591,7 @@ export function playMatch(state,match,call){
   if(match.turn===2&&!match.pants){
     match.phase="pants";
     const side=match.team.includes("ham")?"":"相手チームの";
-    match.log.push({...say("narrator",side+"ハムくんがゴール前のボールに足を伸ばした。太ももの縫い目がパァンと鳴った。"),se:"burst"},
+    match.log.push({...say("narrator",side+"ハムくんがゴール前のボールに足を伸ばした。太ももの縫い目がパァンと鳴った。"),se:"burst",portrait:{id:"teaver",expression:"surprised"}},
       say("ham","……座ってるほうが、目立たないかな。"));
   }else if(match.turn===4){
     match.phase="result";
@@ -634,7 +635,7 @@ export function respondFinal(state,round,choice){
     ham:[say("player","ハムくん、ここは私が見るから座ってて。"),say("ham","うん。じゃあ水、ぼくも一杯もらっていい？")],
     akane:[say("player","前田くん、マイクある？ 席はまとめて案内して。"),say("maeda","お席はこちらです。ケーキ台の後ろは立ち見席じゃありませーん。"),say("akane","じゃあぼくの席、まだ空いてる？")],
     senior:[say("player","血反吐ちゃん、二人の話を聞いてくれる？"),say("chigero","おべんじょちゃんはこっちで聞こう。ケーキは一回お休み！")],
-    quiet:[say("player","いったん全員、席に戻って！"),say("teaver","それ最初の席？ あっ、そこ私の席！")]
+    quiet:[say("player","いったん全員、席に戻って！"),say("teaver","それ最初の席？ あっ、そこ私の席！","surprised")]
   };
   round.log=dialogue[choice];
   if(choice==="okuba"&&sawRose)round.log.push(say("okuba","……その形なら、上に置けばよかったか。"));

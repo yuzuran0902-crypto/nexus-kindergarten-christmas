@@ -404,3 +404,15 @@ test("準備が遅れても開演へ進める。先生へ預けた作業は完�
   assert.notEqual(progress(shift,"gift"),3);
   assert.equal(state.flags.starFinished,undefined);
 });
+
+test("得意なパスとズボンの事件の表情が保存され、再読み込み後も同じ表情になる",()=>{
+  const state=createState(42),match=openMatch(state);
+  match.phase="play";
+  match.rolls["kick:0"]={success:true,specificSuccess:true};
+  assert.ok(playMatch(state,match,"teaver"));
+  assert.deepEqual(match.log[0].portrait,{id:"teaver",expression:"confident"});
+  assert.ok(playMatch(state,match,"ham"));
+  const saved=JSON.parse(JSON.stringify(state)),resumed=openMatch(saved);
+  assert.equal(resumed.phase,"pants");
+  assert.deepEqual(resumed.log.find(line=>line.se==="burst").portrait,{id:"teaver",expression:"surprised"});
+});

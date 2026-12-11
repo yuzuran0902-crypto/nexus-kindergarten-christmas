@@ -59,7 +59,7 @@ function openNewGame(hasSave){
   input.focus();
 }
 
-const illustratedChildren=["okuba","obenjo"];
+const illustratedChildren=["okuba","obenjo","teaver"];
 
 function screenArtwork(key,fallback){
   const art=assets.artwork?.[key]?.path?assets.artwork[key]:assets.artwork?.[fallback];
@@ -379,7 +379,7 @@ function characterHTML(character){
   const registered=assets.characters?.[id]||{};
   const entry=registered[expression]||registered.normal;
   const labels={normal:"ふつう",happy:"喜び",frustrated:"悔しい",angry:id==="okuba"?"激怒":"怒り",
-    surprised:"驚き",sorry:"申し訳ない",confident:"自信満々",laughing:"爆笑"};
+    surprised:"驚き",sorry:"申し訳ない",confident:"自信満々",laughing:"爆笑",laugh:"爆笑",excited:"わくわく"};
   if(illustratedChildren.includes(id)&&entry)return `<div class="standee illustrated-standee" data-character="${esc(id)}" data-expression="${esc(expression)}">
     <img class="character-sprite" src="${esc(entry)}" alt="${esc(displayName)}（${esc(labels[expression]??labels.normal)}）" onerror="this.remove()">
     <span class="face">${ch.face}</span><b>${esc(displayName)}</b></div>`;
@@ -458,8 +458,8 @@ function renderWorkday(node){
   const list=log=>{
     const portraits=illustratedChildren.flatMap(id=>{
       if(!assets.characters?.[id]?.normal)return [];
-      const spoken=log.filter(line=>line.speaker===id);
-      const reaction=spoken.find(line=>line.anger)??spoken.findLast(line=>line.expression&&line.expression!=="normal")??spoken.at(-1);
+      const reactions=log.flatMap(line=>line.portrait?.id===id?[line.portrait]:line.speaker===id?[line]:[]);
+      const reaction=reactions.find(line=>line.anger)??reactions.findLast(line=>line.expression&&line.expression!=="normal")??reactions.at(-1);
       return reaction?[characterHTML({id,expression:reaction.anger?"angry":reaction.expression??"normal"})]:[];
     });
     const lines=log.map(line=>`<p class="workday-line">${line.speaker!=="narrator"?`<strong>${esc(name(line.speaker))}</strong>　`:""}${esc(line.text)}</p>`).join("");

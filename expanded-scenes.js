@@ -1214,9 +1214,21 @@ export function buildScenario(baseScenes){
   for(const [expression,ids] of Object.entries(obenjoExpressions)){
     for(const id of ids)merged[id]={...merged[id],expression};
   }
+  const teaverExpressions={
+    excited:["start_class_11","work_letters_08","party_santa_children"],
+    confident:["work_sports_intro_04","steak_drama","work_fight_drama"],
+    laugh:["start_class_17","start_class_28","work_belong_03"],
+    surprised:["work_decor_morning_04","work_back_02"],
+    angry:["work_fight_teaver"]
+  };
+  for(const [expression,ids] of Object.entries(teaverExpressions)){
+    for(const id of ids)merged[id]={...merged[id],expression};
+  }
+  merged.steak_09={...merged.steak_09,chars:["hustler","breaker",{id:"teaver",expression:"surprised"}]};
+  merged.work_makeup_12={...merged.work_makeup_12,chars:["okuba","volde","teaver"]};
   merged.calpis_later={...merged.calpis_later,chars:["breaker",{id:"obenjo",expression:"sorry"},"okuba"]};
   const worried=merged.party_santa_worry;
-  merged.party_santa_worry={...worried,chars:["santa",{id:"okuba",expression:"surprised"},"children"]};
+  merged.party_santa_worry={...worried,chars:["santa",{id:"okuba",expression:"surprised"},{id:"teaver",expression:"surprised"}]};
   for(const [id,node] of Object.entries(merged)){
     if(node.speaker==="okuba"&&node.shake&&node.se==="explosion"){
       merged[id]={...node,se:"okuba_anger",expression:"angry"};

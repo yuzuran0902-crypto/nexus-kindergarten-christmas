@@ -270,3 +270,15 @@ test("おべんじょちゃんはカルピス、歌舞伎揚げ、反論の場�
   }
   assert.deepEqual(scenario.calpis_later.chars.find(character=>character.id==="obenjo"),{id:"obenjo",expression:"sorry"});
 });
+
+test("ティーバーちゃんの表情はドラマ、恋バナ、サンタ登場と喧嘩の場面に対応する",()=>{
+  for(const [id,expression] of [
+    ["start_class_11","excited"],["work_belong_03","laugh"],["work_letters_08","excited"],
+    ["steak_drama","confident"],["party_santa_children","excited"],["work_fight_teaver","angry"]
+  ]){
+    assert.equal(scenario[id].speaker,"teaver",id);
+    assert.equal(scenario[id].expression,expression,id);
+  }
+  assert.deepEqual(scenario.steak_09.chars.find(character=>character.id==="teaver"),{id:"teaver",expression:"surprised"});
+  assert.ok(scenario.work_makeup_12.chars.includes("teaver"));
+});
