@@ -1,3 +1,4 @@
+import {renderStarCutGame} from "./star-cut-ui.js";
 import {portraitSize,portraitSpeaker,portraitShot} from "./portraits.js";
 import {AudioManager} from "./audio-manager.js";
 import {TRACKS,EFFECTS} from "./audio-score.js";
@@ -8,7 +9,7 @@ import {buildScenario} from "./expanded-scenes.js";
 import {preloadBackgrounds,sceneBackdrop,showBackdrop} from "./backgrounds.js";
 import {managementHTML,wireManagement,managementSummaryHTML} from "./management-ui.js";
 import {beginManagement,managementStoryBeat} from "./management.js";
-import {SHIFT,PERFORMANCES,ROSTER,ROSTER_FOOT,openShift,setJob,startShift,shiftOptions,advanceShift,contactFamilies,openMatch,matchField,matchPlayLabel,playMatch,handlePants,openFinalResponse,respondFinal,finalOptions,dialoguePages,staffConversation} from "./workday.js";
+import {SHIFT,PERFORMANCES,ROSTER,ROSTER_FOOT,applyStarCutResult,openShift,setJob,startShift,shiftOptions,advanceShift,contactFamilies,openMatch,matchField,matchPlayLabel,playMatch,handlePants,openFinalResponse,respondFinal,finalOptions,dialoguePages,staffConversation} from "./workday.js";
 
 const KEY="nexus-christmas-v1"; const META="nexus-christmas-meta-v1";
 const app=document.querySelector("#app"), toastEl=document.querySelector("#toast"), importer=document.querySelector("#import-file");
@@ -407,6 +408,7 @@ function renderNode(){
     return node.type==="chapter"?renderChapter(node):renderTransition(node);
   }
   if(node.type==="management"){setSceneAudio(node);return renderManagement(node);}
+  if(node.type==="starCut")return renderStarCut(node);
   if(["briefing","contacts","shift","match","performance","finalResponse"].includes(node.type))return renderWorkday(node);
   if(node.type==="feedback"){setSceneAudio(node);return renderFeedback(node);}
   if(node.type==="report"){
@@ -646,6 +648,33 @@ function choose(node,id){
   if(result){observeProblem(true);playSE(result.success?"success":"failure");}
   else playSE("select");
   persist();renderNode();
+}
+
+function renderStarCut(node){
+  clearInterval(typing.timer);
+  typing.active=false;
+  prepareSpecial(node);
+  updateHud();
+  const stage=document.querySelector("#stage");
+  stage.onclick=null;
+  stage.onchange=null;
+  stage.classList.remove("shake");
+  const section=document.createElement("section");
+  section.className="star-game";
+  stage.querySelector(".scene-content").replaceChildren(section);
+  renderStarCutGame(section,{
+    result:state.starCut,
+    onFinish(result){
+      if(!applyStarCutResult(state,result))return;
+      if(result.closed&&result.score>=80)playOnce("star-cut:success","success");
+      renderNode();
+    },
+    onContinue(){
+      state.nodeId=node.results[state.starCut.grade]??node.next;
+      renderNode();
+    }
+  });
+  persist();
 }
 
 function renderManagement(node){

@@ -1445,9 +1445,28 @@ export function buildScenario(baseScenes){
       merged[id]={...node,se:"okuba_anger",expression:"angry"};
     }
   }
+  stageStarCut(merged);
   stageStoryAdditions(merged);
   stageChristmasSanta(merged);
   return merged;
+}
+
+function stageStarCut(scenes){
+  const room={bg:"工作中の教室",chars:["okuba"]};
+  scenes.work_craft_intro_04={...scenes.work_craft_intro_04,next:"work_star_offer"};
+  scenes.work_star_offer=n("okuba","これ切るのむずくね？","work_star_ask",{...room,expression:"frustrated"});
+  scenes.work_star_ask=n("okuba","先生、ちょっとやってみてよ。","work_star_cut",room);
+  scenes.work_star_cut={type:"starCut",bg:room.bg,next:"work_star_great",results:{
+    great:"work_star_great",good:"work_star_good",crooked:"work_star_crooked",bad:"work_star_bad",terrible:"work_star_terrible"
+  }};
+  scenes.work_star_great=n("okuba","おお！ うまいじゃん！","work_craft_intro_05",{...room,expression:"happy"});
+  scenes.work_star_good=n("okuba","まあ、いいんじゃね？","work_craft_intro_05",{...room,expression:"normal"});
+  scenes.work_star_crooked=n("okuba","なんか歪んでね？","work_star_volde",{...room,expression:"frustrated"});
+  scenes.work_star_bad=n("okuba","これのどこが星なんだよ！！","work_star_volde",{...room,expression:"angry"});
+  scenes.work_star_terrible=n("okuba","おい！！！！","work_star_snap",{...room,expression:"angry"});
+  scenes.work_star_snap=n("okuba","ふざけんなよ！！！！","work_star_volde",{...room,expression:"angry",se:"okuba_anger",shake:true});
+  scenes.work_star_volde=n("volde","奥歯くんもできないじゃんwww","work_star_retort",{chars:["volde","okuba"],expression:"mocking"});
+  scenes.work_star_retort=n("okuba","うるせえ！ ほら、次の紙貸せよ！","work_craft_intro_05",{expression:"angry"});
 }
 
 // Each beat inherits the last pose in script order, so a save can resume on any dialogue page.

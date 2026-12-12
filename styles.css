@@ -536,3 +536,52 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
   .portrait-plane[data-count="3"] > .standee:not(.is-focus) { display: none; }
   .portrait-plane[data-count="3"] > .standee.is-focus { left: 50%; }
 }
+
+.star-game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .55rem;
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px max(10px, env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  color: #442c20;
+  background: repeating-linear-gradient(3deg,#6b3e2430 0 2px,transparent 2px 43px), linear-gradient(110deg,#ba8055,#e6b880 57%,#b6784c);
+  text-align: center;
+}
+.star-game header, .star-meters, .star-game > p {
+  width: min(100%, 34rem);
+  background: #fff7e6;
+  border-radius: 14px;
+  padding: .35rem .7rem;
+}
+.star-game h2 { margin: .1rem 0; font-size: clamp(1.2rem, 4.7vw, 1.8rem); }
+.star-game p { margin: 0; line-height: 1.45; font-size: .92rem; }
+.star-meters { display: flex; justify-content: space-between; align-items: center; gap: .4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.star-meters label { display: flex; align-items: center; gap: .35rem; }
+.star-meters progress { width: clamp(3rem, 19vw, 8rem); accent-color: var(--pine); }
+#star-time { display: inline-block; min-width: 2.8ch; }
+.star-board {
+  flex: none;
+  width: min(100%, 32rem, max(225px, calc(100dvh - 300px)));
+  aspect-ratio: 1;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  overflow: hidden;
+}
+.star-paper, .star-cutout { fill: #ffda66; stroke: #ad743b; stroke-width: 1.7; filter: drop-shadow(0 4px 4px #55342360); }
+.star-guide { fill: none; stroke: #9b6a31; stroke-width: 2; stroke-dasharray: 5 4; stroke-linejoin: round; }
+.star-kerf { fill: none; stroke: #754422; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+#star-start { fill: #b63752; stroke: #fff7e6; stroke-width: 2; }
+#star-start.started { opacity: .45; }
+.star-start-arrow { fill: none; stroke: #99452e; stroke-width: 2.3; }
+.star-resume { fill: #fff7e6; stroke: #a92d4a; stroke-width: 2; }
+.star-scissors { fill: #bf3e52; stroke: #753042; stroke-width: 2.3; pointer-events: none; }
+.star-game .btn { min-height: 48px; }
+@media (orientation: landscape) and (max-height: 550px) {
+  .star-game { display: grid; grid-template-columns: minmax(11rem, 1fr) minmax(0, 1.2fr); align-content: center; justify-items: center; }
+  .star-board { grid-row: 1 / span 4; grid-column: 2; width: min(100%, 34rem, max(155px, calc(100dvh - 87px))); }
+}

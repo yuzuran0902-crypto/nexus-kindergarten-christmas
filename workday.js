@@ -85,6 +85,20 @@ export function openShift(state,id){
     senior:null,log:[],rngState:((state.seed??state.rngState)^Math.imul(salt,0x9e3779b9))>>>0,rolls:{}};
 }
 
+export function applyStarCutResult(state,result){
+  if(state.starCut)return false;
+  const shift=openShift(state,"craft");
+  const success=result.closed&&result.score>=80;
+  if(success&&shift.phase==="assign"){
+    const stars=byId(shift,"stars");
+    stars.count=Math.min(stars.target,stars.count+1);
+  }
+  const irritation={great:-6,good:-4,crooked:3,bad:8,terrible:10};
+  problem(state,"okuba",irritation[result.grade]);
+  state.starCut=result;
+  return true;
+}
+
 export function setJob(shift,id,role,child){
   const job=byId(shift,id);
   if(!job||shift.phase!=="assign"||!["owner","helper"].includes(role)||
