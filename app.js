@@ -8,7 +8,7 @@ import {musicFor,entryCue,silentDialogue} from "./audio-scenes.js";
 import {CHARACTERS,EVENTS,SCENES,ENDING_LETTERS,ALBUM,ASSETS} from "./game-data.js";
 import {createState,saveChapterStart,chapterStart,progressStore,applyEffects,resolveCheck,addEvaluation,normalizedGrades,retainPortraitPoses} from "./engine.js";
 import {buildScenario} from "./expanded-scenes.js";
-import {preloadBackgrounds,sceneBackdrop,showBackdrop} from "./backgrounds.js";
+import {preloadBackgrounds,prepareBackdrop,sceneBackdrop,scenePlace,sceneTransition,showBackdrop} from "./backgrounds.js";
 import {managementHTML,wireManagement,managementSummaryHTML} from "./management-ui.js";
 import {beginManagement,managementStoryBeat} from "./management.js";
 import {SHIFT,PERFORMANCES,ROSTER,ROSTER_FOOT,applyMisoStoryResult,applyStarCutResult,openShift,setJob,startShift,shiftOptions,advanceShift,contactFamilies,openMatch,matchField,matchPlayLabel,playMatch,handlePants,openFinalResponse,respondFinal,finalOptions,dialoguePages,staffConversation} from "./workday.js";
@@ -449,14 +449,76 @@ function renderChapter(node){
   stage.onclick=()=>{state.nodeId=node.next;renderNode()};
   persist();
 }
-function renderTransition(node){prepareSpecial(node);updateHud();const stage=document.querySelector("#stage");stage.querySelector(".scene-content").innerHTML=`<section class="transition-card${state.nodeId==="tr_day1_morning"?" exterior-opening":""}"><p>${esc(node.title)}</p><strong>${esc(node.subtitle)}</strong><small>クリックして進む</small></section>`;stage.onclick=()=>{state.nodeId=node.next;renderNode()};persist()}
-function renderNode(){
-  const node=activeNode(); if(!node){toast("シナリオ読み込みエラー");title();return}
+function renderTransition(node){
+  prepareSpecial(node);
+  // The card formerly advanced the date before the player had left Day 1.
+  if(node.sceneCut==="dayEnd")applyEffects(state,node.meta);
+  updateHud();
   const stage=document.querySelector("#stage");
+  stage.querySelector(".scene-content").innerHTML=`<section class="transition-card${state.nodeId==="tr_day1_morning"?" exterior-opening":""}${node.sceneCut==="dayEnd"?" day-end-card":""}"><p>${esc(node.title)}</p><strong>${esc(node.subtitle)}</strong><button class="transition-next" type="button">次へ</button></section>`;
+  stage.onclick=()=>{state.nodeId=node.next;renderNode()};
+  persist();
+}
+function renderNode(){
+  const stage=document.querySelector("#stage");
+  if(!stage||stage.dataset.transitioning)return;
+  const node=activeNode(); if(!node){toast("シナリオ読み込みエラー");title();return}
+  const background=node.bg||state.currentBg||"年中組教室";
+  if(node.type==="chapter")return renderScene(stage,node,background);
+  const previous=stage.scenePosition;
+  const next={day:node.meta?.day??state.day,period:node.meta?.period??state.period,place:scenePlace(background)};
+  const timing=sceneTransition(previous,next,node.sceneCut);
+  if(timing&&!settings.reducedMotion&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    void transitionScene(stage,node,background,next,timing);
+    return;
+  }
+  stage.scenePosition=next;
+  if(timing)clearStageCast(stage);
+  renderScene(stage,node,background);
+}
+
+function clearStageCast(stage){
+  const content=stage.querySelector(".scene-content");
+  content.replaceChildren();
+  content.classList.remove("event-cg-active");
+}
+
+async function transitionScene(stage,node,background,next,timing){
+  const content=stage.querySelector(".scene-content");
+  const hud=stage.parentElement.querySelector(".hud");
+  const veil=document.createElement("div");
+  veil.className="scene-transition-veil";
+  veil.setAttribute("aria-hidden","true");
+  veil.onclick=event=>event.stopPropagation();
+  stage.append(veil);
+  stage.dataset.transitioning="true";
+  stage.onclick=null;
+  content.inert=true;
+  hud.inert=true;
+  const fade=(from,to,duration)=>veil.animate([{opacity:from},{opacity:to}],{duration,fill:"forwards",easing:"ease-in-out"}).finished;
+  try{
+    await Promise.all([
+      fade(0,1,timing.out),
+      prepareBackdrop(sceneBackdrop(background,state),assets.backgrounds)
+    ]);
+    if(!stage.isConnected)return;
+    clearStageCast(stage);
+    stage.scenePosition=next;
+    renderScene(stage,node,background);
+    if(timing.hold)await new Promise(resolve=>setTimeout(resolve,timing.hold));
+    await fade(1,0,timing.in);
+  }finally{
+    delete stage.dataset.transitioning;
+    content.inert=false;
+    hud.inert=false;
+    veil.remove();
+  }
+}
+
+function renderScene(stage,node,background){
   const content=stage.querySelector(".scene-content");
   if(!node.eventCg)content.classList.remove("event-cg-active");
-  const background=node.bg||state.currentBg||"年中組教室";
-  if(node.type!=="chapter"&&node.round!=="decorate")setStageBackdrop(stage,background);
+  if(node.type!=="chapter"&&node.round!=="decorate")setStageBackdrop(stage,background,!!stage.dataset.transitioning);
   if(node.type==="chapter"||node.type==="transition"){
     delete state.portraitPoses;
     delete state.portraitFocus;
@@ -522,7 +584,7 @@ function renderNode(){
       if(!costumes.some(actor=>actor.id===speaking))state.currentChars=[...cast,speaking];
     }
   }
-  const location=`${state.day}:${background}`;
+  const location=`${state.day}:${scenePlace(background)}`;
   const sameScene=state.portraitPoses?.scene===(node.portraitScene??location);
   const prior=sameScene?state.portraitFocus:null;
   const addressed=addressedPortrait(node,SCENARIO[node.next],actors.map(idOf).filter(id=>illustratedCharacters.includes(id)),prior,state.nodeId);
@@ -637,9 +699,10 @@ function renderEventCg(content,event,previousArt){
   content.prepend(frame);
   image.src=event.path;
 }
-function setStageBackdrop(stage,location){
+function setStageBackdrop(stage,location,immediate=false){
+  stage.scenePosition={...stage.scenePosition,place:scenePlace(location)};
   state.currentBg=location;
-  showBackdrop(stage.querySelector(".scene-background"),sceneBackdrop(location,state),assets.backgrounds,settings.reducedMotion);
+  showBackdrop(stage.querySelector(".scene-background"),sceneBackdrop(location,state),assets.backgrounds,immediate||settings.reducedMotion);
 }
 function partyCostumes(node){
   const cast=[];
@@ -1152,7 +1215,11 @@ for(const event of ["pointerdown","touchend","keydown","click"]){
 }
 document.addEventListener("visibilitychange",()=>audio.visibility());
 document.addEventListener("keydown",e=>{
-  if(document.querySelector("#modal, #dialogue-review[open], #roster-dialog[open], #letter")||e.defaultPrevented)return;
+  if(document.querySelector("#stage[data-transitioning]")&&(/^[1-4]$/.test(e.key)||e.key==="Enter"||e.key===" ")){
+    e.preventDefault();
+    return;
+  }
+  if(document.querySelector("#modal, #dialogue-review[open], #roster-dialog[open], #letter")||e.defaultPrevented||e.repeat)return;
   if(e.target.closest("button,input,select,textarea,[contenteditable]"))return;
   if(e.key==="Enter"&&state&&document.querySelector(".dialogue, .chapter-screen, .transition-card"))document.querySelector("#stage")?.click();
   if(/^[1-4]$/.test(e.key))document.querySelectorAll(".choice")[+e.key-1]?.click();

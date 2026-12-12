@@ -8,6 +8,19 @@ import {SCENES} from "../game-data.js";
 import {buildScenario} from "../expanded-scenes.js";
 
 const center=(g,id,rescue=false)=>{const t=misoTiming(g,id,rescue);return t.center*t.duration;};
+test("arcade catch and rescue windows tighten with laps without changing story timing",()=>{
+  const story=createMisoGame({story:true});
+  const arcade=createMisoGame();
+  assert.equal(misoTiming(story,"ham").width,.38);
+  for(const rescue of [false,true]){
+    const first=misoTiming(arcade,"ham",rescue);
+    const laterLap={...arcade,lap:4,used:MISO_KIDS.slice(0,4)};
+    assert.equal(misoPitch(laterLap).id,misoPitch(arcade).id);
+    const later=misoTiming(laterLap,"ham",rescue);
+    assert.ok(later.width<first.width);
+    assert.ok(later.duration<first.duration);
+  }
+});
 const layout=[["volde","akane"],["ham",null],["katana","ham"],["teaver",null],
   ["akane",null],["obenjo","teaver"],["okuba",null],["hustler",null]];
 function firstLap(g){

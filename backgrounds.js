@@ -63,6 +63,36 @@ export function preloadBackgrounds(backgrounds){
   first.then(()=>idle(preloadNext));
 }
 
+export function prepareBackdrop(view, backgrounds){
+  return imageReady(backgrounds?.[view.asset]?.path);
+}
+
+const dayPeriods={
+  朝:1,午前:1,休み時間:1,
+  水分休憩:2,昼:2,昼食:2,自由時間:2,
+  午後:3,クリスマス会:4,夕方:4,放課後:4,夕暮れ:4
+};
+
+export function sceneTransition(previous, next, kind){
+  if(!previous)return null;
+  if(kind==="dayEnd")return {out:540,in:300,hold:180};
+  if(previous.day!==next.day)return {out:400,in:460,hold:120};
+  const from=dayPeriods[previous.period],to=dayPeriods[next.period];
+  if(kind==="time"||(from&&to&&to>from))return {out:330,in:360,hold:100};
+  if(previous.place===next.place)return null;
+  const distant=kind==="interlude"||[previous.place,next.place].some(place=>
+    place==="restaurant_luxury"||place==="smoking_area_sunset");
+  return distant?{out:330,in:350,hold:110}:{out:240,in:240,hold:0};
+}
+
+export function scenePlace(location){
+  if(location==="ケーキ作りの調理スペース")return "kitchen";
+  if(location==="年長組教室")return "senior-classroom";
+  return locationAssets[location]??(
+    ["飾り付け後のクリスマス会場","LEDで装飾されたクリスマス会場"].includes(location)?"classroom_normal":location
+  );
+}
+
 export async function showBackdrop(layer, view, backgrounds, reducedMotion){
   const {asset,location,stars=0,garland=false,lights=null,giant=null}=view;
   const key=JSON.stringify([asset,asset?null:location,stars,garland,lights,giant]);

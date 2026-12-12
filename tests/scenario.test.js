@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {SCENES,LETTERS,ENDING_LETTERS} from "../game-data.js";
 import {createState,retainPortraitPoses} from "../engine.js";
 import {buildScenario} from "../expanded-scenes.js";
-import {sceneBackdrop} from "../backgrounds.js";
+import {sceneBackdrop,scenePlace,sceneTransition} from "../backgrounds.js";
 
 const scenario=buildScenario(SCENES);
 
@@ -207,16 +207,55 @@ test("年長組と、ももさんの追加場面が既存ルートへ接続さ�
   assert.equal(scenario.older_team_choice.choices.length,4);
 });
 
-test("年長組は教室で帰りの挨拶をし、喫煙所の講評は先生だけで終える",()=>{
+test("年長組の帰りの挨拶から、主人公を招いて講評へ進む",()=>{
   assert.equal(scenario.work_final_tidy.next,"older_farewell_01");
   assert.equal(scenario.older_farewell_03.next,"work_final_return");
   assert.equal(scenario.ending_feedback.next,"ending_takao");
   assert.equal(scenario.ending_takao.next,"ending_breaker");
   assert.deepEqual(scenario.ending_breaker.chars,["breaker","takao"]);
   assert.equal(scenario.ending_breaker.next,"report");
+  assert.equal(scenario.final_before_20.next,"ending_invite");
+  assert.match(scenario.ending_join.text,/一服を終えていて/);
+  assert.equal(scenario.ending_join.next,"ending_01");
   for(const id of ["older_final_01","older_final_02","older_final_03"]){
     assert.deepEqual(scenario[id],{redirect:true,next:"ending_breaker"});
   }
+});
+
+test("初日の質問に主人公が答えて帰宅し、先生だけの幕間から翌朝へ進む",()=>{
+  assert.equal(scenario.work_interlude_05.speaker,"takao");
+  assert.equal(scenario.work_interlude_06.speaker,"player");
+  assert.equal(scenario.work_interlude_06.addressedTo,"takao");
+  assert.equal(scenario.work_interlude_07.speaker,"takao");
+  assert.equal(scenario.work_interlude_14.next,"day1_departure");
+  assert.equal(scenario.day1_departure.bg,"幼稚園の廊下");
+  assert.match(scenario.day1_gate.text,/家へ向かった/);
+  let id=scenario.day1_gate.next;
+  const speakers=[];
+  while(id!=="day2_01"){
+    const node=scenario[id];
+    assert.ok(node);
+    if(node.speaker)speakers.push(node.speaker);
+    id=node.next;
+  }
+  assert.deepEqual(new Set(speakers),new Set(["narrator","breaker","takao"]));
+  assert.equal(scenario.day2_01.title,"DAY 1 END");
+  assert.equal(scenario.day2_01.meta.day,1);
+  assert.equal(scenario.chapter_6.next,"tr_day2");
+  assert.equal(scenario.tr_day2.meta.day,2);
+});
+
+test("同じ教室の呼び名では暗転せず、園舎内・遠方・翌朝で転換時間が異なる",()=>{
+  const room={day:1,place:scenePlace("年中組教室")};
+  assert.equal(sceneTransition(room,{day:1,place:scenePlace("工作中の教室")}),null);
+  assert.equal(sceneTransition(room,{day:1,place:scenePlace("LEDで装飾されたクリスマス会場")}),null);
+  const hall=sceneTransition(room,{day:1,place:scenePlace("幼稚園の廊下")});
+  const restaurant=sceneTransition(room,{day:1,place:scenePlace("レストラン")});
+  const morning=sceneTransition(room,{day:2,place:scenePlace("幼稚園外観")});
+  assert.ok(hall.out>=200&&hall.in<=350);
+  assert.ok(restaurant.out>hall.out);
+  assert.ok(morning.out>restaurant.out);
+  assert.ok(sceneTransition(room,room,"dayEnd").out>morning.out);
 });
 
 test("初日にやまけん園長が名乗り、ブレーカー先生は上司のたかお先生に敬語で話す",()=>{
@@ -229,7 +268,7 @@ test("初日にやまけん園長が名乗り、ブレーカー先生は上司�
   assert.ok(opening.some(node=>node.speaker==="yamaken"&&node.text.includes("園長のやまけんです")));
   assert.ok(Object.values(scenario).some(node=>node.speaker==="breaker"&&node.text?.includes("俺の上司でもあります")));
   assert.match(scenario.smoking1_01.text,/ですよ。$/);
-  assert.match(scenario.work_hats_reply.text,/ワイ/);
+  assert.match(scenario.smoking1_banter_06.text,/サンタさんどうするのよ/);
   assert.match(scenario.ending_takao.text,/ワイ/);
 });
 

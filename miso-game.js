@@ -56,7 +56,8 @@ export function misoTiming(game,id,rescue=false){
   const character=MISO_SKILLS[id];
   const bonus=qual[id]?.[pitch.id]??1;
   const tired=id==="hustler"&&misoMood(game)==="低め"?.64:1;
-  const width=Math.min(.58,character[rescue?"rescue":"window"]*(rescue?.89+(.11*(pitch.factor-1)):pitch.factor)*bonus*tired);
+  const precision=game.story?1:Math.max(rescue?.62:.48,(rescue?.98:.93)-(game.lap-1)*(rescue?.08:.11));
+  const width=Math.min(.58,character[rescue?"rescue":"window"]*(rescue?.89+(.11*(pitch.factor-1)):pitch.factor)*bonus*tired*precision);
   const center=rescue?.71:pitch.center;
   const duration=rescue?Math.max(620,1500-(game.lap-1)*128+(pitch.id==="arc"?110:pitch.id==="fast"?-100:0))
     :Math.max(820,pitch.time-(game.lap-1)*145);

@@ -123,7 +123,7 @@ export const EXPANDED_SCENES={
   chapter_5:chapter(1,"第5章","サンタさんへのお手紙","言葉にすると、見えてくる気持ちがある。","tr_letters"),
   tr_letters:transition("一日目・夕方","年中組教室","c5_before_01",{meta:{period:"夕方",eventId:"letters"},bg:"手紙を書く教室",ambient:"pencil"}),
   interlude:chapter(1,"幕間","先生たちの放課後","園児のいない園舎には、別の静けさがある。","tr_after_school"),
-  tr_after_school:transition("一日目・放課後","誰もいない教室から、夕暮れの喫煙所へ","interlude_01",{meta:{period:"夕暮れ",eventId:"smoking1"},bg:"年中組教室",ambient:"evening_school"}),
+  tr_after_school:transition("一日目・放課後","お迎えのあとの年中組教室","work_interlude_01",{meta:{period:"放課後",eventId:"smoking1"},bg:"年中組教室",sceneCut:"time",ambient:"evening_school"}),
   chapter_6:chapter(2,"第6章","年長さんってすごい！","助ける側も、まだまだ練習中。","tr_day2"),
   tr_day2:transition("二日目・朝","NEXUS幼稚園　クリスマス会当日","c6_morning_01",{meta:{day:2,period:"朝",eventId:"arrival"},bg:"幼稚園外観",ambient:"winter_morning"}),
   chapter_7:chapter(2,"第7章","なかよしスポーツ大会","得意なことが、誰かの力になる。","tr_sports"),
@@ -865,7 +865,7 @@ const WORKDAY_SCENES={
     line("momo","ももです。上履きの袋はここに置いてね。",{chars:["momo","breaker"]}),
     line("yamaken","おはよう。園長のやまけんです。二日間よろしくね。",{chars:["yamaken","breaker"]}),
     line("yamaken","教室は廊下の突き当たり。分からないことがあったら聞いてね。"),
-    line("breaker","ありがとうございます。教室には俺が案内しますね。"),
+    line("breaker","ありがとうございます。教室に行く前に、職員室で名簿を渡しますね。"),
     line("breaker","これ、年中組八人の名簿。名前の横に顔が載ってるよ。",{bg:"職員室",chars:["breaker"]}),
     line("breaker","明日はクリスマス会なんだ。今日は年中組のみんなと準備してもらいたい。"),
     line("breaker","俺も別の仕事があるから、手が止まってる子がいたら見てあげてね。"),
@@ -971,19 +971,40 @@ const WORKDAY_SCENES={
     line("breaker","手紙は赤い箱へ。あした渡すね。")
   ],"interlude"),
   ...sequence("work_interlude",[
-    line("narrator","お迎えが終わるころ、コードを肩にかけた先生が教室へ入ってきた。"),
+    line("narrator","最後のお迎えが終わって教室はすっかり静かになった。机を拭いていると、コードを肩にかけた先生が入ってきた。",{chars:[]}),
     line("breaker","こちらは年長組のたかお先生です。俺の上司でもあります。"),
     line("takao","はじめまして。年長組のたかおです。明日は照明はワイが見るね。"),
-    line("player","よろしくお願いします。"),
-    line("takao","初日、どうだったの〜？ ブレーカーくんもお疲れさま。"),
-    line("breaker","ありがとうございます。たかお先生、少し外でお話ししてもいいですか？")
-  ],"smoking1_01",{bg:"年中組教室",chars:["breaker","takao"],bgm:"sunset"}),
+    line("player","よろしくお願いします。",{addressedTo:"takao"}),
+    line("takao","初日、どうだったの〜？",{expression:"happy"}),
+    line("player","思っていたより大変でした。",{addressedTo:"takao"}),
+    line("takao","あのクラスはねえ。賑やかだからねえ。",{expression:"happy"}),
+    line("breaker","いやあ、今日は本当に助かりました。",{expression:"happy"}),
+    line("breaker","明日もよろしくお願いしますね！"),
+    line("player","はい！ ありがとうございました。",{addressedTo:"breaker"}),
+    line("narrator","机を拭き終え、名札を外して荷物をまとめた。"),
+    line("breaker","たかお先生、このあとちょっと外行きません？"),
+    line("takao","いいよ〜。"),
+    line("player","では、お先に失礼します。また明日。",{addressedTo:"breaker"})
+  ],"day1_departure",{bg:"年中組教室",chars:["breaker","takao"],bgm:"sunset"}),
+  day1_departure:n("narrator","先生たちに一礼して、静かになった廊下を玄関まで歩いた。","day1_gate",{bg:"幼稚園の廊下",chars:[]}),
+  day1_gate:n("narrator","園の門を出て、そのまま家へ向かった。","tr_day1_smoking",{bg:"幼稚園外観",chars:[]}),
+  tr_day1_smoking:transition("その頃","園舎裏の喫煙所","smoking1_settle",{bg:"夕焼けの喫煙所",sceneCut:"interlude",meta:{period:"夕暮れ",eventId:"smoking1"},bgm:"sunset"}),
+  smoking1_settle:n("narrator","園舎裏では、ブレーカー先生とたかお先生が二人で一服していた。","smoking1_01",{bg:"夕焼けの喫煙所",chars:[]}),
+  ...sequence("smoking1_banter",[
+    line("breaker","最近マジでひどくないですか？",{expression:"troubled"}),
+    line("takao","ブレーカーくんが反応するから面白いんじゃない？",{expression:"happy"}),
+    line("breaker","いや、普通に傷つくんですよね。"),
+    line("takao","ははは。"),
+    line("breaker","明日もう休もうかな。"),
+    line("takao","サンタさんどうするのよ。",{expression:"normal"})
+  ],"smoking1_03",{bg:"夕焼けの喫煙所",chars:["breaker","takao"]}),
+  smoking1_sunset:n("narrator","二人の話し声が途切れると、園舎裏には風の音だけが残った。","day2_01",{bg:"夕焼けの喫煙所",chars:[]}),
   work_hats:n("breaker","帽子かぶったら今度は隠してるって言うんですよ。あの子たち。","work_hats_reply"),
   work_hats_reply:n("takao","じゃあワイが先にかぶっとこうか。どっちが先生か当ててもらおう。","smoking1_03"),
   ...sequence("work_decor_morning",[
     line("momo","おはよう！ 昨日どうだった？ 帰ってちゃんと寝た？"),
-    line("player","帰ったらすぐ寝ちゃいました。おはようございます。"),
-    line("narrator","年中組が八人そろった。ティーバーちゃんは廊下をのぞいた。",{bg:"飾り付け前のクリスマス会場"}),
+    line("player","大変でしたけど、帰ったらすぐ寝ちゃいました。おはようございます。"),
+    line("narrator","ももさんと教室へ向かうと、年中組が八人そろっていた。ティーバーちゃんは廊下をのぞいた。",{bg:"飾り付け前のクリスマス会場"}),
     line("teaver","なんで今日ブレーカー先生いないの？"),
     line("takao","昨日みんなにハゲって言われて、へこんだみたいだよ。今日はワイが見るね。"),
     line("volde","としさ〜〜ん！！ 今日はこっちで一緒にやろ！",{chars:["toshi","volde","children"]}),
@@ -1448,7 +1469,40 @@ export function buildScenario(baseScenes){
   stageStarCut(merged);
   stageStoryAdditions(merged);
   stageChristmasSanta(merged);
+  stageTravelAndEvenings(merged);
   return merged;
+}
+
+function stageTravelAndEvenings(scenes){
+  const update=(id,extra)=>Object.assign(scenes[id],extra);
+  update("smoking1_01",{text:"今日も子どもたちにハゲって言われたんですよ。",expression:"troubled"});
+  update("smoking1_02",{text:"また言われたの〜？",next:"smoking1_banter_01"});
+  update("smoking1_02b",{redirect:true,next:"smoking1_banter_01"});
+  update("work_hats",{redirect:true,next:"smoking1_banter_01"});
+  update("work_hats_reply",{redirect:true,next:"smoking1_banter_04"});
+  update("smoking1_03",{text:"……それはやりますけど。",next:"smoking1_sunset",expression:"normal"});
+  scenes.day2_01=transition("DAY 1 END","一日目・終了","chapter_6",{
+    bg:"夕焼けの喫煙所",sceneCut:"dayEnd",meta:{day:1,period:"夕暮れ",eventId:"smoking1"},
+    effects:{flags:{day1Complete:true}},bgm:null
+  });
+  update("tr_sports",{subtitle:"体育館・スポーツレクリエーション",bg:"体育館"});
+  scenes.cake_plan_gift_reply=n("akane","うん！ サンタさんの好きなもの、考えてくるね。","work_cake_plan_05",{chars:["akane","breaker"],expression:"happy"});
+  update("work_cake_plan_04",{next:"cake_plan_gift_reply"});
+  update("nishida_class_01",{text:"はい。二日間よろしくお願いします！",addressedTo:"nishida"});
+  scenes.sports_walk=n("narrator","出し物の相談を終え、お昼はみんなで体育館へ向かった。","chapter_7",{chars:[]});
+  update("work_performance",{next:"sports_walk"});
+  scenes.kitchen_walk=n("narrator","体育館で写真を撮り終えると、奥歯くんたちとケーキを作る調理室へ向かった。","chapter_8",{chars:[]});
+  update("sports_photo_03",{next:"kitchen_walk"});
+  update("work_cake_finish_04",{text:"ケーキを冷蔵庫に入れ、配膳と出し物の支度をしているみんなのところへ戻った。"});
+  for(const id of ["work_party_intro_01","work_party_intro_02","work_party_intro_03","work_party_intro_04"]){
+    update(id,{bg:"飾り付け後のクリスマス会場"});
+  }
+  update("work_belong_late",{text:"昼食前に床を拭いている間、かばんは玄関に運ばれていた。帰りの会の前に全員分を教室に戻した。"});
+  update("work_bill",{text:"もう一回メニュー見てもいい？ ……うん。俺が店の人と話すからみんなは席で待っててね。"});
+  update("final_before_19",{text:"片付けを終えて玄関へ出ると、園児たちが一人ずつ迎えに来た家族と帰っていった。"});
+  update("final_before_20",{next:"ending_invite"});
+  scenes.ending_invite=n("breaker","片付けも終わったし、帰る前に二日間の話をしようか。たかお先生も園舎裏にいます。","ending_join",{bg:"幼稚園外観",chars:["breaker"]});
+  scenes.ending_join=n("narrator","ブレーカー先生と園舎裏へ回った。たかお先生は一服を終えていて、三人で喫煙所の外のベンチに腰を下ろした。","ending_01",{bg:"夕焼けの喫煙所",chars:["breaker","takao"],sceneCut:"interlude"});
 }
 
 function stageStarCut(scenes){
