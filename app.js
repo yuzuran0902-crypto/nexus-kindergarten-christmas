@@ -11,7 +11,7 @@ import {buildScenario} from "./expanded-scenes.js";
 import {preloadBackgrounds,prepareBackdrop,sceneBackdrop,scenePlace,sceneTransition,showBackdrop} from "./backgrounds.js";
 import {managementHTML,wireManagement,managementSummaryHTML} from "./management-ui.js";
 import {beginManagement,managementStoryBeat} from "./management.js";
-import {SHIFT,PERFORMANCES,ROSTER,ROSTER_FOOT,applyMisoStoryResult,applyStarCutResult,openShift,setJob,startShift,shiftOptions,advanceShift,contactFamilies,openMatch,matchField,matchPlayLabel,playMatch,handlePants,openFinalResponse,respondFinal,finalOptions,dialoguePages,staffConversation} from "./workday.js";
+import {SHIFT,PERFORMANCES,ROSTER,ROSTER_FOOT,applyMisoStoryResult,applyStarCutResult,openShift,setJob,startShift,shiftOptions,advanceShift,partyCheckOptions,completePartyCheck,partyReadyText,contactFamilies,openMatch,matchField,matchPlayLabel,playMatch,handlePants,openFinalResponse,respondFinal,finalOptions,dialoguePages,staffConversation} from "./workday.js";
 
 const KEY="nexus-christmas-v1"; const META="nexus-christmas-meta-v1";
 const app=document.querySelector("#app"), toastEl=document.querySelector("#toast"), importer=document.querySelector("#import-file");
@@ -291,6 +291,7 @@ function activeNode(){
 }
 function resolveNodeText(node){
   if(node.dynamic){
+    if(node.dynamic==="partyReady")return partyReadyText(state.shifts?.party,node.text);
     if(node.dynamic==="directorCraftReply"){
       return state.shifts?.craft?.used?.["obenjo:stars"]
         ? "星だよ〜！ 一個で八個分の大きさにしてみたの。"
@@ -929,7 +930,7 @@ function renderWorkday(node){
         ${children.map(id=>`<option value="${id}" ${job[role]===id?"selected":""} ${job[role]!==id&&shift.jobs.some(j=>j.owner===id||j.helper===id)?"disabled":""}>${name(id)}</option>`).join("")}</select></label>`;
       body=`<p><strong>園内時間　残り ${shift.left*stepMinutes} 分</strong> / ${minutes} 分　${shift.jobs.filter(j=>j.count>=j.target).length} / ${shift.jobs.length} 作業完了</p>`;
       if(shift.id==="decorate")body+=`<p>使える星 ${shift.available} 個 ／ 輪飾り ${shift.rings} 本</p>`;
-      body+=`<p>${shift.id==="craft"?"窓と舞台に使う飾りを用意。時間切れか全作業の完了で終了。":shift.id==="decorate"?"昨日の飾りを取り付け、LEDを確認。時間切れか全作業の完了で終了。":"開演までに残った準備を処理。時間切れか全作業の完了で終了。"}</p>`;
+      body+=`<p>${shift.id==="craft"?"窓と舞台に使う飾りを用意。時間切れか全作業の完了で終了。":shift.id==="decorate"?"昨日の飾りを取り付け、LEDを確認。時間切れか全作業の完了で終了。":"残っている準備から進めよう。時間が余れば、開演前の仕上げまでできます。"}</p>`;
       if(shift.setback)body+=`<p>持ち越し　${esc(shift.setback)}</p>`;
       if(shift.id==="party"&&state.flags.starMount&&shift.jobs.find(j=>j.id==="lights").count<4)body+="<p>持ち越し　巨大な星の照明。配線を増やしたため、照明を優先して合図を合わせる必要があります。</p>";
       if(shift.phase==="assign"&&shift.id!=="party"){
@@ -953,11 +954,16 @@ function renderWorkday(node){
           button(shift.id==="party"?"残りの準備を確認する":"作業を始める","start",shift.jobs.some(j=>!j.owner));
       }else{
         body+=`<section aria-label="今回の会話" aria-live="polite">${list(shift.log)}</section>`;
+        const checks=partyCheckOptions(shift);
+        const checkPanel=checks.length?`<fieldset class="management-task"><legend>開演前の仕上げ</legend>
+          <p>あと ${Math.min(shift.left,2-(shift.finalChecks?.length??0),checks.length)} 回。1回につき園内時間が ${stepMinutes} 分進みます。</p>
+          <div class="workday-controls">${checks.map(({id,label})=>button(label,"party-check:"+id)).join("")}</div></fieldset>`:"";
         if(shift.phase==="result"){
+          body+=checkPanel;
           body+=`<p>先生への引き継ぎ　${esc(shift.result.handoff.join("、")||"なし")}</p>
             ${shift.result.cut?.length?`<p>切り上げ　${esc(shift.result.cut.join("、"))}</p>`:""}
             <p>残った困りごと　${esc(shift.result.pending.map(i=>name(i.id)).join("、")||"なし")}</p>
-            <p>主な事件　${esc(shift.incidents.join(" ／ ")||"なし")}</p>`+button("物語を進める","next");
+            <p>主な事件　${esc(shift.incidents.join(" ／ ")||"なし")}</p>`+button(shift.id==="party"?"開演へ進む":"物語を進める","next");
         }else{
           body+=`<p>あと ${shift.left} 回行動できます。1回につき園内時間が ${stepMinutes} 分進み、その間も全員が作業します。</p>`;
           if(shift.id==="decorate"&&!shift.senior)body+="<p>年長組へのお願いは一度だけ。助けてもらっても、指示の受け取り方までは変わりません。</p>";
@@ -967,7 +973,7 @@ function renderWorkday(node){
           body+=`<p><label>様子を見る園児 <select data-focus-child><option value="">全員</option>
             ${targets.map(id=>`<option value="${id}" ${id===target?"selected":""}>${name(id)}</option>`).join("")}</select></label></p>
             ${target?button(name(target)+"の名簿","roster:"+target):""}
-            <div class="workday-controls">${options.filter(o=>!target||!o.child||o.child===target).map(o=>button(o.label,"work:"+o.key)).join("")}</div>`;
+            <div class="workday-controls">${options.filter(o=>!target||!o.child||o.child===target).map(o=>button(o.label,"work:"+o.key)).join("")}</div>`+checkPanel;
         }
       }
     }else{
@@ -1025,6 +1031,7 @@ function renderWorkday(node){
     let changed=false;
     if(action==="start")changed=startShift(state,shift);
     if(action.startsWith("work:"))changed=advanceShift(state,shift,part);
+    if(action.startsWith("party-check:"))changed=completePartyCheck(state,shift,part);
     if(action==="kickoff"&&match.team.length===4){
       match.phase="play";
       match.log=[{speaker:"akane",text:"四回プレーしたら終了！ 点が多いほうの勝ちね。"}];

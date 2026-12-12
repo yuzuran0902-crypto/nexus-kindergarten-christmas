@@ -4,7 +4,8 @@ import {createState, CHILDREN} from "../engine.js";
 import {SCENES} from "../game-data.js";
 import {buildScenario} from "../expanded-scenes.js";
 import {contactFamilies,openShift,setJob,startShift,shiftOptions,advanceShift,openMatch,playMatch,handlePants,
-  ROSTER,SHIFT,finalOptions,openFinalResponse,respondFinal,dialoguePages,staffConversation,matchField,matchPlayLabel} from "../workday.js";
+  ROSTER,SHIFT,finalOptions,openFinalResponse,respondFinal,dialoguePages,staffConversation,matchField,matchPlayLabel,
+  partyCheckOptions,completePartyCheck,partyReadyText} from "../workday.js";
 
 const game=buildScenario(SCENES);
 const progress=(shift,id)=>shift.jobs.find(job=>job.id===id).count;
@@ -403,6 +404,42 @@ test("準備が遅れても開演へ進める。先生へ預けた作業は完�
   assert.ok(shift.result.handoff.includes("プレゼント台と客席を準備"));
   assert.notEqual(progress(shift,"gift"),3);
   assert.equal(state.flags.starFinished,undefined);
+});
+
+test("第8章だけ、準備が進むと開演前の仕上げを選べて会話に反映される",()=>{
+  const state=createState(4),shift=openShift(state,"party");
+  assert.deepEqual(partyCheckOptions(shift),[]);
+  startShift(state,shift);
+  assert.deepEqual(partyCheckOptions(shift),[]);
+  shift.jobs.find(job=>job.id==="show").count=3;
+  assert.deepEqual(partyCheckOptions(shift).map(({id})=>id),["aisle","cue"]);
+  const left=shift.left;
+  assert.ok(completePartyCheck(state,shift,"cue"));
+  assert.equal(shift.left,left-1);
+  assert.equal(shift.log[0].speaker,"teaver");
+  assert.equal(completePartyCheck(state,shift,"cue"),false);
+  const saved=JSON.parse(JSON.stringify(state));
+  const restored=openShift(saved,"party");
+  assert.match(partyReadyText(restored,game.work_party_ready.text),/片手を上げ/);
+  assert.deepEqual(partyCheckOptions(openShift(saved,"craft")),[]);
+});
+
+test("完了後の余り時間を使う仕上げは2回まで。進捗と評価は二重加算しない",()=>{
+  const state=createState(4),shift=openShift(state,"party");
+  shift.jobs.forEach(job=>{job.count=job.target;});
+  startShift(state,shift);
+  advanceShift(state,shift,"wait");
+  assert.equal(shift.phase,"result");
+  const {progress,records}=state;
+  const left=shift.left;
+  assert.ok(completePartyCheck(state,shift,"aisle"));
+  assert.ok(completePartyCheck(state,shift,"gifts"));
+  assert.equal(shift.left,left-2);
+  assert.deepEqual(partyCheckOptions(shift),[]);
+  assert.match(partyReadyText(shift,game.work_party_ready.text),/通路.*目印.*拍手/);
+  assert.equal(state.progress,progress);
+  assert.equal(state.records.length,records.length);
+  assert.equal(game.work_party_ready.next,"chapter_9");
 });
 
 test("得意なパスとズボンの事件の表情が保存され、再読み込み後も同じ表情になる",()=>{

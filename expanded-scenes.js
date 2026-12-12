@@ -1031,7 +1031,7 @@ const WORKDAY_SCENES={
     line("takao","ワイとハスラーくんは照明を見てるね。どこから急ぐか決めてもらえるかい？")
   ],"work_party",{bg:"ケーキ作りの調理スペース",chars:["momo","okuba","akane","takao"]}),
   work_party:{type:"shift",round:"party",bg:"飾り付け後のクリスマス会場",next:"work_party_ready"},
-  work_party_ready:n("narrator","会場から拍手が聞こえた。ケーキを運ぶのは、サンタさんが来てからだ。","chapter_9"),
+  work_party_ready:n("narrator","会場から拍手が聞こえた。ケーキを運ぶのは、サンタさんが来てからだ。","chapter_9",{dynamic:"partyReady",chars:[]}),
   ...sequence("work_cake_finish",[
     line("narrator","奥歯くんは持ち寄った材料を全部使った。生ハムもクリームの間へ敷いた。"),
     line("narrator","最後にクリームで覆って、いちごを並べた。見えるのは白いクリームといちごだけだ。"),
@@ -1206,7 +1206,7 @@ function integrateWorkday(scenes){
   update("day2_01",{text:"一日目の準備を終えた。明日はクリスマス会。"});
   update("work_opening_03",{next:"work_show_01"});
   update("work_cake_finish_05",{next:"work_party_intro_01"});
-  update("work_party_intro_04",{text:"ワイとハスラーくんは照明見てるね。あとは何を間に合わせる？"});
+  update("work_party_intro_04",{text:"ワイとハスラーくんは照明見てるね。早く済んだら、入口や舞台袖も一度見ておこうか。"});
   update("work_party_intro_02",{text:"ケーキは冷蔵庫。出す時間になったら呼んで。"});
   update("work_party_intro_01",{text:"開演まであと40分。ケーキはその間に冷やしておこうね。"});
   update("calpis_ham",{text:"うん、ぼくが拭くよ。二人は先に上着を取りに行ってて。"});

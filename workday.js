@@ -586,6 +586,50 @@ export function advanceShift(state,shift,key){
   return true;
 }
 
+const partyChecks={
+  aisle:{
+    label:"ももさんと入口から客席まで歩く",
+    lines:[say("momo","ここ、椅子の脚が通路に出てるね。一脚だけ中に入れよう。"),
+      say("narrator","椅子を引くと、入口から後ろの席までまっすぐ通れるようになった。")],
+    ready:"ももさんが空けた通路から、最初のお客さんが入ってきた。"
+  },
+  cue:{
+    label:"ティーバーちゃんと舞台袖で開演の合図を合わせる",
+    job:"show",
+    lines:[say("teaver","前田くんの名前を呼んだら、手はこう？"),
+      say("maeda","そうそう。さっきの両手だと、ぼくも拍手しちゃうからね！","happy")],
+    ready:"舞台袖でティーバーちゃんが片手を上げ、前田くんがうなずいた。"
+  },
+  gifts:{
+    label:"あかねくんとプレゼントの受け渡しを試す",
+    job:"gift",
+    lines:[say("akane","こっちから受け取って向こうへ戻れば、次の子とぶつからないね。","thinking"),
+      say("narrator","二人で一度歩いてから、受け取る場所に目印を置いた。")],
+    ready:"あかねくんがプレゼント台のそばに置いた目印を、最後にもう一度確かめた。"
+  }
+};
+
+export function partyCheckOptions(shift){
+  const completed=shift?.finalChecks??[];
+  if(shift?.id!=="party"||!["work","result"].includes(shift.phase)||shift.left<1||completed.length>=2)return [];
+  if(shift.phase==="work"&&shift.jobs.filter(job=>job.count>=job.target).length<2)return [];
+  return Object.entries(partyChecks).filter(([id,{job}])=>!completed.includes(id)&&
+    (!job||byId(shift,job).count>=byId(shift,job).target)).map(([id,{label}])=>({id,label}));
+}
+
+export function completePartyCheck(state,shift,id){
+  if(!partyCheckOptions(shift).some(option=>option.id===id))return false;
+  (shift.finalChecks??=[]).push(id);
+  shift.log=partyChecks[id].lines.map(line=>({...line}));
+  if(shift.phase==="work")tick(state,shift);
+  else shift.left--;
+  return true;
+}
+
+export function partyReadyText(shift,text){
+  return (shift?.finalChecks??[]).map(id=>partyChecks[id]?.ready??"").join("")+text;
+}
+
 export function openMatch(state){
   return state.match??={phase:"team",team:["teaver","katana","ham","okuba"],score:[0,0],turn:0,log:[],pants:false,
     rngState:((state.seed??state.rngState)^0xf02caa79)>>>0,rolls:{}};
