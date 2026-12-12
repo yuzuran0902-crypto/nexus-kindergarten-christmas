@@ -1,10 +1,11 @@
 import {CHILDREN,mulberry32} from "./engine.js";
 
 export const MISO_KIDS=CHILDREN;
+const voldeCatchChance=.02;
 export const MISO_SKILLS={
   okuba:{window:.30,rescue:.32,note:"速い球が得意"},obenjo:{window:.25,rescue:.28,note:"指示どおり 1/3"},
   katana:{window:.12,rescue:.16,note:"指示の理解 1/2"},teaver:{window:.42,rescue:.43,note:"速い球と変化球が得意"},
-  ham:{window:.38,rescue:.47,note:"高い球と重い容器が得意"},volde:{window:0,rescue:0,note:"必ず失敗・救援必須"},
+  ham:{window:.38,rescue:.47,note:"高い球と重い容器が得意"},volde:{window:.18,rescue:.20,note:"タイミングが合うと約2%で成功"},
   hustler:{window:.32,rescue:.32,note:"やる気で成功幅が変化"},akane:{window:.36,rescue:.50,note:"変化球と救援が得意"}
 };
 export const MISO_THROWS={
@@ -77,7 +78,8 @@ function resolveCatch(game,id,elapsed,rescue){
   const timing=misoTiming(game,id,rescue);
   const position=elapsed/timing.duration;
   const accurate=position>=timing.low&&position<=timing.high;
-  const refuses=id==="volde"||(accurate&&(id==="katana"&&game.random()>=.5||id==="obenjo"&&game.random()>=1/3));
+  const refuses=id==="volde"?(!accurate||game.random()>=voldeCatchChance)
+    :accurate&&(id==="katana"&&game.random()>=.5||id==="obenjo"&&game.random()>=1/3);
   if(refuses){
     const moves=failureMoves[id];
     const [move,reason]=moves[Math.floor(game.random()*moves.length)];

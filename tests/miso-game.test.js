@@ -63,16 +63,16 @@ test("a rescue uses the original child's turn and each helper can rescue only on
   assert.equal(g.rescues,2);
   assert.equal(g.cleared,0);
 });
-test("Volde always misses catch or rescue, on every throw",()=>{
-  for(const turn of [0,1,2,3,4,6]){
+test("Volde succeeds on a roll below 2% only within the catch or rescue window",()=>{
+  for(const story of [false,true]){
     for(const isRescue of [false,true]){
-      const g=createMisoGame({random:()=>.5});
-      g.used=MISO_KIDS.filter(id=>id!=="volde"&&id!=="ham").slice(0,turn);
-      if(isRescue){startMisoCatch(g,"ham","volde");pressMiso(g,1);}
-      else startMisoCatch(g,"volde");
-      const result=pressMiso(g,center(g,"volde",isRescue));
-      assert.equal(result.ok,false);
-      assert.equal(g.phase,"dropped");
+      for(const [roll,onTime,ok] of [[.019,true,true],[.02,true,false],[0,false,false]]){
+        const g=createMisoGame({story,random:()=>roll});
+        if(isRescue){startMisoCatch(g,"ham","volde");pressMiso(g,1);}
+        else startMisoCatch(g,"volde");
+        assert.equal(pressMiso(g,onTime?center(g,"volde",isRescue):1).ok,ok);
+        assert.equal(g.phase,ok?"review":"dropped");
+      }
     }
   }
 });
@@ -82,8 +82,8 @@ test("specific obedience/use remains exactly one third or one half in catches an
       for(const [roll,ok] of [[boundary-Number.EPSILON,true],[boundary,false]]){
         const g=createMisoGame({random:()=>roll});
         if(isRescue){
-          startMisoCatch(g,"volde",id);
-          pressMiso(g,center(g,"volde"));
+          startMisoCatch(g,"ham",id);
+          pressMiso(g,1);
         }else startMisoCatch(g,id);
         assert.equal(pressMiso(g,center(g,id,isRescue)).ok,ok);
       }
@@ -116,7 +116,7 @@ test("story results are applied once and failure still returns to the soccer sto
   assert.equal(applyMisoStoryResult(JSON.parse(JSON.stringify(state)),misoSummary(g)),false);
   assert.equal(state.progress,4);
   const failed=createState(3);
-  const lose=createMisoGame({story:true});
+  const lose=createMisoGame({story:true,random:()=>.5});
   startMisoCatch(lose,"volde");
   pressMiso(lose,center(lose,"volde"));
   applyMisoStoryResult(failed,misoSummary(lose));
@@ -126,7 +126,7 @@ test("story results are applied once and failure still returns to the soccer sto
   assert.equal(scenario[scenario.sports_miso_catch.next].next,"work_sports_intro_01");
 });
 test("records keep the best result and unique titles; the two anger effects exist separately",()=>{
-  const g=createMisoGame();
+  const g=createMisoGame({random:()=>.5});
   startMisoCatch(g,"volde");
   pressMiso(g,center(g,"volde"));
   const bad=misoSummary(g);
