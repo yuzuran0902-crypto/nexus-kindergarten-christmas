@@ -861,7 +861,7 @@ function finishGame(){
   if(replaying)document.querySelector("#ending-main").onclick=loadAuto;
   document.querySelector("#back-title").onclick=title;
   document.querySelector("#ending-chapters").onclick=openChapterList;
-  document.querySelector("#credits").onclick=()=>modal('<h2>スタッフロール</h2><p>原案・キャラクター設定・エピソード提供　作者</p><p>舞台・登場人物　NEXUS幼稚園</p><button class="btn" data-close>閉じる</button>');
+  document.querySelector("#credits").onclick=()=>modal('<h2>スタッフロール</h2><p>原案・キャラクター設定・エピソード提供　ぼるで</p><p>ゲーム実装　Codex</p><button class="btn" data-close>閉じる</button>');
   document.querySelector("#ending-album").onclick=openAlbum;
 }
 
