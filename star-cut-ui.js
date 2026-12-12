@@ -33,7 +33,7 @@ export function renderStarCutGame(surface,{result,reaction,onFinish,onContinue})
       if(reaction.portrait){
         const image=document.createElement("img");
         image.src=reaction.portrait;
-        image.alt="";
+        image.alt=`${reaction.name}の反応`;
         image.addEventListener("error",()=>image.remove(),{once:true});
         card.prepend(image);
       }
