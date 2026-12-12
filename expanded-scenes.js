@@ -908,11 +908,19 @@ const WORKDAY_SCENES={
     line("okuba","ケーキはぼくが作る。袋に名前だけ書いといて。"),
     line("akane","ぼくはサンタさんへのプレゼントを考えてもいい？"),
     line("breaker","あかねくん、こういうの得意そうだね。お願いしていい？"),
-    line("volde","私のはくるっと巻けるやつ。何かは明日のお楽しみ！"),
-    line("ham","ぼくのは朝ごはんにもなるよ。"),
-    line("obenjo","私のは、お茶といっしょに食べるとおいしいよ〜。"),
+    line("volde","私のは薄くてしょっぱいやつ。くるっと巻けるよ。何かは明日のお楽しみ！"),
+    line("ham","ぼくのは牛乳をかけると朝ごはんになるよ。かける前はパリパリ。"),
+    line("obenjo","ざくざくで甘じょっぱいおやつ！ お茶といっしょだとおいしいよ〜。"),
     line("breaker","心配な子がいたら二人まで先にお家へ連絡できるよ。どの子にしようか？")
   ],"work_contacts",{bg:"年中組教室",chars:["children","breaker"]}),
+  cake_plan_gift_reply:n("akane","うん！ サンタさんの好きなもの、考えてくるね。","cake_plan_hints_ask",{chars:["akane","breaker"],expression:"happy"}),
+  cake_plan_hints_ask:n("player","みんなはどんな材料を持ってくる？ 名前は内緒でいいから、ヒントを一つずつ教えて。","work_cake_plan_05",{chars:["volde","ham","obenjo","hustler","teaver","katana","okuba"]}),
+  ...sequence("cake_plan_hints",[
+    line("hustler","冷凍庫に入ってるやつ。外はパリパリで、中は冷たくて甘い。"),
+    line("teaver","白くて細長いお菓子！ ポキッて折って食べるんだ。"),
+    line("katana","黄色くて真ん中に穴が開いてる、甘い果物だよ。"),
+    line("okuba","ちっちゃい山みたいなやつ。上がいちご味で下がチョコ。")
+  ],"work_cake_plan_08"),
   work_contacts:{type:"contacts",next:"work_cake_plan_end"},
   work_cake_plan_end:n("narrator","先生が連絡を入れた。奥歯くんは持ち帰るメモに『あした ケーキ』と書いた。","chapter_3"),
   ...sequence("work_craft_intro",[
@@ -1095,7 +1103,8 @@ function integrateWorkday(scenes){
     tr_day1_morning:"start_intro_01",tr_to_classroom:"start_class_01",
     start_intro_12:"nishida_intro",start_class_29:"nishida_class_01",work_back_03:"nishida_receipt_01",
     older_recess_23:"older_recess_28",older_free_10:"older_free_18",older_free_22:"older_free_24",
-    tr_cake_plan:"work_cake_plan_01",tr_craft:"work_craft_intro_01",
+    tr_cake_plan:"work_cake_plan_01",work_cake_plan_04:"cake_plan_gift_reply",
+    work_cake_plan_07:"cake_plan_hints_01",tr_craft:"work_craft_intro_01",
     tr_snack:"work_snack_01",calpis_02:"calpis_cloth",calpis_together:"work_restaurant_intro",
     calpis_self:"work_restaurant_intro",calpis_ham:"work_restaurant_intro",calpis_scold_04:"work_restaurant_intro",
     steak_01:"steak_04",steak_report:"work_bill",steak_alone:"work_bill",steak_react_05:"steak_drama",
@@ -1486,8 +1495,6 @@ function stageTravelAndEvenings(scenes){
     effects:{flags:{day1Complete:true}},bgm:null
   });
   update("tr_sports",{subtitle:"体育館・スポーツレクリエーション",bg:"体育館"});
-  scenes.cake_plan_gift_reply=n("akane","うん！ サンタさんの好きなもの、考えてくるね。","work_cake_plan_05",{chars:["akane","breaker"],expression:"happy"});
-  update("work_cake_plan_04",{next:"cake_plan_gift_reply"});
   update("nishida_class_01",{text:"はい。二日間よろしくお願いします！",addressedTo:"nishida"});
   scenes.sports_walk=n("narrator","出し物の相談を終え、お昼はみんなで体育館へ向かった。","chapter_7",{chars:[]});
   update("work_performance",{next:"sports_walk"});

@@ -288,6 +288,24 @@ test("クリスマス会の後、園児たちは片付けの途中で仲直り�
 });
 
 
+test("主人公が頼んでから、翌日ケーキの材料を持ってくる七人全員がヒントを出す",()=>{
+  assert.equal(scenario.work_cake_plan_04.next,"cake_plan_gift_reply");
+  assert.equal(scenario.cake_plan_gift_reply.next,"cake_plan_hints_ask");
+  const ask=scenario.cake_plan_hints_ask;
+  assert.equal(ask.speaker,"player");
+  assert.match(ask.text,/ヒントを一つずつ教えて/);
+  const hints=[];
+  for(let id=ask.next;id!=="work_cake_plan_08";id=scenario[id].next){
+    assert.ok(scenario[id]?.text);
+    assert.ok(hints.length<7);
+    hints.push(scenario[id].speaker);
+  }
+  assert.equal(hints[0],"volde");
+  const nextDay=Array.from({length:7},(_,i)=>scenario[`work_ingredients_0${i+1}`].speaker);
+  assert.deepEqual(hints.sort(),nextDay.sort());
+  assert.equal(scenario.work_cake_plan_08.next,"work_contacts");
+});
+
 test("材料相談の翌日は選んだ相手にだけ一人ずつ質問し、調理と冷却の後に開演準備へつながる",()=>{
   for(const contacts of [[],["obenjo"],["volde"],["obenjo","volde"]]){
     let id="cake_contact";
