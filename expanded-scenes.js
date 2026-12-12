@@ -1453,9 +1453,11 @@ export function buildScenario(baseScenes){
 // Each beat inherits the last pose in script order, so a save can resume on any dialogue page.
 function stageChristmasSanta(scenes){
   scenes.party_santa_voice={...scenes.party_santa_voice,next:"party_reindeer_01"};
+  scenes.party_reindeer_entry=n("narrator","サンタさんの隣で、角の大きなトナカイが包みを運んでいた。","party_santa_voice");
+  scenes.party_02={...scenes.party_02,next:"party_reindeer_entry"};
   Object.assign(scenes,sequence("party_reindeer",[
     line("yamaken_reindeer","メリークリスマース！"),
-    line("volde","角つけてる！ やまけん先生じゃん。",{expression:"happy",chars:["volde","yamaken_reindeer"]}),
+    line("volde","あれ、なんか聞いたことある声だな。",{expression:"happy",chars:["volde","yamaken_reindeer"]}),
     line("yamaken_reindeer","今日はトナカイです。"),
     line("santa","ふぉっふぉっふぉ。今日はそういうことにしてくれんかの。")
   ],"party_santa_children",{chars:["yamaken_reindeer"]}));
@@ -1473,6 +1475,9 @@ function stageChristmasSanta(scenes){
     line("yamaken_reindeer","……トナカイが作りました。",{expression:"troubled"}),
     line("santa","ふぉっふぉっふぉ。そろそろケーキも見せてもらおうかの。")
   ],"party_06",{chars:["yamaken_reindeer"]}));
+  scenes.party_frame_sports=n("teaver","あ、試合のあとにみんなで撮ったやつだ！","party_frame_04",{
+    condition:"sportsPhoto",chars:["teaver","yamaken_reindeer"],expression:"excited"});
+  scenes.party_frame_03={...scenes.party_frame_03,next:"party_frame_sports"};
   scenes.party_02={...scenes.party_02,chars:["yamaken_reindeer"]};
   scenes.party_santa_children={...scenes.party_santa_children,chars:["yamaken_reindeer","children"]};
   scenes.party_06={...scenes.party_06,chars:[]};
@@ -1490,16 +1495,22 @@ function stageChristmasSanta(scenes){
     work_fight_safety:"thinking",santa_words_07:"happy",santa_pause:"normal",
     nishida_santa_entrance:"surprised",nishida_03:"troubled"
   };
-  let pose="normal";
+  const reindeerChanges={
+    party_02:"happy",party_frame_07:"troubled",party_06:"normal",party_08:"surprised",
+    party_volde_chef:"troubled",work_fight_safety:"thinking",santa_pause:"normal",
+    nishida_santa_entrance:"surprised",nishida_03:"troubled"
+  };
+  const lightingCutaways=new Set(["fight_led_hustler","fight_led_takao","fight_led_player"]);
+  let pose="normal",reindeerPose="normal";
   for(let id="party_02";id&&id!==scenes.nishida_04.next;id=scenes[id].next){
     const node=scenes[id];
     pose=changes[id]??pose;
-    scenes[id]={...node,santaPose:pose,portraitScene:"christmas_party"};
+    reindeerPose=reindeerChanges[id]??reindeerPose;
+    scenes[id]={...node,santaPose:pose,reindeerPose:lightingCutaways.has(id)?undefined:reindeerPose,
+      portraitScene:"christmas_party"};
   }
   // Keep the older speech entry usable for saves from before the speech was split.
-  scenes.santa_speech={...scenes.santa_speech,santaPose:"thinking",portraitScene:"christmas_party"};
-  scenes.party_santa_water.reindeerPose="surprised";
-  scenes.nishida_04.reindeerPose="troubled";
+  scenes.santa_speech={...scenes.santa_speech,santaPose:"thinking",reindeerPose:"thinking",portraitScene:"christmas_party"};
 }
 
 function stageStoryAdditions(scenes){
@@ -1589,7 +1600,7 @@ function stageStoryAdditions(scenes){
 
   insert("work_sports_end","sports_photo",[
     line("yamaken","試合おつかれさま。着替えが済んだら、みんなで写真撮ろう。",{expression:"happy"}),
-    line("narrator","全員が揃ってから、やまけん先生がカメラを構えた。カシャッ。",{se:"shutter"}),
+    line("narrator","全員が揃ってから、やまけん先生がカメラを構えた。カシャッ。",{se:"shutter",effects:{flags:{sportsPhoto:true}}}),
     line("volde","今のは走ってるとこじゃないから残していいよ。",{expression:"normal"})
   ],{bg:"体育館",chars:["yamaken","volde","teaver"]});
 

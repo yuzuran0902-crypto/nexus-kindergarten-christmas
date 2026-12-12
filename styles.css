@@ -329,8 +329,8 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
   width: min(37.5vw, 347px);
 }
 .workday-portraits .illustrated-standee[data-character="ham"] { aspect-ratio: 360 / 416; }
-.character-layer .illustrated-standee:is([data-character="yamaken"], [data-character="breaker"], [data-character="takao"], [data-character="momo"]) { width: min(43vw, 400px); height: min(72dvh, 560px); }
-.workday-portraits .illustrated-standee:is([data-character="yamaken"], [data-character="breaker"], [data-character="takao"], [data-character="momo"]) { aspect-ratio: 480 / 520; }
+.character-layer .illustrated-standee:is([data-character="yamaken"], [data-character="yamaken_reindeer"], [data-character="breaker"], [data-character="takao"], [data-character="momo"]) { width: min(43vw, 400px); height: min(72dvh, 560px); }
+.workday-portraits .illustrated-standee:is([data-character="yamaken"], [data-character="yamaken_reindeer"], [data-character="breaker"], [data-character="takao"], [data-character="momo"]) { aspect-ratio: 480 / 520; }
 
 /* Background art stays mounted while the dialogue and work panels update. */
 .scene-background, .scene-content, .scene-picture { position: absolute; inset: 0; }
@@ -439,7 +439,7 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
   height: min(72dvh, 560px);
 }
 
-.character-layer .standee[data-character="yamaken_reindeer"] {
+.character-layer .standee:not(.illustrated-standee)[data-character="yamaken_reindeer"] {
   width: min(20vw, 150px);
   height: min(26dvh, 165px);
 }

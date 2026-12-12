@@ -524,3 +524,17 @@ test("追加会話は既存のゲーム進行、写真の伏線、ステーキ�
   assert.equal(scenario.party_frame_08.next,"party_06");
   assert.equal(scenario.party_06.eventCg,"christmas_cake");
 });
+
+test("トナカイ衣装の表情は登場、配布、ケーキ、喧嘩と終盤の反応に沿う",()=>{
+  const poses={
+    party_02:"happy",party_reindeer_03:"happy",party_frame_01:"happy",
+    party_06:"normal",party_07:"normal",party_08:"surprised",party_santa_water:"surprised",
+    fight_01:"troubled",fight_cake_crowd:"troubled",work_final_response:"thinking",
+    fight_santa_stands:"thinking",santa_words_07:"thinking",
+    nishida_02:"surprised",nishida_04:"troubled"
+  };
+  for(const [id,pose] of Object.entries(poses))assert.equal(scenario[id].reindeerPose,pose,id);
+  assert.equal(scenario.party_frame_sports.condition,"sportsPhoto");
+  assert.equal(scenario.sports_photo_02.effects.flags.sportsPhoto,true);
+  assert.equal(scenario.ending_01.reindeerPose,undefined);
+});
