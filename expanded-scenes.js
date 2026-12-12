@@ -1484,6 +1484,13 @@ function stageChristmasSanta(scenes){
   scenes.party_santa_water={...scenes.party_santa_water,
     text:"トナカイがケーキ台を押さえ、ハムくんが水を差し出した。サンタさんはひと口飲んでうなずいた。",
     chars:["yamaken_reindeer","ham","okuba","volde"]};
+  scenes.nishida_01={...scenes.nishida_01,text:"メリークリスマース！！"};
+  scenes.nishida_02={...scenes.nishida_02,text:"あ、西田さんじゃん！ 西田先生だ！",next:"nishida_02_reply"};
+  scenes.nishida_02_reply=n("nishida_santa","いやいや、サンタクロースじゃよ。","nishida_03");
+  scenes.nishida_03={...scenes.nishida_03,speaker:"volde",expression:"happy",
+    text:"西田さ〜ん！ お金ちょうだ〜い！",next:"nishida_03_chorus"};
+  scenes.nishida_03_chorus=n("children","お金ちょうだ〜い！！","nishida_03_silence",{chars:["volde"]});
+  scenes.nishida_03_silence=n("nishida_santa","……。","nishida_04",{chars:[]});
   scenes.nishida_04={...scenes.nishida_04,
     text:"西田先生は、袋を持ったまま肩を落とした。サンタさんとトナカイが顔を見合わせた。",
     chars:[{id:"nishida_santa",expression:"troubled"},"yamaken_reindeer"]};
@@ -1501,12 +1508,17 @@ function stageChristmasSanta(scenes){
     nishida_santa_entrance:"surprised",nishida_03:"troubled"
   };
   const lightingCutaways=new Set(["fight_led_hustler","fight_led_takao","fight_led_player"]);
-  let pose="normal",reindeerPose="normal";
+  const directorChanges={
+    nishida_santa_entrance:"cheerful",nishida_02:"surprised",
+    nishida_02_reply:"angry",nishida_03_chorus:"troubled"
+  };
+  let pose="normal",reindeerPose="normal",nishidaPose;
   for(let id="party_02";id&&id!==scenes.nishida_04.next;id=scenes[id].next){
     const node=scenes[id];
     pose=changes[id]??pose;
     reindeerPose=reindeerChanges[id]??reindeerPose;
-    scenes[id]={...node,santaPose:pose,reindeerPose:lightingCutaways.has(id)?undefined:reindeerPose,
+    nishidaPose=directorChanges[id]??nishidaPose;
+    scenes[id]={...node,santaPose:pose,nishidaPose,reindeerPose:lightingCutaways.has(id)?undefined:reindeerPose,
       portraitScene:"christmas_party"};
   }
   // Keep the older speech entry usable for saves from before the speech was split.
@@ -1604,8 +1616,6 @@ function stageStoryAdditions(scenes){
     line("volde","今のは走ってるとこじゃないから残していいよ。",{expression:"normal"})
   ],{bg:"体育館",chars:["yamaken","volde","teaver"]});
 
-  scenes.nishida_02={...scenes.nishida_02,text:"あ、西田さんだ！ 西田先生じゃん！"};
-  scenes.nishida_03={...scenes.nishida_03,text:"西田さん、お金ちょうだ〜い！！"};
   for(const id of ["fight_01","fight_02","fight_crumb_reply","fight_06","fight_07","fight_07b","fight_again_obenjo","work_makeup_01","work_makeup_04","work_makeup_05"]){
     const expression={fight_01:"frustrated",fight_02:"confident",fight_crumb_reply:"angry",
       fight_06:"surprised",fight_07:"thinking",fight_07b:"awkward",fight_again_obenjo:"angry",

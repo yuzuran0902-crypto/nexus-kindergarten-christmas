@@ -80,7 +80,7 @@ function openNewGame(hasSave){
   input.focus();
 }
 
-const illustratedCharacters=["okuba","obenjo","katana","teaver","ham","volde","hustler","akane","chigero","toshi","maeda","yamaken","breaker","takao","momo","nishida","nishida_santa"];
+const illustratedCharacters=["okuba","obenjo","katana","teaver","ham","volde","hustler","akane","chigero","toshi","maeda","yamaken","breaker","takao","momo","nishida"];
 
 function screenArtwork(key,fallback){
   const art=assets.artwork?.[key]?.path?assets.artwork[key]:assets.artwork?.[fallback];
@@ -415,7 +415,7 @@ function renderNode(){
   const idOf=character=>typeof character==="string"?character:character.id;
   const costumes=partyCostumes(node);
   const staged=costumes.length
-    ?[...costumes,...cast.filter(character=>!["santa","breaker","yamaken","yamaken_reindeer"].includes(idOf(character)))]
+    ?[...costumes,...cast.filter(character=>!["santa","breaker","yamaken","yamaken_reindeer","nishida_santa"].includes(idOf(character)))]
     :cast;
   const visibleChars=staged.filter(character=>idOf(character)!=="children");
   if(illustratedCharacters.includes(node.speaker)){
@@ -425,7 +425,8 @@ function renderNode(){
     const portrait={...(typeof current==="object"?current:{}),id,expressionAtBurden:node.expressionAtBurden??current.expressionAtBurden,
       anonymous:node.anonymousSpeaker||current.anonymous};
     if(index<0){
-      visibleChars.splice(0,visibleChars.length,portrait,...visibleChars.slice(0,2));
+      if(node.nishidaPose)visibleChars.push(portrait);
+      else visibleChars.splice(0,visibleChars.length,portrait,...visibleChars.slice(0,2));
       state.currentChars=visibleChars.filter(character=>!costumes.some(costume=>costume.id===idOf(character)));
     }else visibleChars[index]=portrait;
   }
@@ -472,6 +473,7 @@ function partyCostumes(node){
   const cast=[];
   if(node.santaPose)cast.push({id:"breaker",expression:"santa_"+node.santaPose,explicitExpression:true});
   if(node.reindeerPose)cast.push({id:"yamaken",costume:"reindeer",expression:node.reindeerPose,explicitExpression:true});
+  if(node.nishidaPose)cast.push({id:"nishida",costume:"santa",expression:node.nishidaPose,explicitExpression:true});
   return cast;
 }
 function characterHTML(character){
@@ -480,7 +482,8 @@ function characterHTML(character){
   const expression=expressionAtBurden&&(state?.burden?.[id]??0)>=expressionAtBurden.minimum
     ?expressionAtBurden.expression:descriptor.expression??"normal";
   const reindeer=id==="yamaken"&&descriptor.costume==="reindeer";
-  const assetId=reindeer?"yamaken_reindeer":id;
+  const nishidaSanta=id==="nishida"&&descriptor.costume==="santa";
+  const assetId=reindeer?"yamaken_reindeer":nishidaSanta?"nishida_santa":id;
   const ch=CHARACTERS[assetId]||{name:id,face:"◇"};
   const costume=id==="breaker"&&expression.startsWith("santa_");
   const expressionLabel=costume?expression.slice("santa_".length):expression;
@@ -493,7 +496,7 @@ function characterHTML(character){
   if(illustratedCharacters.includes(id)&&entry)return `<div class="standee illustrated-standee" data-character="${esc(assetId)}" data-expression="${esc(expression)}">
     <img class="character-sprite" src="${esc(entry)}" alt="${esc(displayName)}（${esc(labels[expressionLabel]??labels.normal)}）" onerror="this.remove()">
     <span class="face">${ch.face}</span><b>${esc(displayName)}</b></div>`;
-  return `<div class="standee" data-character="${esc(assetId)}" data-expression="${esc(expression)}">${entry?`<img src="${esc(entry)}" alt="${esc(displayName)}・${esc(expression)}" style="width:100%;height:100%;object-fit:contain" onerror="this.remove()">`:""}<span class="face">${ch.face}</span><b>${esc(displayName)}</b>${reindeer||id==="nishida_santa"?"":`<small>${esc(expression)}</small>`}</div>`;
+  return `<div class="standee" data-character="${esc(assetId)}" data-expression="${esc(expression)}">${entry?`<img src="${esc(entry)}" alt="${esc(displayName)}・${esc(expression)}" style="width:100%;height:100%;object-fit:contain" onerror="this.remove()">`:""}<span class="face">${ch.face}</span><b>${esc(displayName)}</b>${reindeer||nishidaSanta?"":`<small>${esc(expression)}</small>`}</div>`;
 }
 function dialogueHTML(s,node){
   return `<div class="dialogue-shell">${s.name?`<div class="nameplate">${esc(s.name)}</div>`:""}

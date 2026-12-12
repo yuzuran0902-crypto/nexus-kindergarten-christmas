@@ -538,3 +538,17 @@ test("トナカイ衣装の表情は登場、配布、ケーキ、喧嘩と終�
   assert.equal(scenario.sports_photo_02.effects.flags.sportsPhoto,true);
   assert.equal(scenario.ending_01.reindeerPose,undefined);
 });
+
+test("西田サンタは登場から正体発覚、抗議、沈黙まで衣装を維持する",()=>{
+  const poses={
+    nishida_santa_entrance:"cheerful",nishida_01:"cheerful",nishida_02:"surprised",
+    nishida_02_reply:"angry",nishida_03:"angry",nishida_03_chorus:"troubled",
+    nishida_03_silence:"troubled",nishida_04:"troubled"
+  };
+  for(const [id,pose] of Object.entries(poses))assert.equal(scenario[id].nishidaPose,pose,id);
+  assert.equal(scenario.nishida_03.speaker,"volde");
+  assert.equal(scenario.nishida_04.next,"chapter_final");
+  for(const id of ["nishida_intro","nishida_led_01","nishida_door","ending_01"]){
+    assert.equal(scenario[id].nishidaPose,undefined,id);
+  }
+});

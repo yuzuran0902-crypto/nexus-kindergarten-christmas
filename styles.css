@@ -434,7 +434,7 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
 .audio-preview .menu-grid { max-width: none; }
 .audio-preview h2 { margin-top: 1.6em; }
 
-.character-layer .illustrated-standee[data-character="nishida"] {
+.character-layer .illustrated-standee:is([data-character="nishida"], [data-character="nishida_santa"]) {
   width: min(40vw, 370px);
   height: min(72dvh, 560px);
 }
