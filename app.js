@@ -205,6 +205,11 @@ function activeNode(){
 }
 function resolveNodeText(node){
   if(node.dynamic){
+    if(node.dynamic==="directorCraftReply"){
+      return state.shifts?.craft?.used?.["obenjo:stars"]
+        ? "星だよ〜！ 一個で八個分の大きさにしてみたの。"
+        : "クリスマスの飾り！ 窓から見えるかな？";
+    }
     const shift=state.shifts?.[node.dynamic];
     if(node.dynamic==="craft"){
       const count=shift?.jobs.find(j=>j.id==="stars")?.count;
@@ -364,7 +369,11 @@ function renderNode(){
   if(!node.eventCg)content.classList.remove("event-cg-active");
   const background=node.bg||state.currentBg||"年中組教室";
   if(node.type!=="chapter"&&node.round!=="decorate")setStageBackdrop(stage,background);
-  if(node.type==="chapter")return renderChapter(node);if(node.type==="transition")return renderTransition(node);
+  if(node.type==="chapter"||node.type==="transition"){
+    delete state.portraitPoses;
+    state.currentChars=[];
+    return node.type==="chapter"?renderChapter(node):renderTransition(node);
+  }
   if(node.type==="management"){setSceneAudio(node);return renderManagement(node);}
   if(["briefing","contacts","shift","match","performance","finalResponse"].includes(node.type))return renderWorkday(node);
   if(node.type==="feedback"){setSceneAudio(node);return renderFeedback(node);}
@@ -401,26 +410,31 @@ function renderNode(){
   stage.classList.toggle("shake",firstVisit&&!!node.shake&&!settings.reducedMotion);
   if(firstVisit&&node.shake)setTimeout(()=>stage.classList.remove("shake"),600);
   playSceneCue(node,cursor,firstVisit);
-  const cast=node.chars||state.currentChars||[];
+  const cast=node.chars??state.currentChars??[];
   state.currentChars=cast;
   const idOf=character=>typeof character==="string"?character:character.id;
-  const chars=retainPortraitPoses(state,node,cast.filter(character=>idOf(character)!=="children"));
-  let visibleChars=chars;
+  const staged=node.santaPose
+    ?[santaPortrait(node),...cast.filter(character=>!["santa","breaker"].includes(idOf(character))).map(character=>
+      idOf(character)==="yamaken_reindeer"&&node.reindeerPose?{id:"yamaken_reindeer",expression:node.reindeerPose,explicitExpression:true}:character)]
+    :cast;
+  const visibleChars=staged.filter(character=>idOf(character)!=="children");
   if(illustratedCharacters.includes(node.speaker)){
     const id=node.speaker;
-    const standing=chars.find(character=>idOf(character)===id);
-    const portrait={id,expression:node.expression??standing?.expression??"normal",
-      expressionAtBurden:node.expressionAtBurden??standing?.expressionAtBurden,
-      anonymous:node.anonymousSpeaker||standing?.anonymous};
-    visibleChars=standing
-      ?chars.map(character=>idOf(character)===id?portrait:character)
-      :[portrait,...chars.slice(0,2)];
+    const index=visibleChars.findIndex(character=>idOf(character)===id);
+    const current=index<0?{}:visibleChars[index];
+    const portrait={...(typeof current==="object"?current:{}),id,expressionAtBurden:node.expressionAtBurden??current.expressionAtBurden,
+      anonymous:node.anonymousSpeaker||current.anonymous};
+    if(index<0){
+      visibleChars.splice(0,visibleChars.length,portrait,...visibleChars.slice(0,2));
+      state.currentChars=visibleChars.filter(character=>!node.santaPose||idOf(character)!=="breaker");
+    }else visibleChars[index]=portrait;
   }
+  const chars=retainPortraitPoses(state,node,visibleChars,`${state.day}:${background}`);
   const choosing=Boolean(node.choices)&&cursor===pages.length-1;
   stage.onchange=null;
   const eventCg=choosing?null:assets.events?.[node.eventCg];
   const previousArt=content.querySelector(".event-cg");
-  content.innerHTML=`<div class="character-layer">${visibleChars.map(characterHTML).join("")}</div>${node.hideProblemPanel?"":problemHTML()}${choosing?choicesHTML(node,pages[cursor]):dialogueHTML(speaker,node)}`;
+  content.innerHTML=`<div class="character-layer">${chars.map(characterHTML).join("")}</div>${node.hideProblemPanel?"":problemHTML()}${choosing?choicesHTML(node,pages[cursor]):dialogueHTML(speaker,node)}`;
   renderEventCg(content,eventCg,previousArt);
   stage.onclick=e=>{if(e.target.closest(".problem-panel"))return;const choice=e.target.closest(".choice");if(choice)return choose(node,choice.dataset.id);if(!choosing)advance(node,cursor,pages.length)};
   if(!choosing){
@@ -454,6 +468,7 @@ function setStageBackdrop(stage,location){
   state.currentBg=location;
   showBackdrop(stage.querySelector(".scene-background"),sceneBackdrop(location,state),assets.backgrounds,settings.reducedMotion);
 }
+const santaPortrait=node=>({id:"breaker",expression:"santa_"+node.santaPose,explicitExpression:true});
 function characterHTML(character){
   const descriptor=typeof character==="string"?{id:character}:character;
   const {id,expressionAtBurden,anonymous=false}=descriptor;
@@ -461,16 +476,17 @@ function characterHTML(character){
     ?expressionAtBurden.expression:descriptor.expression??"normal";
   const ch=CHARACTERS[id]||{name:id,face:"◇"};
   const costume=id==="breaker"&&expression.startsWith("santa_");
+  const expressionLabel=costume?expression.slice("santa_".length):expression;
   const displayName=anonymous?"？":costume?CHARACTERS.santa.name:ch.name;
   const registered=assets.characters?.[id]||{};
-  const entry=registered[expression]||(costume?null:registered.normal);
+  const entry=registered[expression]??registered[costume?"santa_normal":"normal"];
   if(costume&&!entry)return characterHTML("santa");
   const labels={normal:"ふつう",happy:"喜び",cheerful:"楽しげ",frustrated:"悔しい",angry:["okuba","ham","volde","akane"].includes(id)?"激怒":"怒り",
     surprised:"驚き",sorry:"申し訳ない",confident:"自信満々",laughing:"爆笑",laugh:"爆笑",excited:"わくわく",blank:"ぽかん",confused:"困惑",awkward:"苦笑い",eating:"食事中",crying:"大泣き",thinking:"思考中",troubled:"困っている",mocking:"冷笑",embarrassed:"照れ",delighted:"ご満悦",scolding:"注意",kind:"優しい笑顔"};
-  if(illustratedCharacters.includes(id)&&entry)return `<div class="standee illustrated-standee" data-character="${esc(id)}" data-expression="${esc(expression)}">
-    <img class="character-sprite" src="${esc(entry)}" alt="${esc(displayName)}（${esc(labels[expression]??labels.normal)}）" onerror="this.remove()">
+  if((illustratedCharacters.includes(id)||id==="yamaken_reindeer")&&entry)return `<div class="standee illustrated-standee" data-character="${esc(id)}" data-expression="${esc(expression)}">
+    <img class="character-sprite" src="${esc(entry)}" alt="${esc(displayName)}（${esc(labels[expressionLabel]??labels.normal)}）" onerror="this.remove()">
     <span class="face">${ch.face}</span><b>${esc(displayName)}</b></div>`;
-  return `<div class="standee" data-character="${esc(id)}" data-expression="${esc(expression)}">${entry?`<img src="${esc(entry)}" alt="${esc(displayName)}・${esc(expression)}" style="width:100%;height:100%;object-fit:contain" onerror="this.remove()">`:""}<span class="face">${ch.face}</span><b>${esc(displayName)}</b><small>${esc(expression)}</small></div>`;
+  return `<div class="standee" data-character="${esc(id)}" data-expression="${esc(expression)}">${entry?`<img src="${esc(entry)}" alt="${esc(displayName)}・${esc(expression)}" style="width:100%;height:100%;object-fit:contain" onerror="this.remove()">`:""}<span class="face">${ch.face}</span><b>${esc(displayName)}</b>${id==="yamaken_reindeer"||id==="nishida_santa"?"":`<small>${esc(expression)}</small>`}</div>`;
 }
 function dialogueHTML(s,node){
   return `<div class="dialogue-shell">${s.name?`<div class="nameplate">${esc(s.name)}</div>`:""}
@@ -553,12 +569,13 @@ function renderWorkday(node){
   const name=id=>CHARACTERS[id]?.name??id;
   const button=(label,action,disabled=false)=>`<button type="button" class="btn" data-act="${esc(action)}" ${disabled?"disabled":""}>${esc(label)}</button>`;
   const list=log=>{
-    const portraits=illustratedCharacters.flatMap(id=>{
+    const cast=illustratedCharacters.flatMap(id=>{
       if(!assets.characters?.[id]?.normal)return [];
       const reactions=log.flatMap(line=>line.portrait?.id===id?[line.portrait]:line.speaker===id?[line]:[]);
-      const reaction=reactions.find(line=>line.anger)??reactions.findLast(line=>line.expression&&line.expression!=="normal")??reactions.at(-1);
-      return reaction?[characterHTML({id,expression:reaction.anger?"angry":reaction.expression??"normal"})]:[];
+      const reaction=reactions.findLast(line=>line.anger||line.expression)??reactions.at(-1);
+      return reaction?[{id,expression:reaction.anger?"angry":reaction.expression}]:[];
     });
+    const portraits=retainPortraitPoses(state,{chars:cast,portraitScene:node.portraitScene},cast,`${state.day}:${state.currentBg}`).map(characterHTML);
     const lines=log.map(line=>`<p class="workday-line">${line.speaker!=="narrator"?`<strong>${esc(name(line.speaker))}</strong>　`:""}${esc(line.text)}</p>`).join("");
     return portraits.length?`<div class="workday-reaction"><div class="workday-portraits">${portraits.join("")}</div><div>${lines}</div></div>`:lines;
   };
@@ -604,6 +621,7 @@ function renderWorkday(node){
       <p>${finalRound.original?"飾り付けのときの言い合いが蒸し返されています。":""}
       ${finalRound.ham&&!finalRound.used.includes("ham")?"ハムくんに頼み事が集中。":""}${finalRound.akane&&!finalRound.used.includes("akane")?"あかねくんはまだ持ち場に戻れていません。":""}</p>
       <section aria-live="polite">${list(finalRound.log)}</section>`;
+      if(node.santaPose)body=`<div class="workday-reaction"><div class="workday-portraits">${characterHTML(santaPortrait(node))}</div><div>${body}</div></div>`;
       body+=finalRound.left?`<div class="workday-controls">${finalOptions(finalRound).map(([id,label])=>button(label,"final:"+id)).join("")}</div>`:button("サンタさんに任せる","next");
     }else if(shift){
       const {title,minutes,stepMinutes}=SHIFT[shift.id];

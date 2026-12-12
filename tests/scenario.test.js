@@ -62,8 +62,8 @@ test("西田理事長のポーズは話者交代とロードをまたいで続�
   let state=createState(42);
   const cast=[{id:"nishida",expression:"normal"},"hustler"];
   const pose=(node,portraits=cast)=>retainPortraitPoses(state,node,portraits)[0].expression;
-  assert.equal(scenario.start_intro_12.next,"nishida_intro");
-  assert.equal(scenario.start_class_29.next,"nishida_class_01");
+  assert.equal(scenario.start_intro_12.next,"work_briefing");
+  assert.equal(scenario.start_class_29.next,"nishida_intro");
   assert.equal(scenario.work_back_03.next,"nishida_receipt_01");
   assert.equal(pose({portraitScene:"director_receipt",chars:cast}),"normal");
   assert.equal(pose({...scenario.nishida_receipt_03,chars:undefined}),"surprised");
@@ -434,13 +434,13 @@ test("やまけん園長の表情は初対面・工作の説明・見守りに�
 test("ブレーカー先生の表情はステーキの伝票、叱責、変装で切り替わる",()=>{
   assert.equal(scenario.steak_08.chars[1],"breaker");
   for(const [id,expression] of [
-    ["steak_09","surprised"],["steak_pause","surprised"],["steak_react_03","troubled"],["steak_react_05","thinking"]
+    ["steak_09","surprised"],["steak_react_03","troubled"],["steak_react_05","thinking"]
   ]){
     assert.deepEqual(scenario[id].chars[1],{id:"breaker",expression});
   }
   assert.equal(scenario.calpis_later.expression,"angry");
   assert.equal(scenario.start_class_08.expression,"troubled");
-  assert.deepEqual(scenario.santa_words_01.chars,[{id:"breaker",expression:"santa_neutral"}]);
+  assert.equal(scenario.santa_words_01.santaPose,"thinking");
 });
 
 test("たかお先生の表情は初対面、放課後の冗談、照明の調整に対応する",()=>{
@@ -478,4 +478,49 @@ test("イベントCGは披露と発覚から最初の反応まで表示し、分
   assert.equal(scenario.party_06.eventCg,"christmas_cake");
   assert.equal(scenario.party_06.se,"event_cake");
   assert.equal(scenario.party_07.eventCg,undefined);
+});
+
+test("ブレーカーのサンタ衣装はCGと選択をまたいで場面に合う表情を保つ",()=>{
+  const poses={
+    party_02:"happy",party_05:"surprised",party_akane_realization:"happy",
+    party_photo_frames:"happy",party_06:"normal",party_07:"normal",party_tasting_pause:"surprised",
+    party_08:"troubled",party_santa_worry:"troubled",fight_01:"troubled",
+    work_final_response:"thinking",fight_santa_stands:"thinking",
+    santa_words_01:"thinking",santa_words_07:"happy",
+    nishida_02:"surprised",nishida_03:"troubled"
+  };
+  for(const [id,pose] of Object.entries(poses))assert.equal(scenario[id].santaPose,pose,id);
+  assert.ok(scenario.party_02.chars.includes("yamaken_reindeer"));
+  assert.ok(scenario.party_photo_frames.chars.includes("yamaken_reindeer"));
+  assert.equal(scenario.nishida_01.speaker,"nishida_santa");
+  assert.equal(scenario.ending_01.santaPose,undefined);
+});
+
+test("共通の表情管理は地の文とロードをまたぎ、明示的な通常表情と場面転換を区別する",()=>{
+  let state=createState(42);
+  const scene="1:工作中の教室";
+  let cast=retainPortraitPoses(state,{speaker:"okuba",expression:"angry",chars:["okuba","volde"]},["okuba","volde"],scene);
+  assert.equal(cast[0].expression,"angry");
+  state=JSON.parse(JSON.stringify(state));
+  cast=retainPortraitPoses(state,{speaker:"narrator",chars:["okuba","volde"]},["okuba","volde"],scene);
+  assert.equal(cast[0].expression,"angry");
+  cast=retainPortraitPoses(state,{speaker:"volde",expression:"mocking"},["okuba","volde"],scene);
+  assert.deepEqual(cast.map(p=>p.expression),["angry","mocking"]);
+  assert.deepEqual(retainPortraitPoses(state,{speaker:"narrator",chars:[]},[],scene),[]);
+  assert.equal(retainPortraitPoses(state,{speaker:"narrator"},["okuba"],scene)[0].expression,"angry");
+  assert.equal(retainPortraitPoses(state,{speaker:"okuba",expression:"normal"},["okuba"],scene)[0].expression,"normal");
+  assert.equal(retainPortraitPoses(state,{},["volde"],"2:年中組教室")[0].expression,"normal");
+});
+
+test("追加会話は既存のゲーム進行、写真の伏線、ステーキの分岐へ正しくつながる",()=>{
+  assert.equal(scenario.tr_sports.next,"sports_miso_01");
+  assert.equal(scenario.sports_miso_08.next,"work_sports_intro_01");
+  assert.equal(scenario.work_decor_morning_08.next,"nishida_led_01");
+  assert.equal(scenario.work_craft.next,"nishida_craft_01");
+  assert.equal(scenario.steak_bite_05.effects.flags.steakShared,true);
+  assert.equal(scenario.steak_bite_callback_01.condition,"steakShared");
+  assert.equal(scenario.nishida_receipt_bite_01.condition,"steakShared");
+  assert.equal(scenario.work_sports_end.next,"sports_photo_01");
+  assert.equal(scenario.party_frame_08.next,"party_06");
+  assert.equal(scenario.party_06.eventCg,"christmas_cake");
 });

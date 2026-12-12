@@ -103,6 +103,8 @@ const tonal={
   event_cake:["bell",.69,[[0,72,.17,.34],[.08,76,.19,.48],[.17,79,.23,.46],[.26,84,.19,.38]]]
 };
 const textures={
+  shutter:[.14,(t,n,d)=>.6*d*Math.exp(-55*t)+
+    (t<.047?0:.55*n*Math.exp(-46*(t-.047)))],
   event_spill:[.42,(t,n)=>n*Math.exp(-9*t)*.38+Math.sin(TAU*(106*t+2.6*(1-Math.exp(-18*t))))*Math.exp(-12*t)*.43],
   burst:[.25,(t,n,d)=>d*(.4+.44*Math.sin(TAU*35*t)**2)*Math.exp(-10*t)],
   event_impact:[.44,(t,n,d)=>{

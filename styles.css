@@ -438,3 +438,8 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
   width: min(40vw, 370px);
   height: min(72dvh, 560px);
 }
+
+.character-layer .standee[data-character="yamaken_reindeer"] {
+  width: min(20vw, 150px);
+  height: min(26dvh, 165px);
+}

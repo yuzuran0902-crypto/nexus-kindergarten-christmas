@@ -803,7 +803,7 @@ export const EXPANDED_SCENES={
     line("santa","自分の気持ちをしっかり伝えられる大人になっていくんじゃぞ。"),
     line("santa","まぁ、君たちがこの言葉を理解する頃にはできるようになってると思うがの。"),
     line("santa","ふぉっふぉっふぉ。")
-  ],"santa_pause",{bg:"LEDで装飾されたクリスマス会場",chars:[{id:"breaker",expression:"santa_neutral"}],bgm:"fight_resolution",ambient:"party_room"}),
+  ],"santa_pause",{bg:"LEDで装飾されたクリスマス会場",chars:[],bgm:"fight_resolution",ambient:"party_room"}),
 
   ...sequence("final_before",[
     line("narrator","西田先生を囲む声が落ち着くと、片付けが始まった。"),
@@ -1445,5 +1445,163 @@ export function buildScenario(baseScenes){
       merged[id]={...node,se:"okuba_anger",expression:"angry"};
     }
   }
+  stageStoryAdditions(merged);
+  stageChristmasSanta(merged);
   return merged;
+}
+
+// Each beat inherits the last pose in script order, so a save can resume on any dialogue page.
+function stageChristmasSanta(scenes){
+  scenes.party_santa_voice={...scenes.party_santa_voice,next:"party_reindeer_01"};
+  Object.assign(scenes,sequence("party_reindeer",[
+    line("yamaken_reindeer","メリークリスマース！"),
+    line("volde","角つけてる！ やまけん先生じゃん。",{expression:"happy",chars:["volde","yamaken_reindeer"]}),
+    line("yamaken_reindeer","今日はトナカイです。"),
+    line("santa","ふぉっふぉっふぉ。今日はそういうことにしてくれんかの。")
+  ],"party_santa_children",{chars:["yamaken_reindeer"]}));
+  scenes.party_akane_realization={...scenes.party_akane_realization,
+    text:"サンタさんは箱を胸に抱えてにっこりした。"+scenes.party_akane_realization.text,
+    next:"party_photo_frames"};
+  scenes.party_photo_frames=n("santa","では、みんなにもプレゼントじゃ。","party_frame_01",{chars:["yamaken_reindeer"]});
+  Object.assign(scenes,sequence("party_frame",[
+    line("yamaken_reindeer","はい、一人ずつね。",{expression:"happy"}),
+    line("narrator","包みから一人に一つ、手作りの木の写真立てが出てきた。幼稚園で撮った写真が入っている。"),
+    line("obenjo","これ、工作のときの写真だ！",{expression:"normal",variants:[{flag:"starReuse",text:"私の大きな星、写真の端っこまで写ってる！"},{flag:"starStencil",text:"あの大きな星、型紙にする前の写真だ！"}]}),
+    line("hustler","角が全部丸い。これ、一人分ずつ作ったんですか？",{expression:"thinking",chars:["hustler","yamaken_reindeer"]}),
+    line("yamaken_reindeer","うん。写真の角も差し込みやすいようにね。"),
+    line("volde","今、普通に返事したよ。",{expression:"mocking",chars:["volde","yamaken_reindeer"]}),
+    line("yamaken_reindeer","……トナカイが作りました。",{expression:"troubled"}),
+    line("santa","ふぉっふぉっふぉ。そろそろケーキも見せてもらおうかの。")
+  ],"party_06",{chars:["yamaken_reindeer"]}));
+  scenes.party_02={...scenes.party_02,chars:["yamaken_reindeer"]};
+  scenes.party_santa_children={...scenes.party_santa_children,chars:["yamaken_reindeer","children"]};
+  scenes.party_06={...scenes.party_06,chars:[]};
+  scenes.party_santa_water={...scenes.party_santa_water,
+    text:"トナカイがケーキ台を押さえ、ハムくんが水を差し出した。サンタさんはひと口飲んでうなずいた。",
+    chars:["yamaken_reindeer","ham","okuba","volde"]};
+  scenes.nishida_04={...scenes.nishida_04,
+    text:"西田先生は、袋を持ったまま肩を落とした。サンタさんとトナカイが顔を見合わせた。",
+    chars:[{id:"nishida_santa",expression:"troubled"},"yamaken_reindeer"]};
+
+  const changes={
+    party_02:"happy",party_05:"surprised",party_akane_realization:"happy",
+    party_06:"normal",party_tasting_pause:"surprised",party_08:"troubled",
+    fight_cake_rattle:"surprised",fight_cake_overlap:"troubled",
+    work_fight_safety:"thinking",santa_words_07:"happy",santa_pause:"normal",
+    nishida_santa_entrance:"surprised",nishida_03:"troubled"
+  };
+  let pose="normal";
+  for(let id="party_02";id&&id!==scenes.nishida_04.next;id=scenes[id].next){
+    const node=scenes[id];
+    pose=changes[id]??pose;
+    scenes[id]={...node,santaPose:pose,portraitScene:"christmas_party"};
+  }
+  // Keep the older speech entry usable for saves from before the speech was split.
+  scenes.santa_speech={...scenes.santa_speech,santaPose:"thinking",portraitScene:"christmas_party"};
+  scenes.party_santa_water.reindeerPose="surprised";
+  scenes.nishida_04.reindeerPose="troubled";
+}
+
+function stageStoryAdditions(scenes){
+  function insert(after,prefix,lines,defaults={}){
+    Object.assign(scenes,sequence(prefix,lines,scenes[after].next,defaults));
+    scenes[after]={...scenes[after],next:prefix+"_01"};
+  }
+
+  scenes.start_intro_12={...scenes.start_intro_12,next:"work_briefing"};
+  scenes.start_class_29={...scenes.start_class_29,next:"nishida_intro"};
+  scenes.nishida_intro=n("nishida","お、今日の職場体験の子？ 理事長の西田です。","nishida_class_01",{
+    bg:"年中組教室",chars:["nishida","breaker"],expression:"normal",portraitScene:"director_class"
+  });
+  Object.assign(scenes,sequence("nishida_class",[
+    line("player","よろしくお願いします！"),
+    line("nishida","この子たち、ちゃんと言うこと聞いてる？",{expression:"cheerful"}),
+    line("volde","西田さんよりはね。",{expression:"mocking",chars:["nishida","volde","breaker"]}),
+    line("nishida","どういう意味？",{expression:"thinking"}),
+    line("hustler","そのままの意味じゃないですか？",{expression:"mocking",chars:["nishida","hustler","breaker"]}),
+    line("nishida","君たち、今日も朝からよく回るねえ。口が。",{expression:"troubled"}),
+    line("breaker","朝から絡みに来ないでくださいよ。",{expression:"happy"})
+  ],"tr_recess_day1",{bg:"年中組教室",portraitScene:"director_class"}));
+
+  insert("work_craft_intro_03","craft_wood",[
+    line("player","園長先生も何か作ってるんですか？"),
+    line("yamaken","うん。この木はクリスマス会で使うものにするんだ。",{expression:"happy"})
+  ],{chars:["yamaken","player"]});
+
+  insert("work_craft","nishida_craft",[
+    line("nishida","どれどれ。こっちの机は何を作ってるの？",{expression:"thinking"}),
+    line("obenjo","飾りだよ〜！",{expression:"confident",dynamic:"directorCraftReply"}),
+    line("volde","西田さんも一個作れる？",{expression:"mocking"}),
+    line("nishida","作れるよ。今日は様子を見に来たんだけどね。",{expression:"cheerful"}),
+    line("okuba","じゃあ折り目、そこだけ押さえてって。",{expression:"normal"}),
+    line("nishida","はいはい。……指も一緒に折らないでよ？",{expression:"troubled"})
+  ],{bg:"工作中の教室",chars:["nishida","obenjo","volde","okuba"],portraitScene:"director_craft"});
+
+  insert("steak_06","steak_bite",[
+    line("katana","いいな〜。おいしそう。",{expression:"normal"}),
+    line("volde","カタナちゃん、人が食べてるとすぐ来るじゃん。",{expression:"mocking"}),
+    line("hustler","一口いる？",{expression:"delighted"}),
+    line("katana","いる！",{expression:"happy"}),
+    line("narrator","ハスラーくんが端の一切れを分けると、カタナちゃんはうれしそうに食べた。",{effects:{flags:{steakShared:true}}})
+  ],{chars:["hustler","katana","volde"],portraitScene:"restaurant"});
+  insert("steak_react_05","steak_bite_callback",[
+    line("volde","カタナちゃん、今の一口いくらだったんだろうね。",{expression:"mocking"}),
+    line("katana","わかんない！",{expression:"blank"}),
+    line("okuba","今そういう話じゃねえだろ！",{expression:"frustrated"})
+  ],{condition:"steakShared",chars:["volde","katana","okuba","hustler","breaker"],portraitScene:"restaurant"});
+  for(const id of ["steak_05","steak_06","steak_07","steak_08","steak_09","steak_pause","steak_react_03","steak_react_04","steak_react_05","steak_drama","steak_drama_reply","steak_choice","steak_report","steak_alone","work_bill"]){
+    scenes[id]={...scenes[id],portraitScene:"restaurant"};
+  }
+  scenes.steak_08={...scenes.steak_08,chars:["hustler","breaker","teaver","katana","volde"]};
+  scenes.steak_09={...scenes.steak_09,chars:[...scenes.steak_09.chars,{id:"volde",expression:"thinking"},{id:"katana",expression:"confused"}]};
+  scenes.steak_pause={...scenes.steak_pause,chars:[...scenes.steak_pause.chars,"volde","katana"]};
+
+  insert("nishida_receipt_07","nishida_receipt_bite",[
+    line("katana","私も一口食べたよ。",{expression:"happy"}),
+    line("nishida","君も食べたの！？",{expression:"surprised"}),
+    line("volde","西田さんも食べたかった？",{expression:"mocking"}),
+    line("nishida","そういう話じゃないんだよ。",{expression:"troubled"})
+  ],{condition:"steakShared",chars:["nishida","katana","volde"],portraitScene:"director_receipt"});
+
+  insert("work_decor_morning_08","nishida_led",[
+    line("nishida","これ、普通の電飾じゃダメなの？",{expression:"thinking"}),
+    line("hustler","普通に光るだけじゃ、面白くないんで。",{expression:"thinking"}),
+    line("takao","ワイも切り替わるところが見たいんです。",{expression:"happy"}),
+    line("nishida","二人の顔のほうが先に光ってるねえ。",{expression:"cheerful"})
+  ],{chars:["nishida","hustler","takao"],portraitScene:"director_lights"});
+
+  insert("work_decor_end","nishida_gift_joke",[
+    line("nishida","そういえば、サンタさんに何もらいたい？",{expression:"cheerful"}),
+    line("volde","お金！ 西田さんがくれるの？",{expression:"happy"}),
+    line("nishida","そういう意味で聞いたんじゃないよ。",{expression:"troubled"})
+  ],{chars:["nishida","volde"],portraitScene:"director_gifts"});
+
+  insert("tr_sports","sports_miso",[
+    line("akane","みんな、何のスポーツやりたい？",{expression:"happy"}),
+    line("teaver","サッカー！！",{expression:"excited"}),
+    line("obenjo","みんなで何か投げるのがいい！",{expression:"confident"}),
+    line("volde","白味噌投げ合う？ おべんじょちゃん強そう。",{expression:"mocking"}),
+    line("hustler","味噌玉ドッジボールね。",{expression:"mocking"}),
+    line("okuba","当たったら帰りまで味噌くさいだろ。",{expression:"frustrated"}),
+    line("obenjo","味噌は食べるものだよ！！",{expression:"angry"}),
+    line("akane","普通のボールにしようね。じゃあサッカーの説明するよ。",{expression:"normal"})
+  ],{bg:"体育館",chars:[]});
+
+  insert("work_sports_end","sports_photo",[
+    line("yamaken","試合おつかれさま。着替えが済んだら、みんなで写真撮ろう。",{expression:"happy"}),
+    line("narrator","全員が揃ってから、やまけん先生がカメラを構えた。カシャッ。",{se:"shutter"}),
+    line("volde","今のは走ってるとこじゃないから残していいよ。",{expression:"normal"})
+  ],{bg:"体育館",chars:["yamaken","volde","teaver"]});
+
+  scenes.nishida_02={...scenes.nishida_02,text:"あ、西田さんだ！ 西田先生じゃん！"};
+  scenes.nishida_03={...scenes.nishida_03,text:"西田さん、お金ちょうだ〜い！！"};
+  for(const id of ["fight_01","fight_02","fight_crumb_reply","fight_06","fight_07","fight_07b","fight_again_obenjo","work_makeup_01","work_makeup_04","work_makeup_05"]){
+    const expression={fight_01:"frustrated",fight_02:"confident",fight_crumb_reply:"angry",
+      fight_06:"surprised",fight_07:"thinking",fight_07b:"awkward",fight_again_obenjo:"angry",
+      work_makeup_04:"sorry",work_makeup_05:"sorry"}[id];
+    if(expression&&!scenes[id].expressionAtBurden)scenes[id]={...scenes[id],expression};
+  }
+  scenes.work_makeup_01={...scenes.work_makeup_01,chars:[
+    {id:"okuba",expression:"frustrated"},{id:"volde",expression:"thinking"},{id:"obenjo",expression:"sorry"}
+  ]};
 }

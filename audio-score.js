@@ -49,7 +49,7 @@ export const EFFECTS={
   problem_up:"問題児レベル上昇",problem_down:"問題児レベル低下",chapter:"幼稚園のチャイム",
   surprise:"驚き",snicker:"冷笑",idea:"ひらめき",event_spill:"カルピスをこぼす",
   burst:"ズボンが破れる",event_impact:"40万円のレコードスクラッチ",led:"LED点灯",
-  santa:"サンタ登場",paper:"手紙をめくる",report:"評価のファンファーレ",punchline:"最後のオチ",
+  santa:"サンタ登場",shutter:"カメラのシャッター",paper:"手紙をめくる",report:"評価のファンファーレ",punchline:"最後のオチ",
   okuba_anger:"奥歯くんの激怒",event_cake:"ケーキ披露",cough:"せき込み",door:"戸が開く"
 };
 

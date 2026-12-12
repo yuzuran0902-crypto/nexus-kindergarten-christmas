@@ -64,20 +64,20 @@ export function progressStore(store,state,replaying){
   return {...store,[replaying?"replay":"auto"]:state};
 }
 
-// Opt-in scenes retain a portrait's last explicit expression across dialogue pages.
-export function retainPortraitPoses(state,node,cast){
-  if(!node.portraitScene){
+// A cast controls visibility. An omitted pose preserves the actor's last expression in this scene.
+export function retainPortraitPoses(state,node,cast,location){
+  const scene=node.portraitScene??location;
+  if(!scene){
     delete state.portraitPoses;
     return cast;
   }
-  if(state.portraitPoses?.scene!==node.portraitScene){
-    state.portraitPoses={scene:node.portraitScene,poses:{}};
-  }
+  if(state.portraitPoses?.scene!==scene)state.portraitPoses={scene,poses:{}};
   const {poses}=state.portraitPoses;
   return cast.map(character=>{
     const portrait=typeof character==="string"?{id:character}:character;
     const {id}=portrait;
-    const expression=(node.speaker===id?node.expression:undefined)??(node.chars?portrait.expression:undefined)??poses[id]??portrait.expression??"normal";
+    const expression=(node.speaker===id?node.expression:undefined)
+      ??(node.chars||portrait.explicitExpression?portrait.expression:undefined)??poses[id]??portrait.expression??"normal";
     poses[id]=expression;
     return {...portrait,expression};
   });

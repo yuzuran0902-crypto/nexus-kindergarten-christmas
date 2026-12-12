@@ -49,10 +49,12 @@
 | maeda | 前田くん | `maeda_normal.png`, `maeda_laughing.png`, `maeda_thinking.png`, `maeda_surprised.png`, `maeda_confident.png`, `maeda_happy.png` | 休み時間、飾り付けの支援、司会・余興 | 中 |
 | chigero | 血反吐ちゃん | `chihedo_normal.png`, `chihedo_happy.png`, `chihedo_thinking.png`, `chihedo_scolding.png`, `chihedo_confident.png`, `chihedo_awkward.png` | 休み時間、飾り付け、大喧嘩の仲裁 | 中 |
 | breaker | ブレーカー先生 | `breaker_normal.png`, `breaker_happy.png`, `breaker_surprised.png`, `breaker_thinking.png`, `breaker_troubled.png`, `breaker_angry.png` | 初対面、自己紹介、カルピス、ステーキ、最終講評、手紙 | 最高 |
+| breaker（サンタ衣装） | サンタさん | `breaker_santa_normal.png`, `breaker_santa_happy.png`, `breaker_santa_surprised.png`, `breaker_santa_thinking.png`, `breaker_santa_troubled.png`, `breaker_santa_angry.png` | 登場、贈り物、ケーキ、喧嘩、サンタの話 | 高 |
 | takao | たかお先生 | `takao_normal.png`, `takao_happy.png`, `takao_surprised.png`, `takao_thinking.png`, `takao_troubled.png`, `takao_angry.png` | 初登場、LEDの設計と試験、喫煙所、手紙 | 高 |
 | momo | ももさん | `momo_normal.png`, `momo_happy.png`, `momo_surprised.png`, `momo_thinking.png`, `momo_troubled.png`, `momo_angry.png` | 初対面、工作、カルピス、クリスマス会の準備・片付け、見送り | 中 |
 | yamaken | やまけん園長 | `yamaken_normal.png`, `yamaken_happy.png`, `yamaken_surprised.png`, `yamaken_thinking.png`, `yamaken_troubled.png`, `yamaken_angry.png` | 初対面、工作の説明・リアクション、引き継ぎ | 中 |
 | nishida | 西田理事長（スーツ） | `nishida_normal.png`, `nishida_cheerful.png`, `nishida_thinking.png`, `nishida_surprised.png`, `nishida_angry.png`, `nishida_troubled.png` | 自己紹介、園児との掛け合い、伝票を見た反応 | 高 |
+| yamaken_reindeer | やまけん園長（トナカイ） | 衣装素材の提供待ち | 登場、写真立て、ケーキ事件、西田サンタのオチ | 高 |
 | nishida_santa | 西田理事長（サンタ） | 衣装素材の提供待ち | クライマックス | 高 |
 
 ### 確定外見メモ

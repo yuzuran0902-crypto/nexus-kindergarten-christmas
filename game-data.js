@@ -1,7 +1,7 @@
 export const CHARACTERS={
   narrator:{name:"",face:"✦"},player:{name:"わたし",face:"◇"},breaker:{name:"ブレーカー先生",face:"🎄"},takao:{name:"たかお先生",face:"💻"},yamaken:{name:"やまけん園長",face:"✂️"},nishida:{name:"西田理事長",face:"👤"},nishida_santa:{name:"西田理事長",face:"🎅"},momo:{name:"ももさん",face:"🍑"},
   okuba:{name:"奥歯くん",face:"🍰"},obenjo:{name:"おべんじょちゃん",face:"🫧"},katana:{name:"カタナちゃん",face:"⚔️"},teaver:{name:"ティーバーちゃん",face:"⚽"},ham:{name:"ハムくん",face:"💪"},volde:{name:"ぼるでちゃん",face:"🌹"},hustler:{name:"ハスラーくん",face:"⌨️"},akane:{name:"あかねくん",face:"🎁"},
-  toshi:{name:"としくん",face:"⭐"},maeda:{name:"前田くん",face:"☺️"},chigero:{name:"血反吐ちゃん",face:"🛡️"},children:{name:"園児たち",face:"🎄"},santa:{name:"サンタ",face:"🎅"}
+  toshi:{name:"としくん",face:"⭐"},maeda:{name:"前田くん",face:"☺️"},chigero:{name:"血反吐ちゃん",face:"🛡️"},children:{name:"園児たち",face:"🎄"},santa:{name:"サンタさん",face:"🎅"},yamaken_reindeer:{name:"トナカイ",face:"🦌"}
 };
 
 export const EVENTS={

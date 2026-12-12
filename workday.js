@@ -24,7 +24,7 @@ export const PERFORMANCES={pose:"変なポーズ大会",quiz:"クリスマスク
 export const ROSTER={
   okuba:["短気で責任感が強い","料理・段取り","折り紙","頼りになるけどマジで短気。工作で失敗してるときは煽らないこと。料理は任せていいです。あと奥歯がないです。","折り直しや煽りが続くと激怒する。"],
   obenjo:["一生懸命で独自の工夫を足す。白味噌が好き","自由工作","数や形をそろえる作業","誰よりも頑張ってくれます。ただ、頼んだことをやってくれる確率は1/3です。残りの2/3で何をするかは俺にも分かりません。","指示の意味は分かる。指示どおり 1/3、別のことをする 2/3。"],
-  katana:["分かったつもりで動く","手を動かす作業・走り込み","口頭指示・複数手順","話を理解している確率は半分。分かった？って聞くと分かったって言います。あんまり信用しないでください。","指示を理解する確率 1/2。失敗しても悪びれず作業を進める。"],
+  katana:["分かったつもりで動く","手を動かす作業・走り込み","口頭指示・複数手順","話を理解している確率は半分。分かった？って聞くと分かったって言います。あんまり信用しないでください。人が何か食べてると「いいな〜」って言ってきます。","指示を理解する確率 1/2。失敗しても悪びれず作業を進める。"],
   teaver:["おしゃべりでしっかり者","サッカー・合図・段取り","周りを黙らせること","普通にしっかりしてます。ただめっちゃ喋ります。ドラマとサッカーと恋バナの話を振ると長いです。","本人は会話中も仕事を進める。聞き入った隣の係が遅れることがある。"],
   ham:["大柄で頼みを断りにくい","運搬・守備","頼まれ事を断る","基本何を頼んでもやってくれます。頼みすぎ注意。宮城から歩いて来てるので体力は心配しなくていいです。ズボンは心配です。","掛け持ちが続くと本人の工程が止まる。"],
   volde:["仕事が早い・冷笑系","配置・色合わせ・段取り","運動","メスガキです。仕事は早いです。奥歯くん、おべんじょちゃん、カタナちゃんあたりをよくいじってます。奥歯くんと組ませるときは注意。としさんが大好きです。","工作などの作業で手が早い。終わると他の係をのぞくことがある。"],
@@ -36,7 +36,7 @@ export const kidName=id=>CHARACTERS[id]?.name||id;
 const record=(state,event,choice,action,points,appropriate=true,tags=[])=>addEvaluation(state,{
   eventId:event,choiceId:choice,action,points,appropriate,tags,gradedKeys:Object.keys(points)
 });
-const say=(speaker,text,expression="normal")=>({speaker,text,expression});
+const say=(speaker,text,expression)=>expression?{speaker,text,expression}:{speaker,text};
 const byId=(shift,id)=>shift.jobs.find(job=>job.id===id);
 const team=job=>[job.owner,job.helper].filter(Boolean);
 const code=(id,job)=>id+":"+job.id;
@@ -157,6 +157,9 @@ function stepJob(state,shift,job){
     const deviation=deviations[job.id]?.[id];
     if(deviation&&!shift.used[code(id,job)]&&!rand(shift,code(id,job),{specific:id}).specificSuccess){
       issue(shift,job,id,...deviation);
+      if(deviation[0]==="giant"){
+        shift.log.push({...say("yamaken","おべんじょちゃん、その星もうちょっと持ってて。カシャッ。","happy"),se:"shutter"});
+      }
     }
   }
   if(shift.turn===1&&shift.id==="craft"){
@@ -288,6 +291,11 @@ export function startShift(state,shift){
   if(shift.phase!=="assign"||!shift.jobs.every(job=>job.owner))return false;
   shift.phase="work";
   shift.log=shift.jobs.map(job=>say("narrator",kidName(job.owner)+(job.helper?"と"+kidName(job.helper):"")+"が「"+job.title+"」を始めた。"));
+  if(shift.id==="craft"){
+    shift.log.push(say("yamaken","みんな、そのまま手を動かしててね。","normal"),
+      {...say("narrator","やまけん先生が工作中の手元にカメラを向けた。カシャッ。"),se:"shutter"},
+      say("yamaken","いい写真撮れたなあ。","happy"));
+  }
   if(shift.id==="decorate"){
     shift.log.push(say("volde","カタナちゃん、背が低いね〜〜。","mocking"),say("volde","あれ、カタナちゃんどこいった〜？ 見えな〜い。","mocking"),say("katana","ここにいるよ。下のリボンはこっちから届くし。","angry"));
     shift.log.push(say("narrator",shift.layout==="集める"?"担当の子が入口の真ん中に飾りを集め始めた。":"担当の子が入口の左右に飾りを分け始めた。"));
@@ -659,7 +667,7 @@ export function respondFinal(state,round,choice){
   round.used.push(choice);
   round.left--;
   const dialogue={
-    okuba:[say("player","奥歯くんは、どんなケーキにしたかった？"),say("okuba","一口ずつ、みんなの持ってきたもんが入るようにしたんだよ。")],
+    okuba:[say("player","奥歯くんは、どんなケーキにしたかった？"),say("okuba","一口ずつ、みんなの持ってきたもんが入るようにしたんだよ。","frustrated")],
     volde:[say("player","どう飾るつもりだった？ 紙で見せてくれる？"),say("volde","折れるよ。ここくるってして、いちごの隣！ あっ、中には入れませーん。")],
     ham:[say("player","ハムくん、ここは私が見るから座ってて。"),say("ham","うん。じゃあ水、ぼくも一杯もらっていい？")],
     akane:[say("player","前田くん、マイクある？ 席はまとめて案内して。"),say("maeda","お席はこちらです。ケーキ台の後ろは立ち見席じゃありませーん。","laughing"),say("akane","じゃあぼくの席、まだ空いてる？")],
@@ -667,9 +675,9 @@ export function respondFinal(state,round,choice){
     quiet:[say("player","いったん全員、席に戻って！"),say("teaver","それ最初の席？ あっ、そこ私の席！","surprised")]
   };
   round.log=dialogue[choice];
-  if(choice==="okuba"&&sawRose)round.log.push(say("okuba","……その形なら、上に置けばよかったか。"));
+  if(choice==="okuba"&&sawRose)round.log.push(say("okuba","……その形なら、上に置けばよかったか。","normal"));
   if(choice==="okuba"&&!sawRose)round.log.push(say("volde","私が載せようとした形も、先に見てよ！"));
-  if(choice==="volde"&&heardOkuba)round.log.push(say("okuba","上に一枚だけね。それなら分かった。"));
+  if(choice==="volde"&&heardOkuba)round.log.push(say("okuba","上に一枚だけね。それなら分かった。","normal"));
   if(choice==="volde")state.flags.finalRose=true;
   if(choice==="ham")burden(state,"ham",-15);
   if(choice==="akane")burden(state,"akane",-15);
@@ -678,7 +686,7 @@ export function respondFinal(state,round,choice){
     choice==="volde"?round.used.includes("okuba")||round.heat<3:true;
   if(effective)round.heat=Math.max(1,round.heat-1);
   else if(choice==="volde"){
-    round.log.push(say("okuba","最後の一言いらない！ バラだけ見せればいいだろ！"));
+    round.log.push(say("okuba","最後の一言いらない！ バラだけ見せればいいだろ！","angry"));
     round.heat=Math.min(5,round.heat+1);
   }else round.log.push(say("narrator","こちらの声は届いたが、ケーキを囲んだ子たちはまだ言い合っていた。"));
   if(!round.left)round.log.push(say("narrator",round.heat>2?"まだ声が重なっている。サンタさんが椅子から立ち上がった。":"少し静かになったところで、サンタさんが椅子から立ち上がった。"));
