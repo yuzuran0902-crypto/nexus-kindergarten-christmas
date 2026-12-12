@@ -12,7 +12,7 @@ const cutPath=points=>points.map(([x,y],i)=>`${i?"L":"M"}${x} ${y}`).join(" ");
 const paper='<rect class="star-paper" x="12" y="12" width="296" height="296" rx="8"/>';
 const board=(markup,label)=>`<svg class="star-board" viewBox="0 0 ${STAR_BOARD} ${STAR_BOARD}" aria-label="${label}">${markup}</svg>`;
 
-export function renderStarCutGame(surface,{result,onFinish,onContinue}){
+export function renderStarCutGame(surface,{result,reaction,onFinish,onContinue}){
   if(result){
     const path=cutPath(result.points);
     const artwork=result.closed
@@ -21,9 +21,28 @@ export function renderStarCutGame(surface,{result,onFinish,onContinue}){
     const status=result.closed
       ?result.score>=80?"窓に飾る星が一枚できました。":"形が崩れたため、窓に飾る星には使いません。"
       :"時間切れ。切りかけの画用紙が残りました。";
+    const cutout=board(artwork,result.closed?"実際に切り抜いた形":"途中まで切った画用紙");
     surface.innerHTML=`<header><h2>切り抜き結果</h2><p><strong>${result.score} / 100点</strong>　外周 ${result.progress}%</p></header>
-      ${board(artwork,result.closed?"実際に切り抜いた形":"途中まで切った画用紙")}
+      ${reaction?`<div class="star-practice-result">${cutout}
+        <div class="star-reaction"><div class="star-reaction-words"><b></b></div></div></div>`:cutout}
       <p>${status}</p><button class="btn primary" id="star-continue">工作に戻る</button>`;
+    if(reaction){
+      const card=surface.querySelector(".star-reaction");
+      const words=card.querySelector(".star-reaction-words");
+      words.querySelector("b").textContent=reaction.name;
+      if(reaction.portrait){
+        const image=document.createElement("img");
+        image.src=reaction.portrait;
+        image.alt="";
+        image.addEventListener("error",()=>image.remove(),{once:true});
+        card.prepend(image);
+      }
+      for(const line of reaction.lines){
+        const text=document.createElement("p");
+        text.textContent=line;
+        words.append(text);
+      }
+    }
     surface.querySelector("#star-continue").onclick=event=>{
       event.stopPropagation();
       onContinue();

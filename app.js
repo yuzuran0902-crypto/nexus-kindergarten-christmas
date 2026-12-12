@@ -158,12 +158,25 @@ function showPracticeStar(result=null){
   audio.setTrack("daily");
   app.innerHTML='<section class="screen arcade-screen"><div class="star-game"></div></section>';
   const surface=app.querySelector(".star-game");
+  const outcomes=SCENARIO.work_star_cut.results;
+  const beat=result&&SCENARIO[outcomes[result.grade]];
+  const outburst=SCENARIO.work_star_snap;
+  const reaction=beat?{
+    name:CHARACTERS[beat.speaker].name,
+    portrait:portraitSource({id:beat.speaker,expression:beat.expression}).entry,
+    lines:result.grade==="terrible"?[beat.text,outburst.text]:[beat.text]
+  }:null;
+  if(!result)for(const id of Object.values(outcomes)){
+    const {speaker,expression}=SCENARIO[id];
+    warmSprite(portraitSource({id:speaker,expression}).entry);
+  }
   renderStarCutGame(surface,{
-    result,onContinue:()=>showPracticeStar(),
+    result,reaction,onContinue:()=>showPracticeStar(),
     onFinish(score){
       const data=arcadeData();
       if(!data.star||score.score>data.star.score)saveArcade({...data,star:{score:score.score}});
       if(score.score>=80&&score.closed)playSE("success");
+      if(score.grade==="terrible")playSE(outburst.se);
       showPracticeStar(score);
     }
   });

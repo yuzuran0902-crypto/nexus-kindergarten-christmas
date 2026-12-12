@@ -586,9 +586,23 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
 .star-resume { fill: #fff7e6; stroke: #a92d4a; stroke-width: 2; }
 .star-scissors { fill: #bf3e52; stroke: #753042; stroke-width: 2.3; pointer-events: none; }
 .star-game .btn { min-height: 48px; }
+.star-practice-result { width: min(100%, 46rem); display: grid; gap: .5rem; justify-items: center; }
+.star-practice-result .star-board { width: min(100%, 23rem, 46dvh); cursor: default; touch-action: auto; }
+.star-reaction {
+  display: flex; align-items: center; gap: .75rem; width: min(100%, 22rem);
+  padding: .45rem .8rem; background: #fff7e6; border: 1px solid #e4c184; border-radius: 14px; text-align: left;
+}
+.star-reaction img { width: clamp(54px, 14vw, 78px); height: clamp(65px, 16vw, 94px); object-fit: contain; }
+.star-reaction-words b { color: #7c343c; }
+.star-reaction-words p { margin-top: .2rem; font-weight: 700; }
+@media (min-width: 760px) {
+  .star-practice-result { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; }
+}
 @media (orientation: landscape) and (max-height: 550px) {
   .star-game { display: grid; grid-template-columns: minmax(11rem, 1fr) minmax(0, 1.2fr); align-content: center; justify-items: center; }
   .star-board { grid-row: 1 / span 4; grid-column: 2; width: min(100%, 34rem, max(155px, calc(100dvh - 87px))); }
+  .star-practice-result { grid-column: 2; grid-row: 1 / span 4; grid-template-columns: minmax(0, 1fr); }
+  .star-practice-result .star-board { grid-area: auto; }
 }
 
 .arcade-menu { width: min(100%, 54rem); }
