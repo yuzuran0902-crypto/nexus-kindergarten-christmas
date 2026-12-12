@@ -585,3 +585,91 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
   .star-game { display: grid; grid-template-columns: minmax(11rem, 1fr) minmax(0, 1.2fr); align-content: center; justify-items: center; }
   .star-board { grid-row: 1 / span 4; grid-column: 2; width: min(100%, 34rem, max(155px, calc(100dvh - 87px))); }
 }
+
+.arcade-menu { width: min(100%, 54rem); }
+.arcade-menu h2 { margin-top: 0; font-size: clamp(1.6rem, 5vw, 2.6rem); }
+.arcade-games { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 15rem),1fr)); gap: 12px; margin-bottom: 18px; }
+.arcade-games article { background: #fffdfa; border: 1px solid #e7c88f; border-radius: 16px; padding: 14px; }
+.arcade-games p { margin: .65rem 0 0; font-size: .9rem; }
+.arcade-screen { height: 100dvh; }
+.miso-game {
+  --miso-floor: #f5d29e;
+  position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain;
+  padding: max(12px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: linear-gradient(#fff9e5bf,#eecfa5f0), url("./assets/backgrounds/gymnasium.webp") center/cover fixed;
+  color: #3c3026;
+  display: flex; flex-direction: column; align-items: center; gap: 9px;
+  text-align: center;
+}
+.miso-game header, .miso-pick, .miso-timing, .miso-score, .miso-reason, .miso-status, .miso-speech {
+  width: min(100%,52rem);
+}
+.miso-game header { background: #fffdf4; border-radius: 16px; padding: 8px; }
+.miso-game h2 { margin: 0 0 5px; font-size: clamp(1.25rem,5vw,2.2rem); color: #204a3c; }
+.miso-game p { margin: 0; line-height: 1.45; }
+.miso-counters { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; font-size: .84rem; font-weight: 800; }
+.miso-counters span { background: #fff1cf; border: 1px solid #e5c390; padding: 3px 8px; border-radius: 99px; }
+.miso-pick { background: #fffdf7; border-radius: 16px; padding: 8px clamp(7px,2vw,16px); }
+.miso-pitch { background: #e7f2e8; border-radius: 10px; padding: 6px; }
+.miso-pitch span { display: block; font-size: .79rem; }
+.miso-pick > p:not(.miso-pitch) { margin: .45rem 0; font-size: .86rem; }
+.miso-roster { border: 0; margin: 0; padding: 0 0 6px; min-inline-size: 0; }
+.miso-roster legend { font-weight: 900; color: #204a3c; text-align: left; }
+.miso-grid { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 5px; }
+.miso-child { min-width: 0; display: grid; place-items: center; gap: 1px; background: #fff6e1; border: 2px solid #e2bc8e; border-radius: 10px; padding: 3px 1px; color: inherit; touch-action: manipulation; }
+.miso-child b { font-size: clamp(.63rem,1.5vw,.78rem); line-height: 1.15; }
+.miso-child small { font-size: .69rem; }
+.miso-child:disabled { opacity: .43; }
+.miso-child[aria-pressed="true"] { background: #dceede; border-color: #19654f; }
+.miso-face { display: block; position: relative; width: clamp(34px,8vw,51px); height: clamp(32px,7vw,48px); overflow: hidden; border-radius: 50%; background: #fff0cc; }
+.miso-face img { position: absolute; width: 143%; height: auto; top: -5%; left: 50%; translate: -50% 0; }
+.miso-roster:nth-of-type(2) .miso-face { width: clamp(25px,6.5vw,40px); height: clamp(23px,6vw,38px); }
+.miso-actions,.miso-footer { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding-bottom: 6px; }
+.miso-game .btn { min-height: 44px; padding: 8px 12px; touch-action: manipulation; }
+.miso-court { width: min(100%, 52rem); height: clamp(150px,41dvh,380px); flex-shrink: 0; position: relative; isolation: isolate; overflow: hidden; border: 2px solid #faf2dc; border-radius: 16px; background: url("./assets/backgrounds/gymnasium.webp") center/cover; box-shadow: 0 4px 18px #66482945; }
+.miso-standee { position: absolute; right: 8%; bottom: -18%; height: 118%; width: min(68%,21rem); object-fit: contain; object-position: bottom center; filter: drop-shadow(0 5px 4px #5a40354a); }
+.miso-jar { position: absolute; width: clamp(38px,11vw,75px); height: auto; top: 61%; left: 8%; translate: -50% -50%; z-index: 2; filter: drop-shadow(0 3px 2px #58352360); }
+.miso-court[data-motion="hold"] .miso-jar { left: 70%; top: 70%; rotate: -17deg; }
+.miso-court[data-motion^="miss"] .miso-jar,.miso-court[data-motion^="pass"] .miso-jar,
+.miso-court[data-motion^="watch"] .miso-jar,.miso-court[data-motion^="frozen"] .miso-jar,
+.miso-court[data-motion^="envy"] .miso-jar,.miso-court[data-motion^="late"] .miso-jar,
+.miso-court[data-motion^="lid"] .miso-jar,.miso-court[data-motion^="sniff"] .miso-jar,
+.miso-court[data-motion^="back"] .miso-jar,.miso-court[data-motion^="forward"] .miso-jar,
+.miso-court[data-motion^="wrongSpot"] .miso-jar { animation: miso-veer .30s ease-out both; }
+.miso-court[data-motion^="over"] .miso-jar { animation: miso-over .30s ease-out both; }
+.miso-court[data-motion^="bounce"] .miso-jar { animation: miso-bounce .30s ease-out both; }
+.miso-court[data-motion^="back"] .miso-standee { animation: miso-run-right .28s ease-out both; }
+.miso-court[data-motion^="forward"] .miso-standee,.miso-court[data-motion^="wrongSpot"] .miso-standee { animation: miso-run-left .28s ease-out both; }
+.miso-court[data-motion^="late"] .miso-standee { animation: miso-flinch .22s .09s ease-out both; }
+.miso-court[data-motion$="dropping"] .miso-jar { animation: miso-drop .37s ease-in both; }
+.miso-timing,.miso-score,.miso-status,.miso-reason,.miso-speech { border-radius: 12px; background: #fff7e7; padding: 7px 10px; }
+.miso-timing { display: grid; gap: 5px; justify-items: center; }
+.miso-timing p,.miso-timing small { font-size: .85rem; }
+.miso-gauge { position: relative; height: 30px; width: 100%; background: #e7cea4; border: 2px solid #724733; border-radius: 8px; }
+.miso-gauge i { position: absolute; display: block; height: 100%; width: 4px; left: 0; background: #4a241d; border-radius: 3px; translate: -50% 0; }
+.miso-window { position: absolute; height: 100%; background: repeating-linear-gradient(120deg,#1c926a 0 7px,#3caf75 7px 14px); }
+.miso-game .miso-catch { width: min(100%,26rem); min-height: 55px; font-size: 1.14rem; }
+.miso-score { display: flex; gap: 6px 16px; justify-content: center; flex-wrap: wrap; margin: 0; }
+.miso-score dt { font-size: .76rem; }
+.miso-score dd { font-weight: 900; margin: 0; }
+.miso-title { color: #8a2943; font-weight: 900; }
+.miso-speech b { margin-right: .35rem; }
+.miso-result-art { background-blend-mode: multiply; background-color: #ffe3ba; }
+.miso-result-art .miso-standee { right: 50%; translate: 50% 0; width: min(95%,26rem); height: 145%; bottom: -58%; }
+.miso-result-art.miso-impact { background-image: repeating-conic-gradient(from 30deg at 50% 62%,#f2ab7590 0deg 1deg,transparent 2deg 13deg); animation: shake .32s ease; }
+@keyframes miso-veer { from { left:68%;top:54%; } to { left:91%;top:74%; rotate:16deg; } }
+@keyframes miso-over { from { left:65%;top:24%; } to { left:93%;top:34%; } }
+@keyframes miso-bounce { from { left:72%;top:58%; } to { left:89%;top:34%;rotate:75deg; } }
+@keyframes miso-drop { from { left:76%;top:50%; } to { left:88%;top:91%;rotate:75deg; } }
+@keyframes miso-run-right { to { transform: translateX(70%); } }
+@keyframes miso-run-left { to { transform: translateX(-45%); } }
+@keyframes miso-flinch { to { transform: translateY(13%); } }
+@media (max-width: 600px) {
+  .miso-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .miso-game { gap: 6px; }
+  .miso-court { height: clamp(165px,36dvh,300px); }
+  .miso-game .miso-catch { width: 100%; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  .miso-court { height: max(125px,34dvh); }
+}

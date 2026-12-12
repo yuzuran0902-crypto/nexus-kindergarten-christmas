@@ -40,3 +40,14 @@ export function portraitShot(cast,speaker,previous,sceneId){
   const ids=[focus,...new Set(composition.filter(id=>id!==focus&&actors.has(id)))];
   return {focus,portraits:ids.map(id=>actors.get(id))};
 }
+
+const playerListeners={
+  ending_01:"breaker",work_decor_morning_02:"takao",c6_morning_07:"momo",
+  work_craft_intro_05:"obenjo",letters_akane_load_05:"akane"
+};
+
+export function addressedPortrait(node,next,cast,prior,sceneId){
+  if(node.speaker!=="player"||node.thought||node.choices)return null;
+  return playerListeners[sceneId]??portraitSpeaker(next?.speaker&&next.speaker!=="player"&&next.speaker!=="narrator"?next.speaker:null)
+    ??(cast.includes(prior)?prior:cast[0])??null;
+}

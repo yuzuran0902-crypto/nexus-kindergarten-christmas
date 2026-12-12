@@ -50,6 +50,7 @@ export const EFFECTS={
   surprise:"驚き",snicker:"冷笑",idea:"ひらめき",event_spill:"カルピスをこぼす",
   burst:"ズボンが破れる",event_impact:"40万円のレコードスクラッチ",led:"LED点灯",
   santa:"サンタ登場",shutter:"カメラのシャッター",paper:"手紙をめくる",report:"評価のファンファーレ",punchline:"最後のオチ",
+  miso_throw:"味噌を投げる",miso_bounce:"味噌を弾く",miso_drop:"味噌が落ちる",obenjo_anger:"おべんじょちゃんの味噌絶叫",
   okuba_anger:"奥歯くんの激怒",event_cake:"ケーキ披露",cough:"せき込み",door:"戸が開く"
 };
 

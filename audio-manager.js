@@ -103,6 +103,13 @@ const tonal={
   event_cake:["bell",.69,[[0,72,.17,.34],[.08,76,.19,.48],[.17,79,.23,.46],[.26,84,.19,.38]]]
 };
 const textures={
+  miso_throw:[.14,(t,n,d)=>d*Math.sin(Math.PI*t/.14)**2*.48],
+  miso_bounce:[.18,(t,n,d)=>Math.sin(TAU*(375*t-320*t*t))*.5*Math.exp(-25*t)+d*.24*Math.exp(-31*t)],
+  miso_drop:[.29,(t,n,d)=>.55*Math.sin(TAU*(91*t-86*t*t))*Math.exp(-16*t)+d*.48*Math.exp(-19*t)],
+  obenjo_anger:[.64,(t,n,d)=>{
+    const squeal=Math.sin(TAU*(485*t+13*Math.sin(11*t)))*(1+.45*Math.sin(TAU*13*t));
+    return Math.tanh(1.6*squeal+.65*d)*Math.exp(-5*t)+n*.25*Math.exp(-28*t);
+  }],
   shutter:[.14,(t,n,d)=>.6*d*Math.exp(-55*t)+
     (t<.047?0:.55*n*Math.exp(-46*(t-.047)))],
   event_spill:[.42,(t,n)=>n*Math.exp(-9*t)*.38+Math.sin(TAU*(106*t+2.6*(1-Math.exp(-18*t))))*Math.exp(-12*t)*.43],

@@ -25,3 +25,9 @@ test("intentional reaction shots use costume aliases without changing body propo
   assert.ok(portraitSize("katana").height<portraitSize("hustler").height);
   assert.ok(portraitSize("breaker_santa").height>portraitSize("breaker").height);
 });
+
+test("the player line shows its addressee, and thoughts leave framing alone",async()=>{
+  const {addressedPortrait}=await import("../portraits.js");
+  assert.equal(addressedPortrait({speaker:"player"},{speaker:"okuba"},["volde"],"volde","any"),"okuba");
+  assert.equal(addressedPortrait({speaker:"player",thought:true},{speaker:"okuba"},["volde"],"volde","any"),null);
+});

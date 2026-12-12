@@ -85,6 +85,16 @@ export function openShift(state,id){
     senior:null,log:[],rngState:((state.seed??state.rngState)^Math.imul(salt,0x9e3779b9))>>>0,rolls:{}};
 }
 
+export function applyMisoStoryResult(state,result){
+  if(state.misoResult)return false;
+  state.misoResult=result;
+  if(result.won){
+    applyEffects(state,{progress:4});
+    record(state,"sports","miso_catch","味噌を全員に回した",{"協調性":2,"先回りする力":1});
+  }else problem(state,"obenjo",result.last?.id==="obenjo"?8:6);
+  return true;
+}
+
 export function applyStarCutResult(state,result){
   if(state.starCut)return false;
   const shift=openShift(state,"craft");

@@ -1,5 +1,7 @@
+import {mountMiso} from "./miso-ui.js";
+import {mergeMisoRecord} from "./miso-game.js";
 import {renderStarCutGame} from "./star-cut-ui.js";
-import {portraitSize,portraitSpeaker,portraitShot} from "./portraits.js";
+import {addressedPortrait,portraitSize,portraitSpeaker,portraitShot} from "./portraits.js";
 import {AudioManager} from "./audio-manager.js";
 import {TRACKS,EFFECTS} from "./audio-score.js";
 import {musicFor,entryCue,silentDialogue} from "./audio-scenes.js";
@@ -9,7 +11,7 @@ import {buildScenario} from "./expanded-scenes.js";
 import {preloadBackgrounds,sceneBackdrop,showBackdrop} from "./backgrounds.js";
 import {managementHTML,wireManagement,managementSummaryHTML} from "./management-ui.js";
 import {beginManagement,managementStoryBeat} from "./management.js";
-import {SHIFT,PERFORMANCES,ROSTER,ROSTER_FOOT,applyStarCutResult,openShift,setJob,startShift,shiftOptions,advanceShift,contactFamilies,openMatch,matchField,matchPlayLabel,playMatch,handlePants,openFinalResponse,respondFinal,finalOptions,dialoguePages,staffConversation} from "./workday.js";
+import {SHIFT,PERFORMANCES,ROSTER,ROSTER_FOOT,applyMisoStoryResult,applyStarCutResult,openShift,setJob,startShift,shiftOptions,advanceShift,contactFamilies,openMatch,matchField,matchPlayLabel,playMatch,handlePants,openFinalResponse,respondFinal,finalOptions,dialoguePages,staffConversation} from "./workday.js";
 
 const KEY="nexus-christmas-v1"; const META="nexus-christmas-meta-v1";
 const app=document.querySelector("#app"), toastEl=document.querySelector("#toast"), importer=document.querySelector("#import-file");
@@ -125,10 +127,64 @@ function title(){
     <button class="btn primary" data-a="new">はじめから</button><button class="btn gold" data-a="continue" ${has?"":"disabled"}>つづきから</button>
     <button class="btn" data-a="controls">操作方法</button><button class="btn" data-a="chapters" ${has?"":"disabled"}>章を見返す</button>
     ${store.replay?`<button class="btn" data-a="replay">見返しのつづき</button>`:""}
-    <button class="btn" data-a="saves">セーブデータ</button><button class="btn" data-a="settings">設定</button>
+    <button class="btn" data-a="arcade">ミニゲーム</button><button class="btn" data-a="saves">セーブデータ</button><button class="btn" data-a="settings">設定</button>
     <button class="btn" data-a="history" ${clear?"":"disabled"}>評価履歴</button><button class="btn" data-a="album" ${clear?"":"disabled"}>元ネタアルバム</button>
   </div><p class="unlock">${clear?`クリア回数 ${m.clears.length}回・クリア後コンテンツ解放済み`:`クリア後に評価履歴と元ネタアルバムが解放されます`}</p></div></section>`;
-  app.onclick=e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;if(a==="new")openNewGame(has);if(a==="continue")loadAuto();if(a==="controls")openControls();if(a==="chapters")openChapterList();if(a==="replay")loadProgress(readStore().replay,true);if(a==="saves")openSaves(true);if(a==="settings")openSettings();if(a==="history")openHistory();if(a==="album")openAlbum()};
+  app.onclick=e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;if(a==="new")openNewGame(has);if(a==="continue")loadAuto();if(a==="controls")openControls();if(a==="chapters")openChapterList();if(a==="replay")loadProgress(readStore().replay,true);if(a==="arcade")showArcade();if(a==="saves")openSaves(true);if(a==="settings")openSettings();if(a==="history")openHistory();if(a==="album")openAlbum()};
+}
+
+const ARCADE="nexus-christmas-arcade-v1";
+function arcadeData(){
+  try{return JSON.parse(localStorage.getItem(ARCADE))??{};}catch{return {};}
+}
+function saveArcade(data){
+  try{localStorage.setItem(ARCADE,JSON.stringify(data));}catch{toast("ミニゲームの記録を保存できませんでした。");}
+}
+function showArcade(){
+  audio.clearEffects();
+  audio.setTrack("title");
+  const {miso,star}=arcadeData();
+  app.innerHTML=`<section class="screen title-screen"><div class="title-card arcade-menu">
+    <h2>ミニゲーム</h2><div class="arcade-games">
+    <article><button class="btn gold" id="arcade-star">お星さまを切り抜こう！</button><p>最高記録　${star?.score??"—"}点</p></article>
+    <article><button class="btn primary" id="arcade-miso">絶対に味噌を落とすな！</button><p>最高記録　${miso?.best?.guarded??"—"} 回</p>
+    ${miso?.badges?.length?`<p>称号　${miso.badges.map(esc).join("・")}</p>`:""}</article></div>
+    <button class="btn" id="arcade-home">ホームへ戻る</button></div></section>`;
+  document.querySelector("#arcade-star").onclick=()=>showPracticeStar();
+  document.querySelector("#arcade-miso").onclick=showArcadeMiso;
+  document.querySelector("#arcade-home").onclick=title;
+}
+function showPracticeStar(result=null){
+  audio.setTrack("daily");
+  app.innerHTML='<section class="screen arcade-screen"><div class="star-game"></div></section>';
+  const surface=app.querySelector(".star-game");
+  renderStarCutGame(surface,{
+    result,onContinue:()=>showPracticeStar(),
+    onFinish(score){
+      const data=arcadeData();
+      if(!data.star||score.score>data.star.score)saveArcade({...data,star:{score:score.score}});
+      if(score.score>=80&&score.closed)playSE("success");
+      showPracticeStar(score);
+    }
+  });
+  if(result)surface.querySelector("#star-continue").textContent="もう一回";
+  surface.insertAdjacentHTML("beforeend",'<footer class="miso-footer"><button class="btn" id="practice-list">一覧へ戻る</button><button class="btn" id="practice-home">ホームへ戻る</button></footer>');
+  surface.querySelector("#practice-list").onclick=showArcade;
+  surface.querySelector("#practice-home").onclick=title;
+}
+function showArcadeMiso(){
+  audio.clearEffects();
+  audio.setTrack("sports");
+  app.innerHTML='<section class="screen arcade-screen"><div class="miso-game"></div></section>';
+  mountMiso(app.querySelector(".miso-game"),{
+    assets,cue:playSE,onList:showArcade,onExit:title,onRetry:showArcadeMiso,
+    onResult(result){
+      const data=arcadeData();
+      const record=mergeMisoRecord(data.miso,result);
+      saveArcade({...data,miso:{best:record.best,badges:record.badges}});
+      return record;
+    }
+  });
 }
 
 function openControls(intro=false){
@@ -409,6 +465,7 @@ function renderNode(){
   }
   if(node.type==="management"){setSceneAudio(node);return renderManagement(node);}
   if(node.type==="starCut")return renderStarCut(node);
+  if(node.type==="misoCatch")return renderMisoStory(node);
   if(["briefing","contacts","shift","match","performance","finalResponse"].includes(node.type))return renderWorkday(node);
   if(node.type==="feedback"){setSceneAudio(node);return renderFeedback(node);}
   if(node.type==="report"){
@@ -467,8 +524,14 @@ function renderNode(){
   }
   const location=`${state.day}:${background}`;
   const sameScene=state.portraitPoses?.scene===(node.portraitScene??location);
+  const prior=sameScene?state.portraitFocus:null;
+  const addressed=addressedPortrait(node,SCENARIO[node.next],actors.map(idOf).filter(id=>illustratedCharacters.includes(id)),prior,state.nodeId);
+  if(illustratedCharacters.includes(addressed)&&!actors.some(actor=>idOf(actor)===addressed)){
+    actors.push(addressed);
+    state.currentChars=[...state.currentChars,addressed];
+  }
   const chars=retainPortraitPoses(state,{...node,speaker:speaking},actors.filter(character=>idOf(character)!=="children"),location);
-  const shot=portraitShot(chars,node.speaker,sameScene?state.portraitFocus:null,state.nodeId);
+  const shot=portraitShot(chars,addressed??node.speaker,prior,state.nodeId);
   state.portraitFocus=shot.focus;
   const nextNodes=node.choices?.flatMap(choice=>choice.check?[choice.check.success,choice.check.fail]:[choice.next])??[node.next];
   for(const id of new Set(nextNodes)){
@@ -648,6 +711,26 @@ function choose(node,id){
   if(result){observeProblem(true);playSE(result.success?"success":"failure");}
   else playSE("select");
   persist();renderNode();
+}
+
+function renderMisoStory(node){
+  clearInterval(typing.timer);
+  typing.active=false;
+  prepareSpecial(node);
+  updateHud();
+  const stage=document.querySelector("#stage");
+  stage.onclick=null;
+  stage.onchange=null;
+  stage.classList.remove("shake");
+  const section=document.createElement("section");
+  section.className="miso-game miso-story";
+  stage.querySelector(".scene-content").replaceChildren(section);
+  mountMiso(section,{
+    story:true,seed:(state.seed??0)^0x4d49534f,saved:state.misoResult,assets,cue:playSE,
+    onResult(result){applyMisoStoryResult(state,result);persist();},
+    onExit(){state.nodeId=node.next;renderNode();}
+  });
+  persist();
 }
 
 function renderStarCut(node){

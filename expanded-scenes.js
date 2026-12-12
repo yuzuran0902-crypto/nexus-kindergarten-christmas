@@ -1622,12 +1622,16 @@ function stageStoryAdditions(scenes){
     line("akane","みんな、何のスポーツやりたい？",{expression:"happy"}),
     line("teaver","サッカー！！",{expression:"excited"}),
     line("obenjo","みんなで何か投げるのがいい！",{expression:"confident"}),
-    line("volde","白味噌投げ合う？ おべんじょちゃん強そう。",{expression:"mocking"}),
+    line("volde","味噌投げ合う？ おべんじょちゃんなら白味噌かな。",{expression:"mocking"}),
     line("hustler","味噌玉ドッジボールね。",{expression:"mocking"}),
     line("okuba","当たったら帰りまで味噌くさいだろ。",{expression:"frustrated"}),
-    line("obenjo","味噌は食べるものだよ！！",{expression:"angry"}),
-    line("akane","普通のボールにしようね。じゃあサッカーの説明するよ。",{expression:"normal"})
+    line("obenjo","容器ごとね。中の味噌、落とさないならいいよ。",{expression:"confident"}),
+    line("akane","味噌はここまで。次は普通のボールで、サッカーね。",{expression:"normal"})
   ],{bg:"体育館",chars:[]});
+
+  scenes.sports_miso_07={...scenes.sports_miso_07,next:"sports_miso_reply"};
+  scenes.sports_miso_reply=n("volde","いいんだwww","sports_miso_catch",{chars:["volde","obenjo"],expression:"happy"});
+  scenes.sports_miso_catch={type:"misoCatch",bg:"体育館",bgm:"sports",next:"sports_miso_08"};
 
   insert("work_sports_end","sports_photo",[
     line("yamaken","試合おつかれさま。着替えが済んだら、みんなで写真撮ろう。",{expression:"happy"}),
