@@ -988,8 +988,8 @@ const WORKDAY_SCENES={
   ],"day1_departure",{bg:"年中組教室",chars:["breaker","takao"],bgm:"sunset"}),
   day1_departure:n("narrator","先生たちに一礼して、静かになった廊下を玄関まで歩いた。","day1_gate",{bg:"幼稚園の廊下",chars:[]}),
   day1_gate:n("narrator","園の門を出て、そのまま家へ向かった。","tr_day1_smoking",{bg:"幼稚園外観",chars:[]}),
-  tr_day1_smoking:transition("その頃","園舎裏の喫煙所","smoking1_settle",{bg:"夕焼けの喫煙所",sceneCut:"interlude",meta:{period:"夕暮れ",eventId:"smoking1"},bgm:"sunset"}),
-  smoking1_settle:n("narrator","園舎裏では、ブレーカー先生とたかお先生が二人で一服していた。","smoking1_01",{bg:"夕焼けの喫煙所",chars:[]}),
+  tr_day1_smoking:transition("その頃","園舎裏に併設された喫煙所","smoking1_settle",{bg:"夕焼けの喫煙所",sceneCut:"interlude",meta:{period:"夕暮れ",eventId:"smoking1"},bgm:"sunset"}),
+  smoking1_settle:n("narrator","ブレーカー先生とたかお先生は、園に併設された喫煙所に移動した。二人で一服しながら話し始めた。","smoking1_01",{bg:"夕焼けの喫煙所",chars:[]}),
   ...sequence("smoking1_banter",[
     line("breaker","最近マジでひどくないですか？",{expression:"troubled"}),
     line("takao","ブレーカーくんが反応するから面白いんじゃない？",{expression:"happy"}),
@@ -1502,7 +1502,7 @@ function stageTravelAndEvenings(scenes){
   update("final_before_19",{text:"片付けを終えて玄関へ出ると、園児たちが一人ずつ迎えに来た家族と帰っていった。"});
   update("final_before_20",{next:"ending_invite"});
   scenes.ending_invite=n("breaker","片付けも終わったし、帰る前に二日間の話をしようか。たかお先生も園舎裏にいます。","ending_join",{bg:"幼稚園外観",chars:["breaker"]});
-  scenes.ending_join=n("narrator","ブレーカー先生と園舎裏へ回った。たかお先生は一服を終えていて、三人で喫煙所の外のベンチに腰を下ろした。","ending_01",{bg:"夕焼けの喫煙所",chars:["breaker","takao"],sceneCut:"interlude"});
+  scenes.ending_join=n("narrator","ブレーカー先生と園に併設された喫煙所に移動した。たかお先生は一服を終えていて、三人で喫煙所の外のベンチに腰を下ろした。","ending_01",{bg:"夕焼けの喫煙所",chars:["breaker","takao"],sceneCut:"interlude"});
 }
 
 function stageStarCut(scenes){

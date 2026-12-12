@@ -216,6 +216,7 @@ test("年長組の帰りの挨拶から、主人公を招いて講評へ進む",
   assert.equal(scenario.ending_breaker.next,"report");
   assert.equal(scenario.final_before_20.next,"ending_invite");
   assert.match(scenario.ending_join.text,/一服を終えていて/);
+  assert.match(scenario.ending_join.text,/併設された喫煙所に移動した/);
   assert.equal(scenario.ending_join.next,"ending_01");
   for(const id of ["older_final_01","older_final_02","older_final_03"]){
     assert.deepEqual(scenario[id],{redirect:true,next:"ending_breaker"});
@@ -230,6 +231,7 @@ test("初日の質問に主人公が答えて帰宅し、先生だけの幕間�
   assert.equal(scenario.work_interlude_14.next,"day1_departure");
   assert.equal(scenario.day1_departure.bg,"幼稚園の廊下");
   assert.match(scenario.day1_gate.text,/家へ向かった/);
+  assert.match(scenario.smoking1_settle.text,/併設された喫煙所に移動した/);
   let id=scenario.day1_gate.next;
   const speakers=[];
   while(id!=="day2_01"){
