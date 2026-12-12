@@ -1,3 +1,4 @@
+import {portraitSize,portraitSpeaker,portraitShot} from "./portraits.js";
 import {AudioManager} from "./audio-manager.js";
 import {TRACKS,EFFECTS} from "./audio-score.js";
 import {musicFor,entryCue,silentDialogue} from "./audio-scenes.js";
@@ -17,6 +18,8 @@ const EPISODES=Object.entries(SCENARIO).filter(([,node])=>node.type==="chapter")
 let assets={backgrounds:{},characters:{}};
 const audio=new AudioManager();
 let previousProblem=null;
+let saveStatus="saved";
+const spriteCache=new Map();
 let typing={active:false,fullText:"",timer:null};
 const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{clears:[],unlocked:{}}}catch{return {clears:[],unlocked:{}}}};
 const saveMeta=m=>localStorage.setItem(META,JSON.stringify(m));
@@ -51,15 +54,38 @@ function observeProblem(quiet=false){
   }
   previousProblem={...state.problem};
 }
-function persist(label="保存済み"){
-  if(!state)return; state.playTime=Date.now()-state.startedAt+(state.playTime||0);state.startedAt=Date.now();state.lastSavedAt=new Date().toISOString();
-  localStorage.setItem(KEY,JSON.stringify(progressStore(readStore(),state,replaying))); toast(label);
+function indicateSave(status){
+  const icon=document.querySelector("#auto-save-indicator");
+  if(icon){
+    icon.dataset.status=status;
+    icon.setAttribute("aria-label",{saving:"保存中",saved:"自動保存済み",error:"自動保存に失敗"}[status]);
+    icon.textContent={saving:"…",saved:"✓",error:"!"}[status];
+  }
+  saveStatus=status;
+}
+function persist(){
+  if(!state)return;
+  const previous=state.lastSavedAt;
+  const failed=saveStatus==="error";
+  const now=Date.now();
+  state.playTime=now-state.startedAt+(state.playTime||0);
+  state.startedAt=now;
+  state.lastSavedAt=new Date(now).toISOString();
+  indicateSave("saving");
+  try{
+    localStorage.setItem(KEY,JSON.stringify(progressStore(readStore(),state,replaying)));
+    indicateSave("saved");
+  }catch{
+    state.lastSavedAt=previous;
+    indicateSave("error");
+    if(!failed)toast("自動保存できませんでした。");
+  }
 }
 function readStore(){try{return JSON.parse(localStorage.getItem(KEY))||{slots:[]}}catch{return {slots:[]}}}
 function loadProgress(saved,replay=false){
   if(!saved)return false;
   audio.clearEffects();
-  state=saved;replaying=replay;state.startedAt=Date.now();showGame();return true;
+  state=saved;saveStatus="saved";replaying=replay;state.startedAt=Date.now();showGame();return true;
 }
 function loadAuto(){return loadProgress(readStore().auto)}
 function openNewGame(hasSave){
@@ -74,7 +100,7 @@ function openNewGame(hasSave){
     state=createState();
     state.playerName=input.value.trim();
     showGame();
-    persist("ゲーム開始");
+    persist();
     openControls(true);
   };
   input.focus();
@@ -137,7 +163,9 @@ function openChapterList(){
 function showGame(){
   previousProblem={...state.problem};
   app.innerHTML=`<section class="screen game"><header class="hud">
-    <strong>DAY <span id="day"></span>・<span id="period"></span></strong><span id="event"></span><div class="spacer"></div>
+    <div class="hud-location"><strong id="chapter-title"></strong>
+      <span class="hud-context">DAY <span id="day"></span>・<span id="period"></span> <span id="event"></span></span>
+    </div>
     <div class="progress-wrap"><span>準備</span><div class="bar"><i id="progress-bar"></i></div><b id="progress"></b></div>
     <div class="game-controls">
       <button class="icon-btn" id="review-dialogue" disabled>前のセリフ</button>
@@ -145,6 +173,7 @@ function showGame(){
       <button class="icon-btn" id="chapters">章</button>
       ${replaying?`<button class="icon-btn replay-mode" id="return-main">本編に戻る</button>`:""}
       <button class="icon-btn" id="menu">メニュー</button>
+      <span id="auto-save-indicator" role="img" aria-label="自動保存済み">✓</span>
     </div>
   </header><div class="stage" id="stage"><div class="scene-background" aria-hidden="true"></div><div class="scene-content"></div></div><footer></footer></section>`;
   document.querySelector("#review-dialogue").onclick=openDialogueReview;
@@ -279,6 +308,8 @@ function updateHud({quiet=false}={}){
   document.querySelector("#day").textContent=state.day;
   document.querySelector("#period").textContent=state.period;
   document.querySelector("#event").textContent=EVENTS[state.eventId]||"";
+  const chapter=EPISODES.findLast(([id])=>id===state.nodeId||state.checkpoints?.[id])?.[1];
+  document.querySelector("#chapter-title").textContent=chapter?.title??EVENTS[state.eventId]??EPISODES[0][1].title;
   document.querySelector("#progress").textContent=`${state.progress}%`;
   document.querySelector("#progress-bar").style.width=`${state.progress}%`;
   document.querySelector("#review-dialogue").disabled=previousDialogue().length===0;
@@ -371,6 +402,7 @@ function renderNode(){
   if(node.type!=="chapter"&&node.round!=="decorate")setStageBackdrop(stage,background);
   if(node.type==="chapter"||node.type==="transition"){
     delete state.portraitPoses;
+    delete state.portraitFocus;
     state.currentChars=[];
     return node.type==="chapter"?renderChapter(node):renderTransition(node);
   }
@@ -414,29 +446,41 @@ function renderNode(){
   state.currentChars=cast;
   const idOf=character=>typeof character==="string"?character:character.id;
   const costumes=partyCostumes(node);
-  const staged=costumes.length
+  const actors=costumes.length
     ?[...costumes,...cast.filter(character=>!["santa","breaker","yamaken","yamaken_reindeer","nishida_santa"].includes(idOf(character)))]
-    :cast;
-  const visibleChars=staged.filter(character=>idOf(character)!=="children");
-  if(illustratedCharacters.includes(node.speaker)){
-    const id=node.speaker;
-    const index=visibleChars.findIndex(character=>idOf(character)===id);
-    const current=index<0?{}:visibleChars[index];
-    const portrait={...(typeof current==="object"?current:{}),id,expressionAtBurden:node.expressionAtBurden??current.expressionAtBurden,
-      anonymous:node.anonymousSpeaker||current.anonymous};
-    if(index<0){
-      if(node.nishidaPose)visibleChars.push(portrait);
-      else visibleChars.splice(0,visibleChars.length,portrait,...visibleChars.slice(0,2));
-      state.currentChars=visibleChars.filter(character=>!costumes.some(costume=>costume.id===idOf(character)));
-    }else visibleChars[index]=portrait;
+    :cast.filter(character=>idOf(character)!=="children");
+  const speaking=portraitSpeaker(node.speaker);
+  const speakerIndex=actors.findIndex(character=>idOf(character)===speaking);
+  if(illustratedCharacters.includes(speaking)){
+    const current=actors[speakerIndex];
+    const descriptor=typeof current==="object"?current:{};
+    const portrait={...descriptor,id:speaking,
+      expressionAtBurden:node.expressionAtBurden??descriptor.expressionAtBurden,
+      anonymous:node.anonymousSpeaker||descriptor.anonymous};
+    if(speakerIndex>=0)actors[speakerIndex]=portrait;
+    else{
+      actors.push(portrait);
+      if(!costumes.some(actor=>actor.id===speaking))state.currentChars=[...cast,speaking];
+    }
   }
-  const chars=retainPortraitPoses(state,node,visibleChars,`${state.day}:${background}`);
+  const location=`${state.day}:${background}`;
+  const sameScene=state.portraitPoses?.scene===(node.portraitScene??location);
+  const chars=retainPortraitPoses(state,{...node,speaker:speaking},actors.filter(character=>idOf(character)!=="children"),location);
+  const shot=portraitShot(chars,node.speaker,sameScene?state.portraitFocus:null,state.nodeId);
+  state.portraitFocus=shot.focus;
+  const nextNodes=node.choices?.flatMap(choice=>choice.check?[choice.check.success,choice.check.fail]:[choice.next])??[node.next];
+  for(const id of new Set(nextNodes)){
+    const upcoming=SCENARIO[id];
+    if(!upcoming)continue;
+    const speakerId=portraitSpeaker(upcoming.speaker);
+    const portrait=partyCostumes(upcoming).find(actor=>actor.id===speakerId)
+      ??{id:speakerId,expression:upcoming.expression??state.portraitPoses.poses[speakerId]};
+    warmSprite(portraitSource(portrait).entry);
+  }
   const choosing=Boolean(node.choices)&&cursor===pages.length-1;
   stage.onchange=null;
   const eventCg=choosing?null:assets.events?.[node.eventCg];
-  const previousArt=content.querySelector(".event-cg:not(.event-cg-leaving)");
-  content.innerHTML=`<div class="character-layer">${chars.map(characterHTML).join("")}</div>${node.hideProblemPanel?"":problemHTML()}${choosing?choicesHTML(node,pages[cursor]):dialogueHTML(speaker,node)}`;
-  renderEventCg(content,eventCg,previousArt);
+  updateConversation(content,shot,`${node.hideProblemPanel?"":problemHTML()}${choosing?choicesHTML(node,pages[cursor]):dialogueHTML(speaker,node)}`,eventCg);
   stage.onclick=e=>{if(e.target.closest(".problem-panel"))return;const choice=e.target.closest(".choice");if(choice)return choose(node,choice.dataset.id);if(!choosing)advance(node,cursor,pages.length)};
   if(!choosing){
     stage.querySelector(".dialogue-review-btn").onclick=openDialogueReview;
@@ -444,6 +488,60 @@ function renderNode(){
   }
   persist();
 }
+function warmSprite(path){
+  if(path&&!spriteCache.has(path)){
+    const image=new Image();
+    image.src=path;
+    spriteCache.set(path,image.decode().catch(()=>{}));
+  }
+  return spriteCache.get(path);
+}
+
+function updateConversation(content,{focus,portraits},markup,eventCg){
+  const previousArt=content.querySelector(".event-cg:not(.event-cg-leaving)");
+  let layer=content.querySelector(":scope > .portrait-plane");
+  if(!layer){
+    layer=document.createElement("div");
+    layer.className="character-layer portrait-plane";
+  }
+  for(const child of [...content.children])if(child!==layer)child.remove();
+  if(!layer.isConnected)content.append(layer);
+
+  layer.dataset.count=portraits.length;
+  const previous=new Map([...layer.children].map(element=>[element.dataset.character,element]));
+  const template=document.createElement("template");
+  template.innerHTML=portraits.map(characterHTML).join("");
+  const next=[...template.content.children].map((incoming,index)=>{
+    const key=incoming.dataset.character;
+    const actor=portraits[index];
+    const geometry=portraitSize(key==="breaker"&&actor.expression?.startsWith("santa_")?"breaker_santa":key);
+    const current=previous.get(key);
+    const oldImage=current?.querySelector("img");
+    const newImage=incoming.querySelector("img");
+    const element=Boolean(oldImage)===Boolean(newImage)&&current?current:incoming;
+    const src=newImage?.getAttribute("src");
+    if(src&&element===current){
+      element.dataset.requested=src;
+      oldImage.alt=newImage.alt;
+      if(oldImage.getAttribute("src")!==src)warmSprite(src)?.then(()=>{
+        if(element.isConnected&&element.dataset.requested===src)oldImage.src=src;
+      });
+    }else if(src)warmSprite(src);
+    const offsets=portraits.length===3?[23,49,76]:portraits.length===2?[35,65]:[50];
+    element.dataset.expression=incoming.dataset.expression;
+    element.classList.toggle("is-focus",actor.id===focus);
+    element.style.setProperty("--portrait-x",offsets[index]+"%");
+    element.style.setProperty("--sprite-width",geometry.width);
+    element.style.setProperty("--sprite-height",geometry.height);
+    element.style.setProperty("--sprite-foot",geometry.foot);
+    return element;
+  });
+  for(const element of previous.values())if(!next.includes(element))element.remove();
+  next.forEach((element,index)=>{if(layer.children[index]!==element)layer.insertBefore(element,layer.children[index]??null);});
+  content.insertAdjacentHTML("beforeend",markup);
+  renderEventCg(content,eventCg,previousArt);
+}
+
 function renderEventCg(content,event,previousArt){
   content.classList.toggle("event-cg-active",Boolean(event?.path));
   if(!event?.path){
@@ -484,27 +582,31 @@ function partyCostumes(node){
   if(node.nishidaPose)cast.push({id:"nishida",costume:"santa",expression:node.nishidaPose,explicitExpression:true});
   return cast;
 }
-function characterHTML(character){
+function portraitSource(character){
   const descriptor=typeof character==="string"?{id:character}:character;
-  const {id,expressionAtBurden,anonymous=false}=descriptor;
+  const {id,expressionAtBurden}=descriptor;
   const expression=expressionAtBurden&&(state?.burden?.[id]??0)>=expressionAtBurden.minimum
     ?expressionAtBurden.expression:descriptor.expression??"normal";
   const reindeer=id==="yamaken"&&descriptor.costume==="reindeer";
   const nishidaSanta=id==="nishida"&&descriptor.costume==="santa";
   const assetId=reindeer?"yamaken_reindeer":nishidaSanta?"nishida_santa":id;
-  const ch=CHARACTERS[assetId]||{name:id,face:"◇"};
   const costume=id==="breaker"&&expression.startsWith("santa_");
-  const expressionLabel=costume?expression.slice("santa_".length):expression;
-  const displayName=anonymous?"？":costume?CHARACTERS.santa.name:ch.name;
   const registered=assets.characters?.[assetId]||{};
   const entry=registered[expression]??registered[costume?"santa_normal":"normal"];
+  return {id,assetId,expression,entry,costume};
+}
+function characterHTML(character){
+  const {id,assetId,expression,entry,costume}=portraitSource(character);
+  const ch=CHARACTERS[assetId]||{name:id,face:"◇"};
+  const expressionLabel=costume?expression.slice("santa_".length):expression;
+  const displayName=character.anonymous?"？":costume?CHARACTERS.santa.name:ch.name;
   if(costume&&!entry)return characterHTML("santa");
   const labels={normal:"ふつう",happy:"喜び",cheerful:"楽しげ",frustrated:"悔しい",angry:["okuba","ham","volde","akane"].includes(id)?"激怒":"怒り",
     surprised:"驚き",sorry:"申し訳ない",confident:"自信満々",laughing:"爆笑",laugh:"爆笑",excited:"わくわく",blank:"ぽかん",confused:"困惑",awkward:"苦笑い",eating:"食事中",crying:"大泣き",thinking:"思考中",troubled:"困っている",mocking:"冷笑",embarrassed:"照れ",delighted:"ご満悦",scolding:"注意",kind:"優しい笑顔"};
   if(illustratedCharacters.includes(id)&&entry)return `<div class="standee illustrated-standee" data-character="${esc(assetId)}" data-expression="${esc(expression)}">
     <img class="character-sprite" src="${esc(entry)}" alt="${esc(displayName)}（${esc(labels[expressionLabel]??labels.normal)}）" onerror="this.remove()">
     <span class="face">${ch.face}</span><b>${esc(displayName)}</b></div>`;
-  return `<div class="standee" data-character="${esc(assetId)}" data-expression="${esc(expression)}">${entry?`<img src="${esc(entry)}" alt="${esc(displayName)}・${esc(expression)}" style="width:100%;height:100%;object-fit:contain" onerror="this.remove()">`:""}<span class="face">${ch.face}</span><b>${esc(displayName)}</b>${reindeer||nishidaSanta?"":`<small>${esc(expression)}</small>`}</div>`;
+  return `<div class="standee" data-character="${esc(assetId)}" data-expression="${esc(expression)}">${entry?`<img src="${esc(entry)}" alt="${esc(displayName)}・${esc(expression)}" style="width:100%;height:100%;object-fit:contain" onerror="this.remove()">`:""}<span class="face">${ch.face}</span><b>${esc(displayName)}</b>${assetId==="yamaken_reindeer"||assetId==="nishida_santa"?"":`<small>${esc(expression)}</small>`}</div>`;
 }
 function dialogueHTML(s,node){
   return `<div class="dialogue-shell">${s.name?`<div class="nameplate">${esc(s.name)}</div>`:""}
@@ -512,7 +614,7 @@ function dialogueHTML(s,node){
       <span class="dialogue-text${node.letterText?" letter-excerpt":""}"></span>
       <div class="dialogue-controls">
         <button type="button" class="dialogue-review-btn" ${previousDialogue().length?"":"disabled"}>← 前のセリフ</button>
-        <span class="advance-hint">クリック / Enter</span>
+        <span class="advance-hint"><span class="keyboard-hint">クリック / Enter</span><span class="touch-hint">タップで進む</span></span>
       </div>
     </div></div>`;
 }
@@ -593,7 +695,9 @@ function renderWorkday(node){
       const reaction=reactions.findLast(line=>line.anger||line.expression)??reactions.at(-1);
       return reaction?[{id,expression:reaction.anger?"angry":reaction.expression}]:[];
     });
-    const portraits=retainPortraitPoses(state,{chars:cast,portraitScene:node.portraitScene},cast,`${state.day}:${state.currentBg}`).map(characterHTML);
+    const actors=retainPortraitPoses(state,{chars:cast,portraitScene:node.portraitScene},cast,`${state.day}:${state.currentBg}`);
+    const focus=log.findLast(line=>cast.some(actor=>actor.id===(line.portrait?.id??line.speaker)));
+    const portraits=portraitShot(actors,focus?.portrait?.id??focus?.speaker,null).portraits.map(characterHTML);
     const lines=log.map(line=>`<p class="workday-line">${line.speaker!=="narrator"?`<strong>${esc(name(line.speaker))}</strong>　`:""}${esc(line.text)}</p>`).join("");
     return portraits.length?`<div class="workday-reaction"><div class="workday-portraits">${portraits.join("")}</div><div>${lines}</div></div>`:lines;
   };
@@ -639,7 +743,7 @@ function renderWorkday(node){
       <p>${finalRound.original?"飾り付けのときの言い合いが蒸し返されています。":""}
       ${finalRound.ham&&!finalRound.used.includes("ham")?"ハムくんに頼み事が集中。":""}${finalRound.akane&&!finalRound.used.includes("akane")?"あかねくんはまだ持ち場に戻れていません。":""}</p>
       <section aria-live="polite">${list(finalRound.log)}</section>`;
-      if(node.santaPose)body=`<div class="workday-reaction"><div class="workday-portraits">${partyCostumes(node).map(characterHTML).join("")}</div><div>${body}</div></div>`;
+      if(node.santaPose)body=`<div class="workday-reaction"><div class="workday-portraits">${partyCostumes(node).slice(0,1).map(characterHTML).join("")}</div><div>${body}</div></div>`;
       body+=finalRound.left?`<div class="workday-controls">${finalOptions(finalRound).map(([id,label])=>button(label,"final:"+id)).join("")}</div>`:button("サンタさんに任せる","next");
     }else if(shift){
       const {title,minutes,stepMinutes}=SHIFT[shift.id];
@@ -786,8 +890,8 @@ function renderFeedback(node){
     if(state.backlog.length>500)state.backlog.shift();
   }
   updateHud();
-  stage.querySelector(".scene-content").innerHTML=`<div class="character-layer">${["breaker","takao"].map(id=>characterHTML({id,expression:id===pages[index].speaker?pages[index].expression:"normal"})).join("")}</div>
-    ${dialogueHTML(speaker,node)}`;
+  const {speaker:id,expression}=pages[index];
+  updateConversation(stage.querySelector(".scene-content"),{focus:id,portraits:[{id,expression}]},dialogueHTML(speaker,node));
   stage.querySelector(".dialogue-review-btn").onclick=openDialogueReview;
   stage.onclick=()=>{
     if(typing.active){finishTyping();return}
@@ -855,7 +959,7 @@ function finishGame(){
     if(!m.clears.some(clear=>clear.id===state.playId))m.clears.push({id:state.playId,clearedAt:new Date().toISOString(),overall:result.overall,grades:result.grades,completion:state.progress,comments:staffConversation(state).map(line=>line.text.replace(/。$/,"")),playTime:state.playTime});
     saveMeta(m);
   }
-  persist("クリアデータ保存済み");
+  persist();
   app.insertAdjacentHTML("beforeend",`<section class="blackout">${screenArtwork("ending","chapter_end")}<div class="ending-card"><h2>NEXUS幼稚園のクリスマス会<br><small>おしまい</small></h2>${episodeProgressHTML(EPISODES.length)}
     ${replaying?'<button class="btn primary" id="ending-main">本編に戻る</button>':""}<button class="btn gold" id="back-title">タイトルへ</button> <button class="btn" id="ending-chapters">章を見返す</button> <button class="btn" id="credits">スタッフロール</button> <button class="btn" id="ending-album">元ネタ紹介</button></div></section>`);
   if(replaying)document.querySelector("#ending-main").onclick=loadAuto;
@@ -866,7 +970,10 @@ function finishGame(){
 }
 
 function modal(content){app.insertAdjacentHTML("beforeend",`<div class="modal-layer" id="modal"><section class="modal">${content}</section></div>`);document.querySelector("#modal").addEventListener("click",e=>{if(e.target.id==="modal"||e.target.closest("[data-close]"))document.querySelector("#modal").remove()})}
-function openGameMenu(){modal(`<h2>メニュー</h2><div class="menu-grid">${replaying?"":'<button class="btn" id="manual-save">手動セーブ</button>'}<button class="btn" id="load-save">ロード</button><button class="btn" id="backlog">バックログ</button><button class="btn" id="settings-in">設定</button><button class="btn" id="controls-in">操作方法</button><button class="btn" id="export">バックアップ</button><button class="btn" id="import">復元</button><button class="btn ghost" id="to-title">タイトルへ</button><button class="btn" data-close>閉じる</button></div>`);
+function openGameMenu(){
+  const time=state.lastSavedAt?new Date(state.lastSavedAt).toLocaleString("ja-JP"):"まだ保存されていません";
+  const warning=saveStatus==="error"?'<p class="save-warning">自動保存に失敗しました。</p>':"";
+  modal(`<h2>メニュー</h2><p class="last-save-time">最終保存　${esc(time)}</p>${warning}<div class="menu-grid">${replaying?"":'<button class="btn" id="manual-save">手動セーブ</button>'}<button class="btn" id="load-save">ロード</button><button class="btn" id="backlog">バックログ</button><button class="btn" id="settings-in">設定</button><button class="btn" id="controls-in">操作方法</button><button class="btn" id="export">バックアップ</button><button class="btn" id="import">復元</button><button class="btn ghost" id="to-title">タイトルへ</button><button class="btn" data-close>閉じる</button></div>`);
   if(!replaying)document.querySelector("#manual-save").onclick=()=>openSaves(false,"save");
   document.querySelector("#load-save").onclick=()=>openSaves(false,"load");document.querySelector("#backlog").onclick=openBacklog;document.querySelector("#settings-in").onclick=openSettings;
   document.querySelector("#controls-in").onclick=()=>{document.querySelector("#modal")?.remove();openControls()};
