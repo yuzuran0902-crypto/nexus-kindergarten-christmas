@@ -552,3 +552,19 @@ test("西田サンタは登場から正体発覚、抗議、沈黙まで衣装�
     assert.equal(scenario[id].nishidaPose,undefined,id);
   }
 });
+
+test("木製写真立てのCGは配布後だけ表示し、衣装を保ったまま会話へ戻る",()=>{
+  assert.equal(scenario.party_frame_01.eventCg,undefined);
+  assert.equal(scenario.party_frame_01.next,"party_frame_02");
+  const reveal=scenario.party_frame_02;
+  assert.equal(reveal.eventCg,"wooden_photo_frame");
+  assert.equal(reveal.se,"paper");
+  assert.match(reveal.text,/虹と園児たちの絵/);
+  const reaction=scenario[reveal.next];
+  assert.equal(reaction.eventCg,undefined);
+  assert.equal(reaction.santaPose,reveal.santaPose);
+  assert.equal(reaction.reindeerPose,reveal.reindeerPose);
+  assert.match(scenario.party_frame_05.text,/昨日と今日撮った写真も/);
+  assert.equal(scenario.party_frame_sports.condition,"sportsPhoto");
+  assert.equal(scenario.party_frame_08.next,"party_06");
+});

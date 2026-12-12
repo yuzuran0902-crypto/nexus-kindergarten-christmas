@@ -1467,17 +1467,17 @@ function stageChristmasSanta(scenes){
   scenes.party_photo_frames=n("santa","では、みんなにもプレゼントじゃ。","party_frame_01",{chars:["yamaken_reindeer"]});
   Object.assign(scenes,sequence("party_frame",[
     line("yamaken_reindeer","はい、一人ずつね。",{expression:"happy"}),
-    line("narrator","包みから一人に一つ、手作りの木の写真立てが出てきた。幼稚園で撮った写真が入っている。"),
-    line("obenjo","これ、工作のときの写真だ！",{expression:"normal",variants:[{flag:"starReuse",text:"私の大きな星、写真の端っこまで写ってる！"},{flag:"starStencil",text:"あの大きな星、型紙にする前の写真だ！"}]}),
+    line("narrator","包みを開けると、手作りの木製写真立てが出てきた。星やトナカイの飾りに虹と園児たちの絵。",{se:"paper",eventCg:"wooden_photo_frame"}),
+    line("teaver","えー！ トナカイの鼻もちゃんと赤い！",{expression:"excited",chars:["teaver","yamaken_reindeer"]}),
     line("hustler","角が全部丸い。これ、一人分ずつ作ったんですか？",{expression:"thinking",chars:["hustler","yamaken_reindeer"]}),
-    line("yamaken_reindeer","うん。写真の角も差し込みやすいようにね。"),
+    line("yamaken_reindeer","うん。昨日と今日撮った写真も、あとで一緒に持って帰ってね。"),
     line("volde","今、普通に返事したよ。",{expression:"mocking",chars:["volde","yamaken_reindeer"]}),
     line("yamaken_reindeer","……トナカイが作りました。",{expression:"troubled"}),
     line("santa","ふぉっふぉっふぉ。そろそろケーキも見せてもらおうかの。")
   ],"party_06",{chars:["yamaken_reindeer"]}));
-  scenes.party_frame_sports=n("teaver","あ、試合のあとにみんなで撮ったやつだ！","party_frame_04",{
+  scenes.party_frame_sports=n("teaver","試合のあとにみんなで撮ったのもある？ 楽しみ！","party_frame_06",{
     condition:"sportsPhoto",chars:["teaver","yamaken_reindeer"],expression:"excited"});
-  scenes.party_frame_03={...scenes.party_frame_03,next:"party_frame_sports"};
+  scenes.party_frame_05={...scenes.party_frame_05,next:"party_frame_sports"};
   scenes.party_02={...scenes.party_02,chars:["yamaken_reindeer"]};
   scenes.party_santa_children={...scenes.party_santa_children,chars:["yamaken_reindeer","children"]};
   scenes.party_06={...scenes.party_06,chars:[]};

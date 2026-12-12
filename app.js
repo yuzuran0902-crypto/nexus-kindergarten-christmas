@@ -434,7 +434,7 @@ function renderNode(){
   const choosing=Boolean(node.choices)&&cursor===pages.length-1;
   stage.onchange=null;
   const eventCg=choosing?null:assets.events?.[node.eventCg];
-  const previousArt=content.querySelector(".event-cg");
+  const previousArt=content.querySelector(".event-cg:not(.event-cg-leaving)");
   content.innerHTML=`<div class="character-layer">${chars.map(characterHTML).join("")}</div>${node.hideProblemPanel?"":problemHTML()}${choosing?choicesHTML(node,pages[cursor]):dialogueHTML(speaker,node)}`;
   renderEventCg(content,eventCg,previousArt);
   stage.onclick=e=>{if(e.target.closest(".problem-panel"))return;const choice=e.target.closest(".choice");if(choice)return choose(node,choice.dataset.id);if(!choosing)advance(node,cursor,pages.length)};
@@ -446,13 +446,21 @@ function renderNode(){
 }
 function renderEventCg(content,event,previousArt){
   content.classList.toggle("event-cg-active",Boolean(event?.path));
-  if(!event?.path)return;
+  if(!event?.path){
+    if(previousArt?.classList.contains("event-cg-fade")&&!settings.reducedMotion){
+      previousArt.classList.add("event-cg-leaving");
+      previousArt.setAttribute("aria-hidden","true");
+      previousArt.addEventListener("animationend",()=>previousArt.remove(),{once:true});
+      content.prepend(previousArt);
+    }
+    return;
+  }
   if(previousArt?.dataset.path===event.path){
     content.prepend(previousArt);
     return;
   }
   const frame=document.createElement("div");
-  frame.className="event-cg";
+  frame.className=event.fade&&!settings.reducedMotion?"event-cg event-cg-fade":"event-cg";
   frame.dataset.path=event.path;
   const image=new Image();
   image.alt=event.label;

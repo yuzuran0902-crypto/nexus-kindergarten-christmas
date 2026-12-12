@@ -428,6 +428,18 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
   object-fit: contain;
 }
 
+.event-cg-fade { animation: event-cg-in .18s ease-out both; }
+.event-cg-leaving {
+  grid-column: 1;
+  z-index: 2;
+  background: #241d22;
+  pointer-events: none;
+  animation: event-cg-out .18s ease-in both;
+}
+.scene-content:has(> .event-cg-leaving) > .character-layer { grid-area: 1 / 1; }
+@keyframes event-cg-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes event-cg-out { from { opacity: 1; } to { opacity: 0; } }
+
 
 .audio-preview { padding: clamp(12px, 4vw, 40px); }
 .audio-preview > .modal { margin-inline: auto; max-height: none; }

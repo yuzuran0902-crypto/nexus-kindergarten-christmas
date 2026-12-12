@@ -21,10 +21,11 @@
 
 会場の飾り付けが途中で終わったときは、通常の教室に進捗に応じた星や輪飾りを重ねます。LEDと巨大な星は作業結果・選択に連動します。専用の素材が未登録の遠足回想では、場所名つきの背景を表示します。
 
-## イベントCG（1448×1086、WebP）
+## イベントCG（WebP）
 
 | ファイル | 表示する台詞 | 音 |
 |---|---|---|
+| `assets/events/event_wooden_photo_frame.webp` | プレゼントの包みを開けたとき。原寸1536×1024 | 包み紙の音 |
 | `assets/events/event_christmas_cake.webp` | サンタがケーキをいただくと言うとき | 明るいチャイム |
 | `assets/events/event_steak_400000.webp` | 金額の判明、沈黙、最初の反応 | ピアノが停止し、金額の判明時に衝撃音 |
 | `assets/events/event_spilled_calpis.webp` | カルピスをこぼした直後と最初の反応 | こぼした瞬間の水音 |
