@@ -2,7 +2,7 @@ import {AudioManager} from "./audio-manager.js";
 import {TRACKS,EFFECTS} from "./audio-score.js";
 import {musicFor,entryCue,silentDialogue} from "./audio-scenes.js";
 import {CHARACTERS,EVENTS,SCENES,ENDING_LETTERS,ALBUM,ASSETS} from "./game-data.js";
-import {createState,saveChapterStart,chapterStart,progressStore,applyEffects,resolveCheck,addEvaluation,normalizedGrades} from "./engine.js";
+import {createState,saveChapterStart,chapterStart,progressStore,applyEffects,resolveCheck,addEvaluation,normalizedGrades,retainPortraitPoses} from "./engine.js";
 import {buildScenario} from "./expanded-scenes.js";
 import {preloadBackgrounds,sceneBackdrop,showBackdrop} from "./backgrounds.js";
 import {managementHTML,wireManagement,managementSummaryHTML} from "./management-ui.js";
@@ -80,7 +80,7 @@ function openNewGame(hasSave){
   input.focus();
 }
 
-const illustratedCharacters=["okuba","obenjo","katana","teaver","ham","volde","hustler","akane","chigero","toshi","maeda","yamaken","breaker","takao","momo"];
+const illustratedCharacters=["okuba","obenjo","katana","teaver","ham","volde","hustler","akane","chigero","toshi","maeda","yamaken","breaker","takao","momo","nishida","nishida_santa"];
 
 function screenArtwork(key,fallback){
   const art=assets.artwork?.[key]?.path?assets.artwork[key]:assets.artwork?.[fallback];
@@ -404,7 +404,7 @@ function renderNode(){
   const cast=node.chars||state.currentChars||[];
   state.currentChars=cast;
   const idOf=character=>typeof character==="string"?character:character.id;
-  const chars=cast.filter(character=>idOf(character)!=="children");
+  const chars=retainPortraitPoses(state,node,cast.filter(character=>idOf(character)!=="children"));
   let visibleChars=chars;
   if(illustratedCharacters.includes(node.speaker)){
     const id=node.speaker;
@@ -465,7 +465,7 @@ function characterHTML(character){
   const registered=assets.characters?.[id]||{};
   const entry=registered[expression]||(costume?null:registered.normal);
   if(costume&&!entry)return characterHTML("santa");
-  const labels={normal:"ふつう",happy:"喜び",frustrated:"悔しい",angry:["okuba","ham","volde","akane"].includes(id)?"激怒":"怒り",
+  const labels={normal:"ふつう",happy:"喜び",cheerful:"楽しげ",frustrated:"悔しい",angry:["okuba","ham","volde","akane"].includes(id)?"激怒":"怒り",
     surprised:"驚き",sorry:"申し訳ない",confident:"自信満々",laughing:"爆笑",laugh:"爆笑",excited:"わくわく",blank:"ぽかん",confused:"困惑",awkward:"苦笑い",eating:"食事中",crying:"大泣き",thinking:"思考中",troubled:"困っている",mocking:"冷笑",embarrassed:"照れ",delighted:"ご満悦",scolding:"注意",kind:"優しい笑顔"};
   if(illustratedCharacters.includes(id)&&entry)return `<div class="standee illustrated-standee" data-character="${esc(id)}" data-expression="${esc(expression)}">
     <img class="character-sprite" src="${esc(entry)}" alt="${esc(displayName)}（${esc(labels[expression]??labels.normal)}）" onerror="this.remove()">

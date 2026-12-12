@@ -52,7 +52,8 @@
 | takao | たかお先生 | `takao_normal.png`, `takao_happy.png`, `takao_surprised.png`, `takao_thinking.png`, `takao_troubled.png`, `takao_angry.png` | 初登場、LEDの設計と試験、喫煙所、手紙 | 高 |
 | momo | ももさん | `momo_normal.png`, `momo_happy.png`, `momo_surprised.png`, `momo_thinking.png`, `momo_troubled.png`, `momo_angry.png` | 初対面、工作、カルピス、クリスマス会の準備・片付け、見送り | 中 |
 | yamaken | やまけん園長 | `yamaken_normal.png`, `yamaken_happy.png`, `yamaken_surprised.png`, `yamaken_thinking.png`, `yamaken_troubled.png`, `yamaken_angry.png` | 初対面、工作の説明・リアクション、引き継ぎ | 中 |
-| nishida | 西田先生 | `santa.webp`, `disappointed.webp` | クライマックス | 高 |
+| nishida | 西田理事長（スーツ） | `nishida_normal.png`, `nishida_cheerful.png`, `nishida_thinking.png`, `nishida_surprised.png`, `nishida_angry.png`, `nishida_troubled.png` | 自己紹介、園児との掛け合い、伝票を見た反応 | 高 |
+| nishida_santa | 西田理事長（サンタ） | 衣装素材の提供待ち | クライマックス | 高 |
 
 ### 確定外見メモ
 

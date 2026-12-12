@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {SCENES,LETTERS,ENDING_LETTERS} from "../game-data.js";
-import {createState} from "../engine.js";
+import {createState,retainPortraitPoses} from "../engine.js";
 import {buildScenario} from "../expanded-scenes.js";
 import {sceneBackdrop} from "../backgrounds.js";
 
@@ -55,7 +55,23 @@ test("サンタの演説のあとに静かな間を取り、戸が開いてか�
   assert.equal(scenario.santa_pause_room.next,"nishida_door");
   assert.match(scenario.nishida_door.text,/ガチャリ。会場の戸が開いた。/);
   assert.equal(scenario.nishida_door.next,"nishida_santa_entrance");
-  assert.deepEqual(scenario.nishida_santa_entrance.chars,["nishida"]);
+  assert.deepEqual(scenario.nishida_santa_entrance.chars,["nishida_santa"]);
+});
+
+test("西田理事長のポーズは話者交代とロードをまたいで続き、サンタとは別素材を参照する",()=>{
+  let state=createState(42);
+  const cast=[{id:"nishida",expression:"normal"},"hustler"];
+  const pose=(node,portraits=cast)=>retainPortraitPoses(state,node,portraits)[0].expression;
+  assert.equal(scenario.start_intro_12.next,"nishida_intro");
+  assert.equal(scenario.start_class_29.next,"nishida_class_01");
+  assert.equal(scenario.work_back_03.next,"nishida_receipt_01");
+  assert.equal(pose({portraitScene:"director_receipt",chars:cast}),"normal");
+  assert.equal(pose({...scenario.nishida_receipt_03,chars:undefined}),"surprised");
+  state=JSON.parse(JSON.stringify(state));
+  assert.equal(pose({...scenario.nishida_receipt_04,chars:undefined}),"surprised");
+  assert.equal(pose({...scenario.nishida_receipt_05,chars:undefined}),"surprised");
+  assert.equal(scenario.nishida_01.speaker,"nishida_santa");
+  assert.equal(scenario.nishida_04.chars[0].id,"nishida_santa");
 });
 
 test("二人が気持ちを伝えた後も口論が続き、主人公の制止を経てサンタが話す",()=>{

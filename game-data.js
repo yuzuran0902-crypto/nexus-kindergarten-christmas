@@ -1,5 +1,5 @@
 export const CHARACTERS={
-  narrator:{name:"",face:"✦"},player:{name:"わたし",face:"◇"},breaker:{name:"ブレーカー先生",face:"🎄"},takao:{name:"たかお先生",face:"💻"},yamaken:{name:"やまけん園長",face:"✂️"},nishida:{name:"西田先生",face:"🎅"},momo:{name:"ももさん",face:"🍑"},
+  narrator:{name:"",face:"✦"},player:{name:"わたし",face:"◇"},breaker:{name:"ブレーカー先生",face:"🎄"},takao:{name:"たかお先生",face:"💻"},yamaken:{name:"やまけん園長",face:"✂️"},nishida:{name:"西田理事長",face:"👤"},nishida_santa:{name:"西田理事長",face:"🎅"},momo:{name:"ももさん",face:"🍑"},
   okuba:{name:"奥歯くん",face:"🍰"},obenjo:{name:"おべんじょちゃん",face:"🫧"},katana:{name:"カタナちゃん",face:"⚔️"},teaver:{name:"ティーバーちゃん",face:"⚽"},ham:{name:"ハムくん",face:"💪"},volde:{name:"ぼるでちゃん",face:"🌹"},hustler:{name:"ハスラーくん",face:"⌨️"},akane:{name:"あかねくん",face:"🎁"},
   toshi:{name:"としくん",face:"⭐"},maeda:{name:"前田くん",face:"☺️"},chigero:{name:"血反吐ちゃん",face:"🛡️"},children:{name:"園児たち",face:"🎄"},santa:{name:"サンタ",face:"🎅"}
 };
@@ -266,11 +266,11 @@ export const SCENES={
   santa_pause:n("narrator","…………。","santa_pause_room",{bgm:null,ambient:null}),
   santa_pause_room:n("narrator","誰も口を開かなかった。奥歯くんが、握っていたお皿をそっと台に戻した。","nishida_door"),
   nishida_door:n("narrator","ガチャリ。会場の戸が開いた。","nishida_santa_entrance"),
-  nishida_santa_entrance:n("narrator","赤いサンタ服を着た西田先生が、白ひげを揺らしながら大きな袋を担いで入ってきた。","nishida_01",{chars:["nishida"]}),
-  nishida_01:n("nishida","メリークリスマース！","nishida_02",{chars:["nishida"],se:"santa"}),
-  nishida_02:n("children","あ、西田先生じゃん！","nishida_03"),
-  nishida_03:n("children","お金ちょうだい〜〜！","nishida_04"),
-  nishida_04:n("narrator","西田先生は、袋を持ったまま肩を落とした。","ending_01"),
+  nishida_santa_entrance:n("narrator","赤いサンタ服を着た西田先生が、白ひげを揺らしながら大きな袋を担いで入ってきた。","nishida_01",{chars:["nishida_santa"]}),
+  nishida_01:n("nishida_santa","メリークリスマース！","nishida_02",{chars:["nishida_santa"],se:"santa"}),
+  nishida_02:n("children","あ、西田先生じゃん！","nishida_03",{chars:["nishida_santa"]}),
+  nishida_03:n("children","お金ちょうだい〜〜！","nishida_04",{chars:["nishida_santa"]}),
+  nishida_04:n("narrator","西田先生は、袋を持ったまま肩を落とした。","ending_01",{chars:[{id:"nishida_santa",expression:"troubled"}]}),
 
   ending_01:n("player","もっと上手にできると思っていたんですけど……","ending_feedback",{bg:"夕焼けの喫煙所",chars:["breaker","takao"],meta:{eventId:"ending",period:"夕暮れ"}}),
   ending_feedback:{type:"feedback",next:"ending_takao"},

@@ -838,6 +838,25 @@ export const EXPANDED_SCENES={
 };
 
 const WORKDAY_SCENES={
+  nishida_intro:n("nishida","こんにちは。理事長の西田です。二日間よろしくね。","work_briefing",{
+    bg:"職員室",chars:["nishida","breaker"],expression:"normal",portraitScene:"director_intro"
+  }),
+  ...sequence("nishida_class",[
+    line("nishida","みんな、職場体験の人にちゃんと挨拶できた？",{expression:"cheerful"}),
+    line("teaver","できたよ！ 理事長は、自分の番を待ってたの？"),
+    line("nishida","廊下で順番待ちしてたわけじゃないよ。",{expression:"angry"}),
+    line("narrator","理事長は片手を上げて、それから休み時間の子たちに道を空けた。")
+  ],"tr_recess_day1",{bg:"年中組教室",chars:["nishida","teaver"],portraitScene:"director_class"}),
+  ...sequence("nishida_receipt",[
+    line("nishida","みんなおかえり。ハスラーくん、その伝票はどうしたの？",{expression:"thinking"}),
+    line("hustler","ステーキ一皿で、40万円でした。"),
+    line("nishida","一皿で？",{expression:"surprised"}),
+    line("narrator","理事長は伝票をのぞき込んで、金額のところで手を止めた。"),
+    line("hustler","理事長なら、桁を間違えずに読めます？"),
+    line("nishida","今は読めるけど、急に試されると困るな。",{expression:"troubled"}),
+    line("narrator","理事長は後頭部に手をやった。ハスラーくんは伝票をたたんだ。")
+  ],"tr_free_time_day1",{bg:"幼稚園外観",chars:["nishida","hustler"],portraitScene:"director_receipt"}),
+
   ...sequence("start_intro",[
     line("player","楽しみだな〜二日間の職場体験〜〜",{thought:true,chars:[]}),
     line("breaker","おはよう！ 年中組のブレーカーです。好きな食べ物はIQOSです。"),
@@ -1053,6 +1072,7 @@ function integrateWorkday(scenes){
   Object.assign(scenes,WORKDAY_SCENES);
   const next={
     tr_day1_morning:"start_intro_01",tr_to_classroom:"start_class_01",
+    start_intro_12:"nishida_intro",start_class_29:"nishida_class_01",work_back_03:"nishida_receipt_01",
     older_recess_23:"older_recess_28",older_free_10:"older_free_18",older_free_22:"older_free_24",
     tr_cake_plan:"work_cake_plan_01",tr_craft:"work_craft_intro_01",
     tr_snack:"work_snack_01",calpis_02:"calpis_cloth",calpis_together:"work_restaurant_intro",

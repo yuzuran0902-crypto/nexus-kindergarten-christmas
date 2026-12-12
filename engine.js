@@ -64,6 +64,25 @@ export function progressStore(store,state,replaying){
   return {...store,[replaying?"replay":"auto"]:state};
 }
 
+// Opt-in scenes retain a portrait's last explicit expression across dialogue pages.
+export function retainPortraitPoses(state,node,cast){
+  if(!node.portraitScene){
+    delete state.portraitPoses;
+    return cast;
+  }
+  if(state.portraitPoses?.scene!==node.portraitScene){
+    state.portraitPoses={scene:node.portraitScene,poses:{}};
+  }
+  const {poses}=state.portraitPoses;
+  return cast.map(character=>{
+    const portrait=typeof character==="string"?{id:character}:character;
+    const {id}=portrait;
+    const expression=(node.speaker===id?node.expression:undefined)??(node.chars?portrait.expression:undefined)??poses[id]??portrait.expression??"normal";
+    poses[id]=expression;
+    return {...portrait,expression};
+  });
+}
+
 export function applyEffects(state, effects={}) {
   if (effects.progress) state.progress = Math.max(0,Math.min(100,state.progress+effects.progress));
   if (effects.day) state.day=effects.day;
