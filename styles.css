@@ -506,7 +506,7 @@ button.management-child[aria-pressed="true"] { border-color: #17604f; box-shadow
   .hud .progress-wrap { gap: 5px; font-size: .74rem; }
   .hud-location strong { font-size: .85rem; }
   .portrait-plane > .standee {
-    --portrait-unit: min(53dvh, 84vw, calc((100cqh + var(--portrait-overlap) - 17px) * .51));
+    --portrait-unit: min(53dvh, 84vw, calc(100cqw / var(--sprite-fit)), calc((100cqh + var(--portrait-overlap) - 17px) * .51));
     left: 50%;
   }
   .scene-content > .portrait-plane { --portrait-overlap: clamp(55px, 10dvh, 82px); }

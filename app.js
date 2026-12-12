@@ -534,6 +534,7 @@ function updateConversation(content,{focus,portraits},markup,eventCg){
     element.style.setProperty("--sprite-width",geometry.width);
     element.style.setProperty("--sprite-height",geometry.height);
     element.style.setProperty("--sprite-foot",geometry.foot);
+    element.style.setProperty("--sprite-fit",geometry.fit);
     return element;
   });
   for(const element of previous.values())if(!next.includes(element))element.remove();

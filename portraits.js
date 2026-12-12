@@ -1,22 +1,22 @@
-// Measurements are in source pixels: canvas width/height, crown, and shoe baseline.
-// The crown ignores stars, speech marks, hats and antlers when measuring the body.
+// The height ratio is followed by canvas width/height, crown and shoe baseline in source pixels.
+// The crown excludes hats, antlers and marks. The final value reserves the widest pose in a narrow shot.
 const proportions={
-  okuba:[1.08,320,512,9,499],obenjo:[1,448,512,45,499],
-  katana:[.90,480,520,48,509],teaver:[1,480,520,21,508],
-  ham:[1.12,360,416,32,404],volde:[1,480,520,34,508],
-  hustler:[1,480,520,41,508],akane:[1,480,520,33,508],
-  chigero:[1.12,480,520,35,508],toshi:[1.13,480,520,33,508],
-  maeda:[1.12,480,520,36,508],
-  momo:[1.45,480,520,29,506],breaker:[1.55,480,520,28,506],
-  breaker_santa:[1.55,480,520,93,507],takao:[1.55,480,520,30,506],
-  yamaken:[1.50,480,520,24,506],yamaken_reindeer:[1.50,480,520,84,507],
-  nishida:[1.70,480,520,35,506],nishida_santa:[1.70,480,520,64,506]
+  okuba:[1.08,320,512,9,499,0.64],obenjo:[1,448,512,45,499,0.92],
+  katana:[.90,480,520,48,509,0.79],teaver:[1,480,520,21,508,0.88],
+  ham:[1.12,360,416,32,404,1.03],volde:[1,480,520,34,508,0.88],
+  hustler:[1,480,520,41,508,0.91],akane:[1,480,520,33,508,0.88],
+  chigero:[1.12,480,520,35,508,0.96],toshi:[1.13,480,520,33,508,1.02],
+  maeda:[1.12,480,520,36,508,1.02],
+  momo:[1.45,480,520,29,506,1.19],breaker:[1.55,480,520,28,506,1.52],
+  breaker_santa:[1.55,480,520,93,507,1.52],takao:[1.55,480,520,30,506,1.24],
+  yamaken:[1.50,480,520,24,506,1.42],yamaken_reindeer:[1.50,480,520,84,507,1.42],
+  nishida:[1.70,480,520,35,506,0.67],nishida_santa:[1.70,480,520,64,506,0.67]
 };
 
 export function portraitSize(id){
-  const [height,width,canvas,head,feet]=proportions[id]??[1,480,520,30,506];
+  const [height,width,canvas,head,feet,fit]=proportions[id]??[1,480,520,30,506,1];
   const scale=height/(feet-head);
-  return {width:width*scale,height:canvas*scale,foot:(canvas-feet)*scale};
+  return {width:width*scale,height:canvas*scale,foot:(canvas-feet)*scale,fit};
 }
 
 const costumeSpeakers={santa:"breaker",yamaken_reindeer:"yamaken",nishida_santa:"nishida"};
