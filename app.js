@@ -749,7 +749,19 @@ function dialogueHTML(s,node){
     </div></div>`;
 }
 function choicesHTML(node,context){return `<div class="choices" role="group" aria-label="選択肢">${context?`<p class="choice-context">${esc(context)}</p>`:""}${node.choices.map((x,i)=>`<button class="choice" data-id="${x.id}"><small>${i+1}</small>　${esc(x.label)}</button>`).join("")}</div>`}
-function problemHTML(){return `<details class="problem-panel"><summary>問題児レベル</summary>${Object.entries(state.problem).map(([id,v])=>`<div class="problem-row"><span>${esc(CHARACTERS[id].name)}</span><div><div class="meter"><i style="width:${v}%"></i></div><small>${v}</small></div></div>`).join("")}</details>`}
+function problemHTML(){
+  const maximum=40;
+  const rows=Object.entries(state.problem).map(([id,level])=>{
+    const name=esc(CHARACTERS[id].name);
+    const filled=Math.min(maximum,Math.max(0,level));
+    const valueText=level>maximum?`${level}（ゲージ表示上限 ${maximum}）`:`${level} / ${maximum}`;
+    return `<div class="problem-row"><span>${name}</span><div>
+      <div class="meter" role="meter" aria-label="${name}の問題児レベル" aria-valuemin="0" aria-valuemax="${maximum}" aria-valuenow="${filled}" aria-valuetext="${valueText}">
+        <i style="width:${filled/maximum*100}%"></i>
+      </div><small>${esc(level)}</small></div></div>`;
+  });
+  return `<details class="problem-panel"><summary>問題児レベル</summary>${rows.join("")}</details>`;
+}
 function startTyping(text){clearInterval(typing.timer);typing={active:false,fullText:text,timer:null};const el=document.querySelector(".dialogue-text");if(!el)return;if(settings.textSpeed<=0){el.textContent=text;return}let index=0;typing.active=true;typing.timer=setInterval(()=>{index+=1;el.textContent=text.slice(0,index);if(index>=text.length)finishTyping()},Math.max(8,settings.textSpeed))}
 function finishTyping(){clearInterval(typing.timer);typing.active=false;const el=document.querySelector(".dialogue-text");if(el)el.textContent=typing.fullText}
 function advance(node,cursor=0,count=1){
