@@ -1,0 +1,15 @@
+{
+  "id": "../",
+  "name": "NEXUS幼稚園のクリスマス会",
+  "short_name": "NEXUS幼稚園",
+  "lang": "ja",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "theme_color": "#183f36",
+  "background_color": "#183f36",
+  "icons": [
+    { "src": "./ui/game-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./ui/game-icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
